@@ -89,165 +89,7 @@
         <mat-tab label="Wrap-up">
           @if (retro; as r) {
             <section class="panel">
-              <p class="panel-intro">
-                The tournament is done. Here is how the model's calls held up from the first
-                simulation to the final whistle.
-              </p>
-              @if (r.podium; as p) {
-                <dl class="podium">
-                  <div class="podium-card podium-champion">
-                    <dt>Champion</dt>
-                    <dd>{{ p.champion }}</dd>
-                  </div>
-                  <div class="podium-card">
-                    <dt>Runner-up</dt>
-                    <dd>{{ p.runner_up }}</dd>
-                  </div>
-                  @if (p.third_place) {
-                    <div class="podium-card">
-                      <dt>Third place</dt>
-                      <dd>{{ p.third_place }}</dd>
-                    </div>
-                  }
-                </dl>
-              }
-              @if (r.verdict; as v) {
-                <h2 class="wc-h2">The model's verdict</h2>
-                <dl class="tile-grid">
-                  <div class="tile">
-                    <dt>Pre-tournament favorite</dt>
-                    <dd>{{ v.pre_tournament_favorite }}</dd>
-                    <dd class="tile-note">
-                      {{
-                        v.called_champion_pre_tournament
-                          ? 'Called the champion on day one'
-                          : 'Not the eventual champion'
-                      }}
-                    </dd>
-                  </div>
-                  <div class="tile">
-                    <dt>Champion odds, day one</dt>
-                    <dd>{{ pct(v.champion_pre_tournament_pct) }}</dd>
-                    <dd class="tile-note">of a 48-team field</dd>
-                  </div>
-                  <div class="tile">
-                    <dt>Days as favorite</dt>
-                    <dd>{{ v.champion_days_as_favorite }} of {{ v.snapshot_days }}</dd>
-                    @if (v.champion_first_favorite_on) {
-                      <dd class="tile-note">
-                        first led on {{ v.champion_first_favorite_on | date: 'MMM d' }}
-                      </dd>
-                    }
-                  </div>
-                  <div class="tile">
-                    <dt>Odds before the final</dt>
-                    <dd>{{ pct(v.champion_final_eve_pct) }}</dd>
-                    <dd class="tile-note">championship probability</dd>
-                  </div>
-                </dl>
-              }
-              @if (r.metrics; as m) {
-                <h2 class="wc-h2">Final grades</h2>
-                <dl class="tile-grid">
-                  <div class="tile">
-                    <dt>Matches graded</dt>
-                    <dd>{{ m.n_matches }}</dd>
-                  </div>
-                  <div class="tile">
-                    <dt>Accuracy</dt>
-                    <dd>{{ accuracyPct(m.model) | number: '1.1-1' }}%</dd>
-                    <dd class="tile-note">
-                      Elo baseline {{ accuracyPct(m.baseline) | number: '1.1-1' }}%
-                    </dd>
-                  </div>
-                  <div class="tile">
-                    <dt>Brier score</dt>
-                    <dd>{{ m.model.brier | number: '1.3-3' }}</dd>
-                    <dd class="tile-note">
-                      Elo baseline {{ m.baseline.brier | number: '1.3-3' }}, lower is better
-                    </dd>
-                  </div>
-                  @if (r.confident_calls; as cc) {
-                    <div class="tile">
-                      <dt>High-confidence calls</dt>
-                      <dd>{{ cc.correct }} of {{ cc.n }}</dd>
-                      <dd class="tile-note">correct at 70%+ confidence</dd>
-                    </div>
-                  }
-                </dl>
-              }
-              @if (r.biggest_upsets?.length) {
-                <h2 class="wc-h2">Biggest upsets</h2>
-                <p class="panel-intro">Results the model gave the least chance of happening.</p>
-                <div
-                  class="table-scroll"
-                  role="region"
-                  aria-label="Biggest upsets, scrolls sideways"
-                  tabindex="0"
-                >
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Match</th>
-                        <th scope="col" class="num">Score</th>
-                        <th scope="col">Stage</th>
-                        <th scope="col" class="num">Model gave it</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (u of r.biggest_upsets; track $index) {
-                        <tr>
-                          <td class="num-date">{{ u.date | date: 'MMM d' }}</td>
-                          <td class="strong">{{ u.home }} vs {{ u.away }}</td>
-                          <td class="num">{{ u.score[0] }}-{{ u.score[1] }}</td>
-                          <td>{{ u.stage === 'group' ? 'Group' : 'Knockout' }}</td>
-                          <td class="num">{{ pct(u.model_gave_pct) }}</td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-              @if (r.biggest_swings?.length) {
-                <h2 class="wc-h2">Biggest daily swings</h2>
-                <p class="panel-intro">Largest one-day moves in championship odds.</p>
-                <div
-                  class="table-scroll"
-                  role="region"
-                  aria-label="Biggest daily swings, scrolls sideways"
-                  tabindex="0"
-                >
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Team</th>
-                        <th scope="col" class="num">From</th>
-                        <th scope="col" class="num">To</th>
-                        <th scope="col" class="num">Change</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (s of r.biggest_swings; track $index) {
-                        <tr>
-                          <td class="num-date">{{ s.date | date: 'MMM d' }}</td>
-                          <td class="strong">{{ s.team }}</td>
-                          <td class="num">{{ pct(s.from_pct) }}</td>
-                          <td class="num">{{ pct(s.to_pct) }}</td>
-                          <td
-                            class="num"
-                            [class.delta-up]="s.delta > 0"
-                            [class.delta-down]="s.delta < 0"
-                          >
-                            {{ s.delta > 0 ? '+' : '' }}{{ s.delta | number: '1.1-1' }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
+              <app-wc-wrap-up [retro]="r" />
             </section>
           }
           <ng-container [ngTemplateOutlet]="standings" />
@@ -272,79 +114,11 @@
               Showing the bracket as of {{ selectedDate | date: 'mediumDate' }}.
             }
           </p>
-          @if (lockedMatchesForDate.length > 0) {
-            <div class="context-strip">
-              <span
-                >{{ lockedCountForDate }} match{{ lockedCountForDate !== 1 ? 'es' : '' }} locked
-                in</span
-              >
-              <button
-                type="button"
-                class="btn-secondary btn-md disclosure"
-                aria-controls="played-matches"
-                [attr.aria-expanded]="showLockedMatches"
-                (click)="showLockedMatches = !showLockedMatches"
-              >
-                {{
-                  showLockedMatches
-                    ? 'Hide matches'
-                    : 'Show all ' + lockedMatchesForDate.length + ' matches'
-                }}
-                <ng-container *ngTemplateOutlet="chevron" />
-              </button>
-            </div>
-          }
-          @if (showLockedMatches && lockedMatchesForDate.length > 0) {
-            <div id="played-matches" class="played-list">
-              <h2 class="visually-hidden">Played matches</h2>
-              @for (
-                section of [
-                  { title: 'Group stage', rounds: groupStageRounds },
-                  { title: 'Knockout rounds', rounds: knockoutRounds }
-                ];
-                track section.title
-              ) {
-                @if (section.rounds.length > 0) {
-                  <h3 class="played-heading">{{ section.title }}</h3>
-                  @for (rg of section.rounds; track trackByRound($index, rg)) {
-                    <div class="played-round">
-                      <p class="played-round-title">
-                        {{ rg.round }}
-                        <span
-                          >{{ rg.match_count }} match{{ rg.match_count !== 1 ? 'es' : '' }}</span
-                        >
-                      </p>
-                      @for (dg of rg.dateGroups; track trackByDateGroup($index, dg)) {
-                        <p class="played-day">{{ dg.date | date: 'mediumDate' }}</p>
-                        <ul class="played-matches">
-                          @for (m of dg.matches; track trackByMatch($index, m)) {
-                            <li class="score-row">
-                              <span
-                                class="score-team"
-                                [class.score-winner]="winnerOf(m) === 'home'"
-                                >{{ m.home_team }}</span
-                              >
-                              <span class="score">{{ m.home_score }}-{{ m.away_score }}</span>
-                              <span
-                                class="score-team score-away"
-                                [class.score-winner]="winnerOf(m) === 'away'"
-                                >{{ m.away_team }}</span
-                              >
-                              @if (m.went_to_penalties && m.penalty_winner) {
-                                <span class="score-note"
-                                  >{{ m.penalty_winner }} won on penalties</span
-                                >
-                              }
-                            </li>
-                          }
-                        </ul>
-                      }
-                    </div>
-                  }
-                }
-              }
-            </div>
-          }
+          <app-wc-played-matches
+            [matches]="lockedMatchesForDate"
+            [lockedCount]="lockedCountForDate"
+            [(open)]="showLockedMatches"
+          />
           @if (bracketLoading) {
             <div class="state-block">
               <mat-spinner diameter="24"></mat-spinner>
@@ -367,32 +141,11 @@
         <ng-template mat-tab-label>
           <span class="label-long">Odds over time</span><span class="label-short">Odds</span>
         </ng-template>
-        <section class="panel">
-          <div class="field">
-            <label for="stage-select">Stage</label>
-            <select
-              id="stage-select"
-              class="select"
-              [(ngModel)]="selectedHistoryStage"
-              (change)="onHistoryStageChange()"
-            >
-              @for (opt of stageOptions; track opt.value) {
-                <option [value]="opt.value">{{ opt.label }}</option>
-              }
-            </select>
-          </div>
-          <p class="panel-intro">
-            {{ STAGE_LABELS[selectedHistoryStage] }} probability over time for the six teams ahead
-            at the end. Each point is one daily prediction run; played matches accrue from left to
-            right as they are locked in.
-          </p>
-          <div class="chart-wrapper">
-            <canvas #historyCanvas role="img" [attr.aria-label]="historySummary"></canvas>
-          </div>
-          <ng-container
-            *ngTemplateOutlet="chartTable; context: { $implicit: historyTable, label: 'Date' }"
-          />
-        </section>
+        <ng-template matTabContent>
+          <section class="panel">
+            <app-wc-odds [histories]="stageHistories" [(stage)]="selectedHistoryStage" />
+          </section>
+        </ng-template>
       </mat-tab>
 
       <!-- Model grades -->
@@ -401,226 +154,23 @@
           <ng-template mat-tab-label>
             <span class="label-long">Model grades</span><span class="label-short">Grades</span>
           </ng-template>
-          <section class="panel">
-            <p class="panel-intro">
-              Every played match graded against the prediction the model made before kickoff. Team
-              stats are rebuilt per match date, so no result leaks into its own prediction. Knockout
-              matches are scored on the 90-minute result.
-            </p>
-            @if (!reportCard || reportCard.n_matches === 0) {
-              <div class="state-block">No graded matches yet for this snapshot.</div>
-            }
-            @if (reportCard && reportCard.n_matches > 0) {
-              <dl class="tile-grid">
-                <div class="tile">
-                  <dt>Matches graded</dt>
-                  <dd>{{ reportCard.n_matches }}</dd>
-                </div>
-                <div class="tile">
-                  <dt>Accuracy</dt>
-                  <dd>{{ accuracyPct(reportCard.model) | number: '1.1-1' }}%</dd>
-                  <dd class="tile-note">
-                    Elo baseline {{ accuracyPct(reportCard.baseline) | number: '1.1-1' }}%
-                  </dd>
-                </div>
-                <div class="tile">
-                  <dt>Brier score</dt>
-                  <dd>{{ reportCard.model.brier | number: '1.3-3' }}</dd>
-                  <dd class="tile-note">
-                    Elo baseline {{ reportCard.baseline.brier | number: '1.3-3' }}, lower is better
-                  </dd>
-                </div>
-                <div class="tile">
-                  <dt>Log loss</dt>
-                  <dd>{{ reportCard.model.log_loss | number: '1.3-3' }}</dd>
-                  <dd class="tile-note">
-                    Elo baseline {{ reportCard.baseline.log_loss | number: '1.3-3' }}, lower is
-                    better
-                  </dd>
-                </div>
-              </dl>
-
-              <h2 class="wc-h2">Calibration</h2>
-              <p class="panel-intro">
-                When the model gave its favorite a given win probability, how often did that
-                favorite actually win? A well-calibrated model tracks the dashed line.
-              </p>
-              <div class="chart-wrapper chart-wrapper-short">
-                <canvas #calibCanvas role="img" [attr.aria-label]="calibSummary"></canvas>
-              </div>
-              <ng-container
-                *ngTemplateOutlet="chartTable; context: { $implicit: calibTable, label: 'Bin' }"
-              />
-
-              <h2 class="wc-h2">By stage</h2>
-              <div
-                class="table-scroll"
-                role="region"
-                aria-label="Results by stage, scrolls sideways"
-                tabindex="0"
-              >
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Stage</th>
-                      <th scope="col" class="num">Matches</th>
-                      <th scope="col" class="num">Accuracy</th>
-                      <th scope="col" class="num">Brier</th>
-                      <th scope="col" class="num">Log loss</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (stage of reportCard.by_stage | keyvalue; track stage.key) {
-                      <tr>
-                        <td class="strong">
-                          {{ stage.key === 'group' ? 'Group stage' : 'Knockout' }}
-                        </td>
-                        <td class="num">{{ stage.value.n }}</td>
-                        <td class="num">{{ accuracyPct(stage.value) | number: '1.1-1' }}%</td>
-                        <td class="num">{{ stage.value.brier | number: '1.3-3' }}</td>
-                        <td class="num">{{ stage.value.log_loss | number: '1.3-3' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="heading-row">
-                <h2 class="wc-h2">Match receipts</h2>
-                <button
-                  type="button"
-                  class="btn-secondary btn-md disclosure"
-                  aria-controls="receipts"
-                  [attr.aria-expanded]="showReceipts"
-                  (click)="showReceipts = !showReceipts"
-                >
-                  {{ showReceipts ? 'Hide' : 'Show all' }} {{ reportCard.matches.length }} matches
-                  <ng-container *ngTemplateOutlet="chevron" />
-                </button>
-              </div>
-              @if (showReceipts) {
-                <div
-                  id="receipts"
-                  class="table-scroll"
-                  role="region"
-                  aria-label="Match receipts, scrolls sideways"
-                  tabindex="0"
-                >
-                  <table class="data-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Date</th>
-                        <th scope="col">Match</th>
-                        <th scope="col" class="num">Score</th>
-                        <th scope="col" class="num">Home / draw / away</th>
-                        <th scope="col">Called it</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (m of reportCard.matches; track $index) {
-                        <tr>
-                          <td class="num-date">{{ m.date | date: 'MMM d' }}</td>
-                          <td class="strong">{{ m.home }} vs {{ m.away }}</td>
-                          <td class="num">{{ m.score[0] }}-{{ m.score[1] }}</td>
-                          <td class="num">
-                            {{ m.probs[0] * 100 | number: '1.0-0' }} /
-                            {{ m.probs[1] * 100 | number: '1.0-0' }} /
-                            {{ m.probs[2] * 100 | number: '1.0-0' }}%
-                          </td>
-                          <td [class.delta-up]="m.correct" [class.delta-down]="!m.correct">
-                            <span class="called">
-                              <svg
-                                viewBox="0 0 24 24"
-                                width="16"
-                                height="16"
-                                aria-hidden="true"
-                                focusable="false"
-                              >
-                                @if (m.correct) {
-                                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                                } @else {
-                                  <path
-                                    d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
-                                  />
-                                }
-                              </svg>
-                              {{ m.correct ? 'Yes' : 'No' }}
-                            </span>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              }
-            }
-          </section>
+          <ng-template matTabContent>
+            <section class="panel">
+              <app-wc-grades [reportCard]="reportCard" [(showReceipts)]="showReceipts" />
+            </section>
+          </ng-template>
         </mat-tab>
       }
 
       <!-- What-if: only for snapshots taken before the tournament finished -->
-      @if (!retro?.complete && analyticsUnlocked && scenarioViews.length > 0) {
+      @if (!retro?.complete && analyticsUnlocked && hasScenarios) {
         <mat-tab label="What-if">
           <section class="panel">
-            <p class="panel-intro">
-              Conditional championship odds for upcoming matches, aggregated from the same
-              simulations behind the standings. Pick a winner to see how the trophy race shifts; the
-              change compares against the current odds.
-            </p>
-            <ul class="scenario-grid">
-              @for (v of scenarioViews; track $index; let i = $index) {
-                <li class="scenario-card">
-                  <p class="scenario-round">{{ v.round }}</p>
-                  <h2 class="scenario-title">{{ v.teams[0] }} vs {{ v.teams[1] }}</h2>
-                  <div class="scenario-sides" role="group" aria-label="Pick the winner">
-                    @for (t of v.teams; track t; let ti = $index) {
-                      <button
-                        type="button"
-                        class="toggle-chip"
-                        [attr.aria-pressed]="v.pick === t"
-                        (click)="pickSide(i, t)"
-                      >
-                        {{ t }} wins
-                        <span class="side-pct">{{ pct(v.pWin[ti]) }}</span>
-                      </button>
-                    }
-                  </div>
-                  <table class="data-table scenario-table">
-                    <caption class="visually-hidden">
-                      Championship odds if
-                      {{
-                        v.pick
-                      }}
-                      wins
-                    </caption>
-                    <thead>
-                      <tr>
-                        <th scope="col" class="num">#</th>
-                        <th scope="col">Team</th>
-                        <th scope="col" class="num">Winner</th>
-                        <th scope="col" class="num">Change</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (row of v.rows; track row.team; let r = $index) {
-                        <tr>
-                          <td class="num">{{ r + 1 }}</td>
-                          <td class="strong">{{ row.team }}</td>
-                          <td class="num">{{ pct(row.winner_pct) }}</td>
-                          <td
-                            class="num"
-                            [class.delta-up]="row.delta > 0.05"
-                            [class.delta-down]="row.delta < -0.05"
-                          >
-                            {{ row.delta > 0 ? '+' : '' }}{{ row.delta | number: '1.1-1' }}
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </li>
-              }
-            </ul>
+            <app-wc-what-if
+              [scenarios]="scenarios"
+              [baseline]="latest?.leaderboard ?? []"
+              [(picks)]="scenarioPick"
+            />
           </section>
         </mat-tab>
       }
@@ -629,166 +179,17 @@
     <!-- Standings table, shared by the Wrap-up and Standings tabs -->
     <ng-template #standings>
       <section class="panel" aria-labelledby="standings-title">
-        <h2 id="standings-title" class="wc-h2">
-          {{ retro?.complete ? 'Final standings' : 'Standings' }}
-        </h2>
-        <p class="panel-intro">
-          @if (retro?.complete) {
-            How far each team got: 100% means it reached that stage.
-          } @else {
-            Probability of reaching each tournament stage, sorted by championship odds.
-          }
-          @if (!isLatestDate) {
-            Showing the model's state as of {{ selectedDate | date: 'mediumDate' }}, with
-            {{ lockedCountForDate }} match{{ lockedCountForDate !== 1 ? 'es' : '' }} locked in.
-          }
-        </p>
-        <div
-          class="table-scroll standings-scroll"
-          role="region"
-          [attr.aria-label]="
-            (retro?.complete ? 'Final standings' : 'Standings') + ', scrolls sideways'
-          "
-          tabindex="0"
-        >
-          <table class="data-table standings-table">
-            <thead>
-              <tr>
-                <th scope="col" class="num rank-col">#</th>
-                @for (col of standingsColumns; track col.key) {
-                  @if (col.key !== 'delta' || !isLatestDate) {
-                    <th
-                      scope="col"
-                      class="sortable"
-                      [class.num]="col.key !== 'team'"
-                      [class.team-col]="col.key === 'team'"
-                      [attr.aria-sort]="ariaSort(col.key)"
-                    >
-                      <button type="button" class="sort-btn" (click)="sortBy(col.key)">
-                        {{ col.label }}
-                        <ng-container
-                          *ngTemplateOutlet="sortArrow; context: { $implicit: sortIcon(col.key) }"
-                        />
-                      </button>
-                    </th>
-                  }
-                }
-              </tr>
-            </thead>
-            <tbody id="standings-rows">
-              @for (row of visibleStandings; track trackByTeam(i, row); let i = $index) {
-                <tr>
-                  <td class="num rank-col">{{ i + 1 }}</td>
-                  <td class="team-col">{{ row.team }}</td>
-                  <td class="num winner-cell">
-                    <span class="bar" [style.width.%]="row.winner_pct"></span>
-                    <span class="bar-text">{{ pct(row.winner_pct) }}</span>
-                  </td>
-                  @if (!isLatestDate) {
-                    <td
-                      class="num"
-                      [class.delta-up]="(deltaMap.get(row.team) ?? 0) > 0"
-                      [class.delta-down]="(deltaMap.get(row.team) ?? 0) < 0"
-                    >
-                      @if (deltaMap.has(row.team)) {
-                        {{ (deltaMap.get(row.team) ?? 0) > 0 ? '+' : ''
-                        }}{{ deltaMap.get(row.team) | number: '1.1-1' }}
-                      }
-                    </td>
-                  }
-                  <td class="num">{{ pct(row.final_pct) }}</td>
-                  <td class="num">{{ pct(row.sf_pct) }}</td>
-                  <td class="num">{{ pct(row.qf_pct) }}</td>
-                  <td class="num">{{ pct(row.r16_pct) }}</td>
-                  <td class="num">{{ pct(row.r32_pct) }}</td>
-                  <td class="num">{{ row.elo | number: '1.0-0' }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-        @if (displayedLeaderboard.length > standingsPreview) {
-          <button
-            type="button"
-            class="btn-secondary btn-md disclosure show-all-btn"
-            aria-controls="standings-rows"
-            [attr.aria-expanded]="showAllTeams"
-            (click)="showAllTeams = !showAllTeams"
-          >
-            {{
-              showAllTeams
-                ? 'Show the top ' + standingsPreview
-                : 'Show all ' + displayedLeaderboard.length + ' teams'
-            }}
-            <ng-container *ngTemplateOutlet="chevron" />
-          </button>
-        }
+        <app-wc-standings
+          [rows]="leaderboard"
+          [deltas]="deltaMap"
+          [complete]="!!retro?.complete"
+          [latest]="isLatestDate"
+          [asOf]="selectedDate"
+          [lockedCount]="lockedCountForDate"
+          [(sort)]="standingsSort"
+          [(showAll)]="showAllTeams"
+        />
       </section>
     </ng-template>
   }
 </div>
-
-<!-- Small icons -->
-<ng-template #chevron>
-  <svg
-    class="chevron"
-    viewBox="0 0 24 24"
-    width="18"
-    height="18"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
-  </svg>
-</ng-template>
-
-<ng-template #sortArrow let-icon>
-  <svg
-    class="sort-icon"
-    [class.active]="icon !== 'unfold_more'"
-    [class.asc]="icon === 'arrow_upward'"
-    viewBox="0 0 24 24"
-    width="16"
-    height="16"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z" />
-  </svg>
-</ng-template>
-
-<!-- A chart's data as a table, collapsed under the chart. -->
-<ng-template #chartTable let-table let-label="label">
-  @if (table) {
-    <details class="chart-table">
-      <summary>View as table</summary>
-      <div class="table-scroll" role="region" [attr.aria-label]="table.caption" tabindex="0">
-        <table class="data-table">
-          <caption class="visually-hidden">
-            {{
-              table.caption
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ label }}</th>
-              @for (c of table.columns; track $index) {
-                <th scope="col" class="num">{{ c }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of table.rows; track row.label) {
-              <tr>
-                <th scope="row">{{ row.label }}</th>
-                @for (v of row.values; track $index) {
-                  <td class="num">{{ v === null ? '-' : (v | number: '1.0-1') }}</td>
-                }
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </details>
-  }
-</ng-template>

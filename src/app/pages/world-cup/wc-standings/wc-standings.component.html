@@ -1,0 +1,106 @@
+<h2 id="standings-title" class="wc-h2">
+  {{ complete() ? 'Final standings' : 'Standings' }}
+</h2>
+<p class="panel-intro">
+  @if (complete()) {
+    How far each team got: 100% means it reached that stage.
+  } @else {
+    Probability of reaching each tournament stage, sorted by championship odds.
+  }
+  @if (!latest()) {
+    Showing the model's state as of {{ asOf() | date: 'mediumDate' }}, with
+    {{ lockedCount() }} match{{ lockedCount() !== 1 ? 'es' : '' }} locked in.
+  }
+</p>
+<div
+  class="table-scroll standings-scroll"
+  role="region"
+  [attr.aria-label]="(complete() ? 'Final standings' : 'Standings') + ', scrolls sideways'"
+  tabindex="0"
+>
+  <table class="data-table standings-table">
+    <thead>
+      <tr>
+        <th scope="col" class="num rank-col">#</th>
+        @for (col of columns; track col.key) {
+          @if (col.key !== 'delta' || !latest()) {
+            <th
+              scope="col"
+              class="sortable"
+              [class.num]="col.key !== 'team'"
+              [class.team-col]="col.key === 'team'"
+              [attr.aria-sort]="ariaSort(col.key)"
+            >
+              <button type="button" class="sort-btn" (click)="sortBy(col.key)">
+                {{ col.label }}
+                <svg
+                  class="sort-icon"
+                  [class.active]="sortIcon(col.key) !== 'unfold_more'"
+                  [class.asc]="sortIcon(col.key) === 'arrow_upward'"
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <path d="M20 12l-1.41-1.41L13 16.17V4h-2v12.17l-5.58-5.59L4 12l8 8 8-8z" />
+                </svg>
+              </button>
+            </th>
+          }
+        }
+      </tr>
+    </thead>
+    <tbody id="standings-rows">
+      @for (row of visible(); track row.team; let i = $index) {
+        <tr>
+          <td class="num rank-col">{{ i + 1 }}</td>
+          <td class="team-col">{{ row.team }}</td>
+          <td class="num winner-cell">
+            <span class="bar" [style.width.%]="row.winner_pct"></span>
+            <span class="bar-text">{{ pct(row.winner_pct) }}</span>
+          </td>
+          @if (!latest()) {
+            <td
+              class="num"
+              [class.delta-up]="(deltas().get(row.team) ?? 0) > 0"
+              [class.delta-down]="(deltas().get(row.team) ?? 0) < 0"
+            >
+              @if (deltas().has(row.team)) {
+                {{ (deltas().get(row.team) ?? 0) > 0 ? '+' : ''
+                }}{{ deltas().get(row.team) | number: '1.1-1' }}
+              }
+            </td>
+          }
+          <td class="num">{{ pct(row.final_pct) }}</td>
+          <td class="num">{{ pct(row.sf_pct) }}</td>
+          <td class="num">{{ pct(row.qf_pct) }}</td>
+          <td class="num">{{ pct(row.r16_pct) }}</td>
+          <td class="num">{{ pct(row.r32_pct) }}</td>
+          <td class="num">{{ row.elo | number: '1.0-0' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+@if (rows().length > preview) {
+  <button
+    type="button"
+    class="btn-secondary btn-md disclosure show-all-btn"
+    aria-controls="standings-rows"
+    [attr.aria-expanded]="showAll()"
+    (click)="showAll.set(!showAll())"
+  >
+    {{ showAll() ? 'Show the top ' + preview : 'Show all ' + rows().length + ' teams' }}
+    <svg
+      class="chevron"
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+    </svg>
+  </button>
+}

@@ -1,0 +1,16 @@
+<div class="field">
+  <label for="stage-select">Stage</label>
+  <select id="stage-select" class="select" [(ngModel)]="stage">
+    @for (opt of stageOptions; track opt.value) {
+      <option [value]="opt.value">{{ opt.label }}</option>
+    }
+  </select>
+</div>
+<p class="panel-intro">
+  {{ stageLabels[stage()] }} probability over time for the six teams ahead at the end. Each point is
+  one daily prediction run; played matches accrue from left to right as they are locked in.
+</p>
+<div class="chart-wrapper">
+  <canvas #canvas role="img" [attr.aria-label]="view()?.summary ?? ''"></canvas>
+</div>
+<app-wc-chart-table [table]="view()?.table ?? null" label="Date" />

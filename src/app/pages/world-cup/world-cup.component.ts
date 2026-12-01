@@ -1,31 +1,24 @@
 import {
   Component,
-  ElementRef,
-  OnDestroy,
   OnInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   inject,
-  viewChild,
 } from '@angular/core'
-import { CommonModule, DatePipe, DecimalPipe } from '@angular/common'
+import { DatePipe, DecimalPipe, NgTemplateOutlet } from '@angular/common'
 import { ActivatedRoute, Router, RouterModule } from '@angular/router'
 import { FormsModule } from '@angular/forms'
 import { MatTabsModule } from '@angular/material/tabs'
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner'
 import { SeoService } from '../../services/seo.service'
 import { BRACKET_ROUNDS, BracketRound, WcBracketComponent } from './wc-bracket/wc-bracket.component'
-import {
-  Chart,
-  LineController,
-  LineElement,
-  PointElement,
-  LinearScale,
-  TimeScale,
-  CategoryScale,
-  Legend,
-  Tooltip,
-} from 'chart.js'
+import { WcGradesComponent } from './wc-grades/wc-grades.component'
+import { WcOddsComponent } from './wc-odds/wc-odds.component'
+import { WcPlayedMatchesComponent } from './wc-played-matches/wc-played-matches.component'
+import { StandingsSort, WcStandingsComponent } from './wc-standings/wc-standings.component'
+import { WcWhatIfComponent } from './wc-what-if/wc-what-if.component'
+import { WcWrapUpComponent } from './wc-wrap-up/wc-wrap-up.component'
+import { EnrichedMatch, enrichPlayedMatches } from './wc-matches'
 import { forkJoin, of } from 'rxjs'
 import { catchError } from 'rxjs/operators'
 import {
@@ -33,8 +26,6 @@ import {
   HistoryResponse,
   HistoryStage,
   LatestResponse,
-  MetricSummary,
-  PlayedMatch,
   PlayedMatchesResponse,
   ReportCard,
   ReportCardResponse,
@@ -46,139 +37,41 @@ import {
   WorldCupService,
 } from '../../services/world-cup.service'
 
-Chart.register(
-  LineController,
-  LineElement,
-  PointElement,
-  LinearScale,
-  CategoryScale,
-  TimeScale,
-  Legend,
-  Tooltip
-)
-
-// Six colors that stay apart under the common color-vision deficiencies
-// (adapted from Okabe-Ito, lightened for the dark background). Each line is
-// also labelled with its team at its end, so color is never the only key.
-const PALETTE = ['#f0c040', '#56b4e9', '#ff7a45', '#2ec4a0', '#e58fc7', '#e4e4ec']
-
-// Draws each team's name at the end of its line.
-const lineEndLabels = {
-  id: 'lineEndLabels',
-  afterDatasetsDraw(chart: Chart) {
-    const { ctx } = chart
-    ctx.save()
-    ctx.font = "600 12px 'Inter Variable', sans-serif"
-    ctx.textBaseline = 'middle'
-    chart.data.datasets.forEach((ds, i) => {
-      const values = ds.data as (number | null)[]
-      let end = values.length - 1
-      while (end >= 0 && values[end] === null) end--
-      const last = chart.getDatasetMeta(i).data[end]
-      if (!last) return
-      ctx.fillStyle = String(ds.borderColor)
-      ctx.fillText(String(ds.label), last.x + 8, last.y)
-    })
-    ctx.restore()
-  },
-}
-
 /** Matches in the 2026 tournament: 72 in the groups, 32 in the knockouts. */
 const TOTAL_MATCHES = 104
 
-const STAGE_LABELS: Record<HistoryStage, string> = {
-  winner: 'Championship',
-  final: 'Final',
-  sf: 'Semi-finals',
-  qf: 'Quarter-finals',
-  r16: 'Round of 16',
-  r32: 'Round of 32',
-}
-
-const KO_ROUND_LABELS: Record<string, string> = {
-  R32: 'Round of 32',
-  R16: 'Round of 16',
-  QF: 'Quarter-final',
-  SF: 'Semi-final',
-  Bronze: 'Third place',
-  Final: 'Final',
-}
-
-const KO_ORDER = [
-  'Round of 32',
-  'Round of 16',
-  'Quarter-final',
-  'Semi-final',
-  'Third place',
-  'Final',
-]
-
-interface EnrichedMatch extends PlayedMatch {
-  round_label: string
-  is_knockout: boolean
-  went_to_penalties: boolean
-  penalty_winner: string | null
-}
-
-interface DateGroup {
-  date: string
-  matches: EnrichedMatch[]
-}
-
-interface RoundGroup {
-  round: string
-  is_knockout: boolean
-  match_count: number
-  dateGroups: DateGroup[]
-}
-
-/** Leaderboard columns that can be sorted. 'delta' reads from the delta map,
- *  which only exists on historical snapshots. */
-type WcSortKey =
-  | 'team'
-  | 'winner_pct'
-  | 'delta'
-  | 'final_pct'
-  | 'sf_pct'
-  | 'qf_pct'
-  | 'r16_pct'
-  | 'r32_pct'
-  | 'elo'
-
-/** Only the team name reads better ascending; probabilities lead with the top. */
-const WC_TEXT_COLUMNS: ReadonlySet<WcSortKey> = new Set<WcSortKey>(['team'])
-
-/** A chart's data as rows and columns, shown under the chart on request. */
-export interface ChartTable {
-  caption: string
-  columns: string[]
-  rows: { label: string; values: (number | null)[] }[]
-}
-
+/**
+ * The World Cup dashboard: loads the snapshots, tracks which one is picked
+ * and which tab is open (both kept in the URL), and hands each tab its data.
+ * Each tab is its own component in this folder.
+ */
 @Component({
   selector: 'app-world-cup',
   imports: [
-    CommonModule,
     RouterModule,
     FormsModule,
     MatTabsModule,
     MatProgressSpinnerModule,
     DatePipe,
     DecimalPipe,
+    NgTemplateOutlet,
     WcBracketComponent,
+    WcGradesComponent,
+    WcOddsComponent,
+    WcPlayedMatchesComponent,
+    WcStandingsComponent,
+    WcWhatIfComponent,
+    WcWrapUpComponent,
   ],
   templateUrl: './world-cup.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './world-cup.component.scss',
 })
-export class WorldCupComponent implements OnInit, OnDestroy {
+export class WorldCupComponent implements OnInit {
   private wc = inject(WorldCupService)
   private router = inject(Router)
   private cdr = inject(ChangeDetectorRef)
   private route = inject(ActivatedRoute)
-
-  readonly historyCanvas = viewChild<ElementRef<HTMLCanvasElement>>('historyCanvas')
-  readonly calibCanvas = viewChild<ElementRef<HTMLCanvasElement>>('calibCanvas')
 
   loading = true
   error: string | null = null
@@ -189,10 +82,7 @@ export class WorldCupComponent implements OnInit, OnDestroy {
   playedMatches: PlayedMatchesResponse | null = null
 
   private latestBracket: BracketResponse | null = null
-  private stageHistories: Partial<Record<HistoryStage, HistoryResponse>> = {}
-
-  groupStageRounds: RoundGroup[] = []
-  knockoutRounds: RoundGroup[] = []
+  stageHistories: Partial<Record<HistoryStage, HistoryResponse>> = {}
 
   /** Which round the bracket shows on narrower screens (?round=). */
   bracketRound: BracketRound = 'final'
@@ -203,17 +93,16 @@ export class WorldCupComponent implements OnInit, OnDestroy {
   private latestReportCard: ReportCard | null = null
   private latestScenarios: Scenarios | null = null
   private latestRetro: Retrospective | null = null
-  // Per-scenario selected side, keyed by scenario index. Defaults to the
-  // first team of each pairing.
-  scenarioPick = new Map<number, string>()
-  scenarioViews: Array<{
-    round: string
-    teams: string[]
-    pWin: number[]
-    pick: string
-    rows: Array<{ team: string; winner_pct: number; delta: number }>
-  }> = []
+
+  // What each tab remembers lives here, so it survives a change of tab or
+  // snapshot: the side picked in each what-if match, the open match lists,
+  // the stage charted and the standings order.
+  scenarioPick: ReadonlyMap<number, string> = new Map()
   showReceipts = false
+  showLockedMatches = false
+  showAllTeams = false
+  selectedHistoryStage: HistoryStage = 'winner'
+  standingsSort: StandingsSort = { key: 'winner_pct', asc: false }
 
   private historyIndex = new Map<string, Map<string, Partial<Record<HistoryStage, number>>>>()
   private dateLockMap = new Map<string, number>()
@@ -221,21 +110,13 @@ export class WorldCupComponent implements OnInit, OnDestroy {
   availableDates: string[] = []
   dateOptions: Array<{ value: string; label: string }> = []
   selectedDate = ''
-  selectedHistoryStage: HistoryStage = 'winner'
 
-  displayedLeaderboard: TeamRow[] = []
-  private baseLeaderboard: TeamRow[] = []
-  deltaMap = new Map<string, number>()
-
-  sortKey: WcSortKey = 'winner_pct'
-  sortAsc = false
+  /** The standings for the picked snapshot, before sorting. */
+  leaderboard: TeamRow[] = []
+  /** Change in championship odds since the previous snapshot, by team. */
+  deltaMap: ReadonlyMap<string, number> = new Map()
 
   lockedMatchesForDate: EnrichedMatch[] = []
-  showLockedMatches = false
-
-  /** The standings show this many teams until "Show all" is pressed. */
-  readonly standingsPreview = 8
-  showAllTeams = false
 
   /**
    * The open tab, by slug, so it can live in the URL (?tab=bracket). The
@@ -244,26 +125,6 @@ export class WorldCupComponent implements OnInit, OnDestroy {
    */
   tabSlug = 'wrap-up'
   private enrichedMatches: EnrichedMatch[] = []
-
-  readonly stageOptions: Array<{ value: HistoryStage; label: string }> = [
-    { value: 'winner', label: 'Championship' },
-    { value: 'final', label: 'Final' },
-    { value: 'sf', label: 'Semi-finals' },
-    { value: 'qf', label: 'Quarter-finals' },
-    { value: 'r16', label: 'Round of 16' },
-    { value: 'r32', label: 'Round of 32' },
-  ]
-
-  readonly STAGE_LABELS = STAGE_LABELS
-
-  private chart: Chart | null = null
-  private calibChart: Chart | null = null
-
-  // Text versions of the two charts, for screen readers and "View as table".
-  historySummary = ''
-  historyTable: ChartTable | null = null
-  calibSummary = ''
-  calibTable: ChartTable | null = null
 
   constructor() {
     const seo = inject(SeoService)
@@ -329,7 +190,6 @@ export class WorldCupComponent implements OnInit, OnDestroy {
         this.reportCard = this.latestReportCard
         this.scenarios = this.latestScenarios
         this.retro = this.latestRetro
-        this.buildScenarioViews()
 
         const histories: Partial<Record<HistoryStage, HistoryResponse>> = {}
         if (hWinner) histories.winner = hWinner
@@ -341,7 +201,7 @@ export class WorldCupComponent implements OnInit, OnDestroy {
         this.stageHistories = histories
 
         this.buildHistoryIndex(histories)
-        this.enrichedMatches = this.enrichPlayedMatches(played, bracket)
+        this.enrichedMatches = enrichPlayedMatches(played, bracket)
 
         if (this.availableDates.length > 0) {
           this.selectedDate = this.availableDates[0]
@@ -352,16 +212,12 @@ export class WorldCupComponent implements OnInit, OnDestroy {
         this.tabSlug = query.get('tab') ?? this.tabSlug
         const round = query.get('round') as BracketRound | null
         if (round && BRACKET_ROUNDS.some((r) => r.key === round)) this.bracketRound = round
-        this.rebuildDisplayedLeaderboard()
+        this.rebuildLeaderboard()
         this.rebuildLockedMatchesForDate()
 
         this.loading = false
         this.cdr.markForCheck()
         if (!this.isLatestDate) this.onDateChange()
-        setTimeout(() => {
-          this.renderHistoryChart()
-          this.renderCalibrationChart()
-        })
       },
       error: (err) => {
         this.loading = false
@@ -372,11 +228,6 @@ export class WorldCupComponent implements OnInit, OnDestroy {
         this.cdr.markForCheck()
       },
     })
-  }
-
-  ngOnDestroy(): void {
-    this.chart?.destroy()
-    this.calibChart?.destroy()
   }
 
   // Snapshot date selection
@@ -399,8 +250,12 @@ export class WorldCupComponent implements OnInit, OnDestroy {
     return locked >= 72
   }
 
+  get hasScenarios(): boolean {
+    return (this.scenarios?.matches.length ?? 0) > 0
+  }
+
   onDateChange(): void {
-    this.rebuildDisplayedLeaderboard()
+    this.rebuildLeaderboard()
     this.rebuildLockedMatchesForDate()
     if (this.isLatestDate) {
       this.bracketLoading = false
@@ -474,20 +329,19 @@ export class WorldCupComponent implements OnInit, OnDestroy {
     this.reportCard = reportCard
     this.scenarios = scenarios
     this.retro = retro
-    this.scenarioPick.clear()
-    this.buildScenarioViews()
-    setTimeout(() => this.renderCalibrationChart())
+    this.scenarioPick = new Map()
   }
 
-  private rebuildDisplayedLeaderboard(): void {
+  private rebuildLeaderboard(): void {
     if (!this.latest) return
 
     if (this.isLatestDate || !this.historyIndex.has(this.selectedDate)) {
-      this.baseLeaderboard = [...this.latest.leaderboard]
-      this.deltaMap.clear()
-      // The delta column is gone on the latest snapshot; fall back if it was active.
-      if (this.sortKey === 'delta') this.sortKey = 'winner_pct'
-      this.applyLeaderboardSort()
+      this.leaderboard = [...this.latest.leaderboard]
+      this.deltaMap = new Map()
+      // The change column is gone on the latest snapshot; fall back if it was active.
+      if (this.standingsSort.key === 'delta') {
+        this.standingsSort = { ...this.standingsSort, key: 'winner_pct' }
+      }
       return
     }
 
@@ -505,9 +359,9 @@ export class WorldCupComponent implements OnInit, OnDestroy {
         elo: base.elo,
       }
     })
-    this.baseLeaderboard = rows
+    this.leaderboard = rows
 
-    this.deltaMap.clear()
+    const deltas = new Map<string, number>()
     const curIdx = this.availableDates.indexOf(this.selectedDate)
     const prevDate = this.availableDates[curIdx + 1]
     if (prevDate) {
@@ -515,157 +369,16 @@ export class WorldCupComponent implements OnInit, OnDestroy {
       for (const row of rows) {
         const prev = prevData?.get(row.team)?.winner ?? 0
         const delta = row.winner_pct - prev
-        if (Math.abs(delta) > 0.005) this.deltaMap.set(row.team, delta)
+        if (Math.abs(delta) > 0.005) deltas.set(row.team, delta)
       }
     }
-
-    this.applyLeaderboardSort()
-  }
-
-  /** Click a column header to sort by it; click the active column to reverse. */
-  sortBy(key: WcSortKey): void {
-    if (this.sortKey === key) {
-      this.sortAsc = !this.sortAsc
-    } else {
-      this.sortKey = key
-      this.sortAsc = WC_TEXT_COLUMNS.has(key)
-    }
-    this.applyLeaderboardSort()
-  }
-
-  sortIcon(key: WcSortKey): string {
-    if (this.sortKey !== key) return 'unfold_more'
-    return this.sortAsc ? 'arrow_upward' : 'arrow_downward'
-  }
-
-  ariaSort(key: WcSortKey): 'ascending' | 'descending' | 'none' {
-    if (this.sortKey !== key) return 'none'
-    return this.sortAsc ? 'ascending' : 'descending'
-  }
-
-  private applyLeaderboardSort(): void {
-    this.displayedLeaderboard = [...this.baseLeaderboard].sort((a, b) => this.compareTeams(a, b))
-  }
-
-  private teamValue(row: TeamRow, key: WcSortKey): number | string {
-    if (key === 'delta') return this.deltaMap.get(row.team) ?? 0
-    if (key === 'team') return row.team
-    return row[key]
-  }
-
-  private compareTeams(a: TeamRow, b: TeamRow): number {
-    const dir = this.sortAsc ? 1 : -1
-    const av = this.teamValue(a, this.sortKey)
-    const bv = this.teamValue(b, this.sortKey)
-    if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir
-    return String(av).localeCompare(String(bv)) * dir
+    this.deltaMap = deltas
   }
 
   private rebuildLockedMatchesForDate(): void {
     this.lockedMatchesForDate = this.selectedDate
       ? this.enrichedMatches.filter((m) => m.match_date <= this.selectedDate)
       : this.enrichedMatches
-    const split = this.splitRoundGroups(this.lockedMatchesForDate)
-    this.groupStageRounds = split.group
-    this.knockoutRounds = split.knockout
-  }
-
-  onHistoryStageChange(): void {
-    setTimeout(() => this.renderHistoryChart())
-  }
-
-  // Played match enrichment
-
-  private buildKnockoutLookup(
-    bracket: BracketResponse
-  ): Map<string, { round: string; went_to_penalties: boolean; winner: string | null }> {
-    const lookup = new Map<
-      string,
-      { round: string; went_to_penalties: boolean; winner: string | null }
-    >()
-    for (const [key, label] of Object.entries(KO_ROUND_LABELS)) {
-      for (const d of bracket.match_details?.[key] ?? []) {
-        const pairKey = [...d.teams].sort().join('|')
-        lookup.set(pairKey, {
-          round: label,
-          went_to_penalties: d.went_to_penalties,
-          winner: d.winner,
-        })
-      }
-    }
-    return lookup
-  }
-
-  private enrichPlayedMatches(
-    played: PlayedMatchesResponse,
-    bracket: BracketResponse
-  ): EnrichedMatch[] {
-    const koLookup = this.buildKnockoutLookup(bracket)
-    const koStart = '2026-06-28'
-    return played.matches.map((m) => {
-      if (m.match_date >= koStart) {
-        const key = [m.home_team, m.away_team].sort().join('|')
-        const ko = koLookup.get(key)
-        if (ko) {
-          return {
-            ...m,
-            round_label: ko.round,
-            is_knockout: true,
-            went_to_penalties: ko.went_to_penalties,
-            penalty_winner: ko.winner,
-          }
-        }
-      }
-      return {
-        ...m,
-        round_label: m.group_name ? `Group ${m.group_name}` : 'Group Stage',
-        is_knockout: false,
-        went_to_penalties: false,
-        penalty_winner: null,
-      }
-    })
-  }
-
-  private splitRoundGroups(enriched: EnrichedMatch[]): {
-    group: RoundGroup[]
-    knockout: RoundGroup[]
-  } {
-    const byRound = new Map<string, EnrichedMatch[]>()
-    for (const m of enriched) {
-      const list = byRound.get(m.round_label) ?? []
-      list.push(m)
-      byRound.set(m.round_label, list)
-    }
-
-    const toGroup = (round: string, matches: EnrichedMatch[]): RoundGroup => ({
-      round,
-      is_knockout: KO_ORDER.includes(round),
-      match_count: matches.length,
-      dateGroups: this.groupByDate(matches),
-    })
-
-    const groupRounds = [...byRound.entries()]
-      .filter(([r]) => !KO_ORDER.includes(r))
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([r, m]) => toGroup(r, m))
-
-    const knockoutRounds = KO_ORDER.filter((r) => byRound.has(r)).map((r) =>
-      toGroup(r, byRound.get(r)!)
-    )
-
-    return { group: groupRounds, knockout: knockoutRounds }
-  }
-
-  private groupByDate(matches: EnrichedMatch[]): DateGroup[] {
-    const byDate = new Map<string, EnrichedMatch[]>()
-    for (const m of matches) {
-      const list = byDate.get(m.match_date) ?? []
-      list.push(m)
-      byDate.set(m.match_date, list)
-    }
-    return [...byDate.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, matches]) => ({ date, matches }))
   }
 
   // History index
@@ -709,24 +422,7 @@ export class WorldCupComponent implements OnInit, OnDestroy {
     })
   }
 
-  // Bracket helpers
-
-  // trackBy
-
-  trackByTeam = (_: number, row: { team: string }) => row.team
-  trackByRound = (_: number, rg: RoundGroup) => rg.round
-  trackByDateGroup = (_: number, dg: DateGroup) => dg.date
-  trackByMatch = (_: number, m: EnrichedMatch) => `${m.match_date}-${m.home_team}-${m.away_team}`
-
-  // What-if scenarios
-  //
-  // Views are precomputed: template-bound methods returning fresh arrays
-  // put ngFor into an endless rebuild-recheck cycle that pins the page.
-
-  pickSide(i: number, team: string): void {
-    this.scenarioPick.set(i, team)
-    this.buildScenarioViews()
-  }
+  // Tabs
 
   /** The tabs shown for the selected snapshot, in order. */
   get tabs(): { slug: string; label: string }[] {
@@ -737,7 +433,7 @@ export class WorldCupComponent implements OnInit, OnDestroy {
       { slug: 'odds', label: 'Odds over time' },
     ]
     if (this.analyticsUnlocked) tabs.push({ slug: 'grades', label: 'Model grades' })
-    if (!complete && this.analyticsUnlocked && this.scenarioViews.length > 0) {
+    if (!complete && this.analyticsUnlocked && this.hasScenarios) {
       tabs.push({ slug: 'what-if', label: 'What-if' })
     }
     return tabs
@@ -750,64 +446,11 @@ export class WorldCupComponent implements OnInit, OnDestroy {
     )
   }
 
-  get visibleStandings(): TeamRow[] {
-    return this.showAllTeams
-      ? this.displayedLeaderboard
-      : this.displayedLeaderboard.slice(0, this.standingsPreview)
-  }
-
   onTabIndexChange(index: number): void {
     const slug = this.tabs[index]?.slug
     if (!slug || slug === this.tabSlug) return
     this.tabSlug = slug
     this.writeUrl()
-    // Charts initialize at zero size while their tab body is hidden, so
-    // re-render after the tab switch animation settles.
-    setTimeout(() => {
-      if (slug === 'odds') this.renderHistoryChart()
-      else if (slug === 'grades') this.renderCalibrationChart()
-    }, 250)
-  }
-
-  /** Standings columns in order; the change column shows for earlier snapshots only. */
-  readonly standingsColumns: { key: WcSortKey; label: string }[] = [
-    { key: 'team', label: 'Team' },
-    { key: 'winner_pct', label: 'Winner' },
-    { key: 'delta', label: 'Change' },
-    { key: 'final_pct', label: 'Final' },
-    { key: 'sf_pct', label: 'Semi' },
-    { key: 'qf_pct', label: 'QF' },
-    { key: 'r16_pct', label: 'R16' },
-    { key: 'r32_pct', label: 'R32' },
-    { key: 'elo', label: 'Elo' },
-  ]
-
-  /** A percentage to one decimal, with "<0.1%" for odds too small to show. */
-  pct(value: number | null | undefined): string {
-    if (value === null || value === undefined) return '-'
-    if (value > 0 && value < 0.05) return '<0.1%'
-    return `${value.toFixed(1)}%`
-  }
-
-  /**
-   * Accuracy as a percentage, from the count of correct calls. The API rounds
-   * accuracy to four places, so 69 of 104 (66.346%) arrives as 0.6635 and would
-   * round up a second time to 66.4%.
-   */
-  accuracyPct(m: MetricSummary): number {
-    if (m.accuracy === null || !m.n) return 0
-    return (Math.round(m.accuracy * m.n) / m.n) * 100
-  }
-
-  /** Which side won a played match, counting a penalty shootout. */
-  winnerOf(m: EnrichedMatch): 'home' | 'away' | null {
-    if (m.went_to_penalties) {
-      if (m.penalty_winner === m.home_team) return 'home'
-      if (m.penalty_winner === m.away_team) return 'away'
-      return null
-    }
-    if (m.home_score === m.away_score) return null
-    return m.home_score > m.away_score ? 'home' : 'away'
   }
 
   /** The model's favorite before kickoff, shown with the champion. */
@@ -834,200 +477,6 @@ export class WorldCupComponent implements OnInit, OnDestroy {
       },
       queryParamsHandling: 'merge',
       replaceUrl: true,
-    })
-  }
-
-  private buildScenarioViews(): void {
-    const base = new Map((this.latest?.leaderboard ?? []).map((r) => [r.team, r.winner_pct]))
-    this.scenarioViews = (this.scenarios?.matches ?? []).map((m, i) => {
-      const pick = this.scenarioPick.get(i) ?? m.teams[0]
-      return {
-        round: m.round,
-        teams: m.teams,
-        pWin: m.p_win,
-        pick,
-        rows: (m.if_wins[pick] ?? []).map((e) => ({
-          team: e.team,
-          winner_pct: e.winner_pct,
-          delta: e.winner_pct - (base.get(e.team) ?? 0),
-        })),
-      }
-    })
-  }
-
-  // Chart
-
-  private renderHistoryChart(): void {
-    const history = this.stageHistories[this.selectedHistoryStage]
-    const canvas = this.historyCanvas()
-    if (!history || !canvas) return
-
-    const ctx = canvas.nativeElement.getContext('2d')
-    if (!ctx) return
-
-    const dateSet = new Set<string>()
-    for (const s of history.series) for (const p of s.points) dateSet.add(p.as_of_date)
-    const labels = [...dateSet].sort()
-
-    const lastOf = (points: { as_of_date: string; value: number }[]) =>
-      [...points].sort((x, y) => x.as_of_date.localeCompare(y.as_of_date)).at(-1)?.value ?? 0
-    const series = [...history.series]
-      .sort((x, y) => lastOf(y.points) - lastOf(x.points))
-      .slice(0, PALETTE.length)
-    const datasets = series.map((s, i) => {
-      const map = new Map(s.points.map((p) => [p.as_of_date, p.value]))
-      return {
-        label: s.team,
-        data: labels.map((d) => map.get(d) ?? null),
-        borderColor: PALETTE[i],
-        backgroundColor: PALETTE[i],
-        borderWidth: 2,
-        pointRadius: 2,
-        tension: 0.2,
-        spanGaps: true,
-      }
-    })
-
-    const stageLabel = STAGE_LABELS[this.selectedHistoryStage]
-    const lastValues = datasets.map((d) => d.data[d.data.length - 1] ?? 0)
-    const leader = datasets[lastValues.indexOf(Math.max(...lastValues))]
-    this.historySummary =
-      `Line chart of ${stageLabel} probability for ${datasets.length} teams across ` +
-      `${labels.length} snapshots, ${labels[0]} to ${labels[labels.length - 1]}. ` +
-      (leader ? `${leader.label} ends highest at ${Math.max(...lastValues).toFixed(1)}%.` : '')
-    this.historyTable = {
-      caption: `${stageLabel} probability (%) by snapshot date`,
-      columns: datasets.map((d) => d.label),
-      rows: labels.map((date, i) => ({ label: date, values: datasets.map((d) => d.data[i]) })),
-    }
-
-    // The summary and table above are shown in the template.
-    this.cdr.markForCheck()
-    this.chart?.destroy()
-    this.chart = new Chart(ctx, {
-      type: 'line',
-      data: { labels, datasets },
-      plugins: [lineEndLabels],
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        // Room on the right for the team names at the line ends.
-        layout: { padding: { right: 96 } },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (c) => ` ${c.dataset.label}: ${this.pct(c.raw as number)}`,
-            },
-          },
-        },
-        scales: {
-          x: {
-            ticks: { color: '#a0a0b8', maxRotation: 0 },
-            grid: { color: 'rgba(255,255,255,0.05)' },
-          },
-          y: {
-            ticks: { color: '#a0a0b8', callback: (v) => `${v}%` },
-            grid: { color: 'rgba(255,255,255,0.05)' },
-            title: {
-              display: true,
-              text: `${STAGE_LABELS[this.selectedHistoryStage]} %`,
-              color: '#a0a0b8',
-            },
-          },
-        },
-      },
-    })
-  }
-
-  private renderCalibrationChart(): void {
-    const bins = this.reportCard?.calibration
-    const canvas = this.calibCanvas()
-    if (!bins?.length || !canvas) {
-      this.calibChart?.destroy()
-      this.calibChart = null
-      return
-    }
-
-    const ctx = canvas.nativeElement.getContext('2d')
-    if (!ctx) return
-
-    const labels = bins.map((b) => `${Math.round(b.lo * 100)}-${Math.round(b.hi * 100)}%`)
-
-    this.calibSummary =
-      `Line chart comparing how often the favorite actually won with the model's predicted ` +
-      `probability, across ${bins.length} probability bins. Points on the dashed line mean ` +
-      `the predictions were well calibrated.`
-    this.calibTable = {
-      caption: 'Predicted and observed favorite win rate (%) by probability bin',
-      columns: ['Predicted', 'Observed', 'Matches'],
-      rows: bins.map((b, i) => ({
-        label: labels[i],
-        values: [b.predicted * 100, b.observed * 100, b.n],
-      })),
-    }
-
-    // The summary and table above are shown in the template.
-    this.cdr.markForCheck()
-    this.calibChart?.destroy()
-    this.calibChart = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels,
-        datasets: [
-          {
-            label: 'Favorite win rate (observed)',
-            data: bins.map((b) => b.observed * 100),
-            borderColor: '#4ade80',
-            backgroundColor: '#4ade80',
-            borderWidth: 2,
-            pointRadius: 4,
-            tension: 0.15,
-          },
-          {
-            label: 'Predicted (perfect calibration)',
-            data: bins.map((b) => b.predicted * 100),
-            borderColor: '#a0a0b8',
-            backgroundColor: '#a0a0b8',
-            borderWidth: 2,
-            borderDash: [4, 4],
-            pointRadius: 3,
-            tension: 0.15,
-          },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { color: '#f0f0f5', boxWidth: 12, font: { size: 11 } },
-          },
-          tooltip: {
-            callbacks: {
-              label: (c) => {
-                const bin = bins[c.dataIndex]
-                return ` ${c.dataset.label}: ${(c.raw as number).toFixed(1)}% (${bin.n} matches)`
-              },
-            },
-          },
-        },
-        scales: {
-          x: {
-            ticks: { color: '#a0a0b8' },
-            grid: { color: 'rgba(255,255,255,0.05)' },
-            title: { display: true, text: 'Predicted probability', color: '#a0a0b8' },
-          },
-          y: {
-            min: 0,
-            max: 100,
-            ticks: { color: '#a0a0b8', callback: (v) => `${v}%` },
-            grid: { color: 'rgba(255,255,255,0.05)' },
-            title: { display: true, text: 'Observed frequency', color: '#a0a0b8' },
-          },
-        },
-      },
     })
   }
 }

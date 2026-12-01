@@ -1,0 +1,27 @@
+@use '../wc-shared' as wc;
+
+:host {
+  display: block;
+}
+
+@include wc.table-scroll;
+@include wc.data-table;
+
+.chart-table {
+  margin-top: var(--space-3);
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--accent-gold);
+    font-size: var(--fs-small);
+    cursor: pointer;
+  }
+
+  .table-scroll {
+    max-height: 320px;
+    margin-top: var(--space-2);
+    overflow: auto;
+  }
+}

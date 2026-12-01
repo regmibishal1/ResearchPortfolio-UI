@@ -3,11 +3,11 @@ import { TestBed } from '@angular/core/testing'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { WorldCupComponent } from './world-cup.component'
 import { SeoService } from '../../services/seo.service'
-import { TeamRow, WorldCupService } from '../../services/world-cup.service'
+import { HistoryStage, TeamRow, WorldCupService } from '../../services/world-cup.service'
 
 // The constructor only sets page metadata, so the component can be built
-// directly (inside an injection context, with stub services) to exercise the
-// pure leaderboard-sorting logic without standing up the full data-loading view.
+// directly (inside an injection context, with stub services) to exercise its
+// own logic without standing up the full data-loading view.
 function makeComponent(): WorldCupComponent {
   TestBed.configureTestingModule({
     providers: [
@@ -34,79 +34,11 @@ function team(name: string, winner: number, elo: number): TeamRow {
   }
 }
 
-describe('WorldCupComponent leaderboard sorting', () => {
-  const rows: TeamRow[] = [
-    team('Brazil', 25, 2100),
-    team('Argentina', 5, 2200),
-    team('Canada', 20, 1900),
-  ]
-
-  function seed(cmp: WorldCupComponent): void {
-    ;(cmp as unknown as { baseLeaderboard: TeamRow[] }).baseLeaderboard = [...rows]
-    ;(cmp as unknown as { applyLeaderboardSort: () => void }).applyLeaderboardSort()
-  }
-
-  it('defaults to championship probability, highest first', () => {
-    const cmp = makeComponent()
-    seed(cmp)
-    expect(cmp.displayedLeaderboard.map((r) => r.team)).toEqual(['Brazil', 'Canada', 'Argentina'])
-  })
-
-  it('sorts the team column alphabetically and reverses on second click', () => {
-    const cmp = makeComponent()
-    seed(cmp)
-
-    cmp.sortBy('team')
-    expect(cmp.sortAsc).toBeTrue()
-    expect(cmp.displayedLeaderboard.map((r) => r.team)).toEqual(['Argentina', 'Brazil', 'Canada'])
-
-    cmp.sortBy('team')
-    expect(cmp.sortAsc).toBeFalse()
-    expect(cmp.displayedLeaderboard.map((r) => r.team)).toEqual(['Canada', 'Brazil', 'Argentina'])
-  })
-
-  it('sorts a numeric column descending by default', () => {
-    const cmp = makeComponent()
-    seed(cmp)
-
-    cmp.sortBy('elo')
-    expect(cmp.displayedLeaderboard.map((r) => r.team)).toEqual(['Argentina', 'Brazil', 'Canada'])
-    expect(cmp.sortIcon('elo')).toBe('arrow_downward')
-    expect(cmp.ariaSort('elo')).toBe('descending')
-    expect(cmp.sortIcon('winner_pct')).toBe('unfold_more')
-  })
-
-  it('sorts by the snapshot delta when that column is active', () => {
-    const cmp = makeComponent()
-    cmp.deltaMap = new Map([
-      ['Brazil', -3],
-      ['Argentina', 5],
-      ['Canada', 0],
-    ])
-    seed(cmp)
-
-    cmp.sortBy('delta')
-    expect(cmp.displayedLeaderboard.map((r) => r.team)).toEqual(['Argentina', 'Canada', 'Brazil'])
-
-    cmp.sortBy('delta')
-    expect(cmp.displayedLeaderboard.map((r) => r.team)).toEqual(['Brazil', 'Canada', 'Argentina'])
-  })
-})
-
-describe('WorldCupComponent accuracy', () => {
-  it('works from the count of correct calls, not the rounded rate', () => {
-    const cmp = makeComponent()
-    const pct = cmp.accuracyPct({ n: 104, accuracy: 0.6635, brier: null, log_loss: null })
-    expect(pct.toFixed(1)).toBe('66.3')
-    expect(cmp.accuracyPct({ n: 0, accuracy: null, brier: null, log_loss: null })).toBe(0)
-  })
-})
-
 describe('WorldCupComponent tabs', () => {
   type Internals = {
     retro: { complete: boolean } | null
     latest: { run: { n_played_matches_locked: number } } | null
-    scenarioViews: unknown[]
+    scenarios: { matches: unknown[] } | null
   }
 
   function setup(complete: boolean, scenarios: number): WorldCupComponent {
@@ -114,7 +46,7 @@ describe('WorldCupComponent tabs', () => {
     const state = cmp as unknown as Internals
     state.retro = { complete }
     state.latest = { run: { n_played_matches_locked: complete ? 104 : 80 } }
-    state.scenarioViews = new Array(scenarios).fill({})
+    state.scenarios = { matches: new Array(scenarios).fill({}) }
     return cmp
   }
 
@@ -134,6 +66,11 @@ describe('WorldCupComponent tabs', () => {
     ])
   })
 
+  it('leaves the what-if tab out when the snapshot has no upcoming matches', () => {
+    const cmp = setup(false, 0)
+    expect(cmp.tabs.map((t) => t.slug)).not.toContain('what-if')
+  })
+
   it('opens the tab named in the URL and falls back to the first for any other', () => {
     const cmp = setup(true, 0)
     cmp.tabSlug = 'odds'
@@ -143,12 +80,75 @@ describe('WorldCupComponent tabs', () => {
     cmp.tabSlug = 'nonsense'
     expect(cmp.selectedTabIndex).toBe(0)
   })
+})
 
-  it('previews the top eight teams until all are asked for', () => {
-    const cmp = setup(true, 0)
-    cmp.displayedLeaderboard = Array.from({ length: 48 }, (_, i) => team(`T${i}`, 48 - i, 1500))
-    expect(cmp.visibleStandings.length).toBe(8)
-    cmp.showAllTeams = true
-    expect(cmp.visibleStandings.length).toBe(48)
+describe('WorldCupComponent standings for a snapshot', () => {
+  type Internals = {
+    latest: { run: { n_played_matches_locked: number }; leaderboard: TeamRow[] }
+    availableDates: string[]
+    historyIndex: Map<string, Map<string, Partial<Record<HistoryStage, number>>>>
+    rebuildLeaderboard: () => void
+  }
+
+  const NEWEST = '2026-07-19'
+  const EARLIER = '2026-07-05'
+  const BEFORE = '2026-07-04'
+
+  function setup(): WorldCupComponent {
+    const cmp = makeComponent()
+    const state = cmp as unknown as Internals
+    state.latest = {
+      run: { n_played_matches_locked: 104 },
+      leaderboard: [team('Spain', 100, 2150), team('France', 0, 2100)],
+    }
+    state.availableDates = [NEWEST, EARLIER, BEFORE]
+    state.historyIndex = new Map([
+      [
+        EARLIER,
+        new Map([
+          ['Spain', { winner: 30 }],
+          ['France', { winner: 20 }],
+        ]),
+      ],
+      [
+        BEFORE,
+        new Map([
+          ['Spain', { winner: 25 }],
+          ['France', { winner: 20 }],
+        ]),
+      ],
+    ])
+    return cmp
+  }
+
+  it('shows the final standings with no change column on the latest snapshot', () => {
+    const cmp = setup()
+    cmp.selectedDate = NEWEST
+    ;(cmp as unknown as Internals).rebuildLeaderboard()
+
+    expect(cmp.leaderboard.map((r) => r.winner_pct)).toEqual([100, 0])
+    expect(cmp.deltaMap.size).toBe(0)
+  })
+
+  it('rebuilds an earlier snapshot from the history and measures the change since the day before', () => {
+    const cmp = setup()
+    cmp.selectedDate = EARLIER
+    ;(cmp as unknown as Internals).rebuildLeaderboard()
+
+    expect(cmp.leaderboard.map((r) => [r.team, r.winner_pct, r.elo])).toEqual([
+      ['Spain', 30, 2150],
+      ['France', 20, 2100],
+    ])
+    // France did not move, so it gets no change entry.
+    expect([...cmp.deltaMap]).toEqual([['Spain', 5]])
+  })
+
+  it('stops sorting by change when the latest snapshot is picked again', () => {
+    const cmp = setup()
+    cmp.standingsSort = { key: 'delta', asc: true }
+    cmp.selectedDate = NEWEST
+    ;(cmp as unknown as Internals).rebuildLeaderboard()
+
+    expect(cmp.standingsSort).toEqual({ key: 'winner_pct', asc: true })
   })
 })

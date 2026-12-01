@@ -1,0 +1,152 @@
+@let r = retro();
+<p class="panel-intro">
+  The tournament is done. Here is how the model's calls held up from the first simulation to the
+  final whistle.
+</p>
+@if (r.podium; as p) {
+  <dl class="podium">
+    <div class="podium-card podium-champion">
+      <dt>Champion</dt>
+      <dd>{{ p.champion }}</dd>
+    </div>
+    <div class="podium-card">
+      <dt>Runner-up</dt>
+      <dd>{{ p.runner_up }}</dd>
+    </div>
+    @if (p.third_place) {
+      <div class="podium-card">
+        <dt>Third place</dt>
+        <dd>{{ p.third_place }}</dd>
+      </div>
+    }
+  </dl>
+}
+@if (r.verdict; as v) {
+  <h2 class="wc-h2">The model's verdict</h2>
+  <dl class="tile-grid">
+    <div class="tile">
+      <dt>Pre-tournament favorite</dt>
+      <dd>{{ v.pre_tournament_favorite }}</dd>
+      <dd class="tile-note">
+        {{
+          v.called_champion_pre_tournament
+            ? 'Called the champion on day one'
+            : 'Not the eventual champion'
+        }}
+      </dd>
+    </div>
+    <div class="tile">
+      <dt>Champion odds, day one</dt>
+      <dd>{{ pct(v.champion_pre_tournament_pct) }}</dd>
+      <dd class="tile-note">of a 48-team field</dd>
+    </div>
+    <div class="tile">
+      <dt>Days as favorite</dt>
+      <dd>{{ v.champion_days_as_favorite }} of {{ v.snapshot_days }}</dd>
+      @if (v.champion_first_favorite_on) {
+        <dd class="tile-note">first led on {{ v.champion_first_favorite_on | date: 'MMM d' }}</dd>
+      }
+    </div>
+    <div class="tile">
+      <dt>Odds before the final</dt>
+      <dd>{{ pct(v.champion_final_eve_pct) }}</dd>
+      <dd class="tile-note">championship probability</dd>
+    </div>
+  </dl>
+}
+@if (r.metrics; as m) {
+  <h2 class="wc-h2">Final grades</h2>
+  <dl class="tile-grid">
+    <div class="tile">
+      <dt>Matches graded</dt>
+      <dd>{{ m.n_matches }}</dd>
+    </div>
+    <div class="tile">
+      <dt>Accuracy</dt>
+      <dd>{{ accuracyPct(m.model) | number: '1.1-1' }}%</dd>
+      <dd class="tile-note">Elo baseline {{ accuracyPct(m.baseline) | number: '1.1-1' }}%</dd>
+    </div>
+    <div class="tile">
+      <dt>Brier score</dt>
+      <dd>{{ m.model.brier | number: '1.3-3' }}</dd>
+      <dd class="tile-note">
+        Elo baseline {{ m.baseline.brier | number: '1.3-3' }}, lower is better
+      </dd>
+    </div>
+    @if (r.confident_calls; as cc) {
+      <div class="tile">
+        <dt>High-confidence calls</dt>
+        <dd>{{ cc.correct }} of {{ cc.n }}</dd>
+        <dd class="tile-note">correct at 70%+ confidence</dd>
+      </div>
+    }
+  </dl>
+}
+@if (r.biggest_upsets?.length) {
+  <h2 class="wc-h2">Biggest upsets</h2>
+  <p class="panel-intro">Results the model gave the least chance of happening.</p>
+  <div
+    class="table-scroll"
+    role="region"
+    aria-label="Biggest upsets, scrolls sideways"
+    tabindex="0"
+  >
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Match</th>
+          <th scope="col" class="num">Score</th>
+          <th scope="col">Stage</th>
+          <th scope="col" class="num">Model gave it</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of r.biggest_upsets; track $index) {
+          <tr>
+            <td class="num-date">{{ u.date | date: 'MMM d' }}</td>
+            <td class="strong">{{ u.home }} vs {{ u.away }}</td>
+            <td class="num">{{ u.score[0] }}-{{ u.score[1] }}</td>
+            <td>{{ u.stage === 'group' ? 'Group' : 'Knockout' }}</td>
+            <td class="num">{{ pct(u.model_gave_pct) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
+@if (r.biggest_swings?.length) {
+  <h2 class="wc-h2">Biggest daily swings</h2>
+  <p class="panel-intro">Largest one-day moves in championship odds.</p>
+  <div
+    class="table-scroll"
+    role="region"
+    aria-label="Biggest daily swings, scrolls sideways"
+    tabindex="0"
+  >
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Team</th>
+          <th scope="col" class="num">From</th>
+          <th scope="col" class="num">To</th>
+          <th scope="col" class="num">Change</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (s of r.biggest_swings; track $index) {
+          <tr>
+            <td class="num-date">{{ s.date | date: 'MMM d' }}</td>
+            <td class="strong">{{ s.team }}</td>
+            <td class="num">{{ pct(s.from_pct) }}</td>
+            <td class="num">{{ pct(s.to_pct) }}</td>
+            <td class="num" [class.delta-up]="s.delta > 0" [class.delta-down]="s.delta < 0">
+              {{ s.delta > 0 ? '+' : '' }}{{ s.delta | number: '1.1-1' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
