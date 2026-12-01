@@ -4,6 +4,7 @@ node_modules
 yarn.lock
 dist
 .husky/
+.yarn/
 .vscode/
 src/app/api/fastapi-schema.ts
 src/app/api/fastapi-openapi.json
