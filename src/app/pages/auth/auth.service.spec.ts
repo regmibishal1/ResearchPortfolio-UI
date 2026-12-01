@@ -151,16 +151,22 @@ describe('AuthService', () => {
     const lock = TestBed.inject(REFRESH_LOCK)
     const started: string[] = []
     const first = new Subject<string>()
-    lock(() => {
-      started.push('first')
-      return first
-    }).subscribe()
+    const firstStarted = new Promise<void>((resolve) => {
+      lock(() => {
+        started.push('first')
+        resolve()
+        return first
+      }).subscribe()
+    })
     const second = firstValueFrom(
       lock(() => {
         started.push('second')
         return of('done')
       })
     )
+    // Wait for the first holder itself, however long the browser takes to grant
+    // the lock, then give the second a moment in which it must not start.
+    await firstStarted
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(started).toEqual(['first'])
 
