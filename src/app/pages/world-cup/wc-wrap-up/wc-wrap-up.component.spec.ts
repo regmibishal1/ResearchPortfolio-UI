@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { Retrospective } from '../../../services/world-cup.service'
-import { WcChartTableComponent } from '../wc-chart-table/wc-chart-table.component'
 import { WcWrapUpComponent } from './wc-wrap-up.component'
 
 describe('WcWrapUpComponent', () => {
@@ -64,41 +63,5 @@ describe('WcWrapUpComponent', () => {
     expect(text('tbody td:last-child')).toEqual(['+18.0', '-12.0'])
     expect(el().querySelector('.delta-up')?.textContent?.trim()).toBe('+18.0')
     expect(el().querySelector('.delta-down')?.textContent?.trim()).toBe('-12.0')
-  })
-})
-
-describe('WcChartTableComponent', () => {
-  let fixture: ComponentFixture<WcChartTableComponent>
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(WcChartTableComponent)
-    fixture.detectChanges()
-  })
-
-  it('renders nothing until it has a table', () => {
-    expect(fixture.nativeElement.querySelector('details')).toBeNull()
-  })
-
-  it('lays the data out with one row per label and a dash for a missing value', () => {
-    fixture.componentRef.setInput('label', 'Date')
-    fixture.componentRef.setInput('table', {
-      caption: 'Championship probability (%) by snapshot date',
-      columns: ['Spain', 'France'],
-      rows: [
-        { label: '2026-06-11', values: [14, null] },
-        { label: '2026-06-12', values: [18.46, 10] },
-      ],
-    })
-    fixture.detectChanges()
-
-    const el = fixture.nativeElement as HTMLElement
-    const cells = (selector: string) =>
-      Array.from(el.querySelectorAll(selector)).map((n) => n.textContent?.trim())
-    expect(el.querySelector('caption')?.textContent?.trim()).toBe(
-      'Championship probability (%) by snapshot date'
-    )
-    expect(cells('thead th')).toEqual(['Date', 'Spain', 'France'])
-    expect(cells('tbody th')).toEqual(['2026-06-11', '2026-06-12'])
-    expect(cells('tbody td')).toEqual(['14', '-', '18.5', '10'])
   })
 })

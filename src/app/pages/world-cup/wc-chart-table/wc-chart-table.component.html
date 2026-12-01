@@ -1,5 +1,5 @@
 @if (table(); as table) {
-  <details class="chart-table">
+  <details class="chart-table" [open]="open()" (toggle)="onToggle($event)">
     <summary>View as table</summary>
     <div class="table-scroll" role="region" [attr.aria-label]="table.caption" tabindex="0">
       <table class="data-table">

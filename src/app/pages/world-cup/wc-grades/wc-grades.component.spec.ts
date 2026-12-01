@@ -15,7 +15,7 @@ describe('WcGradesComponent', () => {
     },
     calibration: [
       { lo: 0.4, hi: 0.5, n: 20, predicted: 0.45, observed: 0.5 },
-      { lo: 0.5, hi: 0.6, n: 30, predicted: 0.55, observed: 0.6 },
+      { lo: 0.5, hi: 0.6, n: 30, predicted: 0.5, observed: 0.6 },
     ],
     matches: [
       {
@@ -69,7 +69,7 @@ describe('WcGradesComponent', () => {
     expect(chart?.data.datasets[0].data).toEqual([50, 60])
     expect(cmp.view()?.table.rows).toEqual([
       { label: '40-50%', values: [45, 50, 20] },
-      { label: '50-60%', values: [55.00000000000001, 60, 30] },
+      { label: '50-60%', values: [50, 60, 30] },
     ])
   })
 

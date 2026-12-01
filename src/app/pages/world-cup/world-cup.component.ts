@@ -96,9 +96,11 @@ export class WorldCupComponent implements OnInit {
 
   // What each tab remembers lives here, so it survives a change of tab or
   // snapshot: the side picked in each what-if match, the open match lists,
-  // the stage charted and the standings order.
+  // the chart tables, the stage charted and the standings order.
   scenarioPick: ReadonlyMap<number, string> = new Map()
   showReceipts = false
+  oddsTableOpen = false
+  gradesTableOpen = false
   showLockedMatches = false
   showAllTeams = false
   selectedHistoryStage: HistoryStage = 'winner'

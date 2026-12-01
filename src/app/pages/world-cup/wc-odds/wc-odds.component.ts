@@ -105,6 +105,8 @@ export class WcOddsComponent {
   readonly histories = input.required<Partial<Record<HistoryStage, HistoryResponse>>>()
   /** Two-way, so the picked stage survives a change of tab. */
   readonly stage = model<HistoryStage>('winner')
+  /** Two-way: whether "View as table" is open. */
+  readonly tableOpen = model(false)
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas')
 

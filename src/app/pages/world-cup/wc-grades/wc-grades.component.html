@@ -42,7 +42,7 @@
   <div class="chart-wrapper chart-wrapper-short">
     <canvas #canvas role="img" [attr.aria-label]="view()?.summary ?? ''"></canvas>
   </div>
-  <app-wc-chart-table [table]="view()?.table ?? null" label="Bin" />
+  <app-wc-chart-table [table]="view()?.table ?? null" label="Bin" [(open)]="tableOpen" />
 
   <h2 class="wc-h2">By stage</h2>
   <div

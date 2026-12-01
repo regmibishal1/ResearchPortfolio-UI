@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, input, model } from '@angular/core'
 import { DecimalPipe } from '@angular/common'
 
 /** A chart's data as rows and columns, shown under the chart on request. */
@@ -20,4 +20,10 @@ export class WcChartTableComponent {
   readonly table = input<ChartTable | null>(null)
   /** Heading of the first column, which holds each row's name. */
   readonly label = input('')
+  /** Two-way, so the table stays open across a change of tab. */
+  readonly open = model(false)
+
+  onToggle(event: Event): void {
+    this.open.set((event.target as HTMLDetailsElement).open)
+  }
 }

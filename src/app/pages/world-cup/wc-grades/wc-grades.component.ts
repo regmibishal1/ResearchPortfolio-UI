@@ -50,6 +50,8 @@ export class WcGradesComponent {
   readonly reportCard = input<ReportCard | null>(null)
   /** Two-way, so the match list stays open across a change of tab or snapshot. */
   readonly showReceipts = model(false)
+  /** Two-way: whether "View as table" is open under the calibration chart. */
+  readonly tableOpen = model(false)
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('canvas')
 

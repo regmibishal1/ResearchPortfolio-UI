@@ -13,4 +13,4 @@
 <div class="chart-wrapper">
   <canvas #canvas role="img" [attr.aria-label]="view()?.summary ?? ''"></canvas>
 </div>
-<app-wc-chart-table [table]="view()?.table ?? null" label="Date" />
+<app-wc-chart-table [table]="view()?.table ?? null" label="Date" [(open)]="tableOpen" />
