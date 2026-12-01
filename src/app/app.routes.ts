@@ -60,6 +60,11 @@ export const routes: Routes = [
       import('./pages/blog-post/blog-post.component').then((m) => m.BlogPostComponent),
   },
   {
+    path: 'apps/privacy',
+    loadComponent: () =>
+      import('./pages/app-privacy/app-privacy.component').then((m) => m.AppPrivacyComponent),
+  },
+  {
     path: 'world-cup',
     loadComponent: () =>
       import('./pages/world-cup/world-cup.component').then((m) => m.WorldCupComponent),

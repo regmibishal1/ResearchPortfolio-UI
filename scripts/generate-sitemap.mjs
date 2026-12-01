@@ -26,6 +26,10 @@ const urls = [
   ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.date })),
 ]
 
+// Prerendered so they answer at their own address, but left out of the sitemap:
+// they are not part of the portfolio.
+const unlisted = ['/apps/privacy']
+
 const body = urls
   .map(({ path, lastmod }) => {
     const lines = [`    <loc>${SITE}${path}</loc>`]
@@ -41,5 +45,8 @@ const xml =
   '\n</urlset>\n'
 
 writeFileSync(resolve(root, 'src/sitemap.xml'), xml)
-writeFileSync(resolve(root, 'prerender-routes.txt'), urls.map((u) => u.path).join('\n') + '\n')
-console.log(`sitemap.xml and prerender-routes.txt: ${urls.length} routes`)
+const prerendered = [...urls.map((u) => u.path), ...unlisted]
+writeFileSync(resolve(root, 'prerender-routes.txt'), prerendered.join('\n') + '\n')
+console.log(
+  `sitemap.xml: ${urls.length} routes; prerender-routes.txt: ${prerendered.length} routes`
+)

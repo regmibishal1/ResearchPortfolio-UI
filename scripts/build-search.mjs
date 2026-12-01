@@ -12,8 +12,9 @@ import { loadData, root } from './lib/load-data.mjs'
 const browser = resolve(root, 'dist/research-portfolio-ui/browser')
 
 // List pages repeat text from the pages they link to, so only the pages
-// that hold the content itself are indexed.
-const SKIP = new Set(['/', '/project', '/blog', '/world-cup'])
+// that hold the content itself are indexed. The app privacy policy is not
+// portfolio content, so it stays out of the search too.
+const SKIP = new Set(['/', '/project', '/blog', '/world-cup', '/apps/privacy'])
 const routes = readFileSync(resolve(root, 'prerender-routes.txt'), 'utf8')
   .split('\n')
   .map((r) => r.trim())
