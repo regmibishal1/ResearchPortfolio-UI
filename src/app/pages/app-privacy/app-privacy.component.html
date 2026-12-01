@@ -1,0 +1,70 @@
+<article class="policy container-prose">
+  <h1 class="policy-title">Privacy policy for the Lab and Brain Dump apps</h1>
+  <p class="policy-updated">Last updated: <time datetime="2026-12-01">December 1, 2026</time></p>
+
+  <p>
+    Lab (<code>dev.homelab.lab</code>) and Brain Dump (<code>dev.homelab.braindump</code>) are
+    personal Android apps made by Bishal Regmi for his own use. They are distributed only through
+    Google Play internal testing, and they work only when paired with the private home server they
+    were set up for.
+  </p>
+
+  <h2>What the apps collect and share</h2>
+  <p>
+    The only place either app sends data is the owner's own home server, and only what each app
+    needs to work (below). Nothing is sold or shared with third parties. There are no accounts, no
+    ads, no analytics, no crash reporting services and no tracking.
+  </p>
+
+  <h2>Lab</h2>
+  <ul>
+    <li>Lab shows the status of the owner's own home lab and runs a fixed set of actions on it.</li>
+    <li>It talks only to the owner's own home server, over the owner's private VPN.</li>
+    <li>
+      When the app is paired, the phone's model name is sent to that server so the owner can
+      recognise the device.
+    </li>
+    <li>
+      When the owner starts an emergency action, the app calls the Tailscale API (the owner's VPN
+      provider) for the owner's own network.
+    </li>
+  </ul>
+
+  <h2>Brain Dump</h2>
+  <ul>
+    <li>Brain Dump turns spoken notes into text on the phone. Audio never leaves the device.</li>
+    <li>
+      The text of each note is sent only to the owner's own home server, over the owner's private
+      VPN.
+    </li>
+    <li>
+      On that server, the owner's own AI model sorts notes into tasks, reminders, ideas and notes.
+      No outside AI service sees the notes.
+    </li>
+    <li>The app uses the microphone only while you are recording a note.</li>
+  </ul>
+
+  <h2>Security</h2>
+  <ul>
+    <li>All traffic goes over an encrypted VPN connection.</li>
+    <li>Requests are signed with a key that stays in the Android Keystore on the phone.</li>
+    <li>Sensitive actions, such as deleting or exporting notes, ask for your fingerprint.</li>
+  </ul>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li>Notes can be deleted in Brain Dump.</li>
+    <li>Uninstalling either app removes its data from the phone, including its signing key.</li>
+    <li>Data on the owner's home server stays under the owner's control.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <ul>
+    <li>The apps are not meant for children. They are set to ages 18 and over.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <ul>
+    <li><a href="mailto:contact@bishalregmi.com">contact&#64;bishalregmi.com</a></li>
+  </ul>
+</article>

@@ -1,0 +1,42 @@
+@use 'breakpoints' as bp;
+
+.policy {
+  padding-top: var(--space-9);
+  padding-bottom: var(--space-9);
+  color: var(--text-body);
+  line-height: var(--lh-body);
+
+  @include bp.down(bp.$sm) {
+    padding-top: var(--space-7);
+    padding-bottom: var(--space-7);
+  }
+
+  h2 {
+    margin: var(--space-6) 0 var(--space-3);
+    font-size: var(--fs-h3);
+    line-height: var(--lh-h3);
+  }
+
+  p {
+    margin: 0 0 var(--space-4);
+  }
+
+  ul {
+    margin: 0 0 var(--space-4);
+    padding-left: var(--space-5);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+}
+
+.policy-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+}
+
+.policy-updated {
+  color: var(--text-secondary);
+}
