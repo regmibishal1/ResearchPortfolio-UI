@@ -1,0 +1,74 @@
+@use '../wc-shared' as wc;
+
+:host {
+  display: block;
+}
+
+@include wc.panel-intro;
+@include wc.section-heading;
+@include wc.table-scroll;
+@include wc.data-table;
+@include wc.deltas;
+@include wc.disclosure;
+
+// The heading opens the panel, so it needs no space above it.
+.wc-h2 {
+  margin-top: 0;
+}
+
+.show-all-btn {
+  margin-top: var(--space-4);
+}
+
+// Standings: rank and team stay in view while the stages scroll.
+.standings-table {
+  min-width: 720px;
+
+  .rank-col,
+  .team-col {
+    position: sticky;
+    z-index: 1;
+    background: var(--bg-card);
+  }
+
+  .rank-col {
+    left: 0;
+    width: 3rem;
+    color: var(--text-secondary);
+  }
+
+  .team-col {
+    left: 3rem;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  tbody tr:nth-child(even) {
+    .rank-col,
+    .team-col {
+      background: var(--bg-row-alt);
+    }
+  }
+}
+
+.winner-cell {
+  position: relative;
+  min-width: 7rem;
+
+  .bar {
+    position: absolute;
+    top: 50%;
+    left: var(--space-3);
+    max-width: calc(100% - var(--space-5));
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-gold-dim);
+    transform: translateY(-50%);
+  }
+
+  .bar-text {
+    position: relative;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+}

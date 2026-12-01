@@ -1,0 +1,46 @@
+@use '../wc-shared' as wc;
+
+:host {
+  display: block;
+}
+
+@include wc.panel-intro;
+@include wc.section-heading;
+@include wc.state-block;
+@include wc.tile-grid;
+@include wc.chart-wrapper;
+@include wc.table-scroll;
+@include wc.data-table;
+@include wc.deltas;
+@include wc.disclosure;
+
+.tile {
+  @include wc.tile-card;
+}
+
+.heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-7) 0 var(--space-3);
+
+  .wc-h2 {
+    margin: 0;
+  }
+}
+
+.chart-wrapper-short {
+  height: 300px;
+}
+
+.called {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  svg {
+    fill: currentColor;
+  }
+}

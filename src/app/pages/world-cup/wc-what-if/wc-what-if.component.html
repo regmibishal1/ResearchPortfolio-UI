@@ -1,0 +1,59 @@
+<p class="panel-intro">
+  Conditional championship odds for upcoming matches, aggregated from the same simulations behind
+  the standings. Pick a winner to see how the trophy race shifts; the change compares against the
+  current odds.
+</p>
+<ul class="scenario-grid">
+  @for (v of views(); track $index; let i = $index) {
+    <li class="scenario-card">
+      <p class="scenario-round">{{ v.round }}</p>
+      <h2 class="scenario-title">{{ v.teams[0] }} vs {{ v.teams[1] }}</h2>
+      <div class="scenario-sides" role="group" aria-label="Pick the winner">
+        @for (t of v.teams; track t; let ti = $index) {
+          <button
+            type="button"
+            class="toggle-chip"
+            [attr.aria-pressed]="v.pick === t"
+            (click)="pickSide(i, t)"
+          >
+            {{ t }} wins
+            <span class="side-pct">{{ pct(v.pWin[ti]) }}</span>
+          </button>
+        }
+      </div>
+      <table class="data-table scenario-table">
+        <caption class="visually-hidden">
+          Championship odds if
+          {{
+            v.pick
+          }}
+          wins
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">#</th>
+            <th scope="col">Team</th>
+            <th scope="col" class="num">Winner</th>
+            <th scope="col" class="num">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of v.rows; track row.team; let r = $index) {
+            <tr>
+              <td class="num">{{ r + 1 }}</td>
+              <td class="strong">{{ row.team }}</td>
+              <td class="num">{{ pct(row.winner_pct) }}</td>
+              <td
+                class="num"
+                [class.delta-up]="row.delta > 0.05"
+                [class.delta-down]="row.delta < -0.05"
+              >
+                {{ row.delta > 0 ? '+' : '' }}{{ row.delta | number: '1.1-1' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </li>
+  }
+</ul>

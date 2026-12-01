@@ -1,0 +1,36 @@
+@use 'breakpoints' as bp;
+@use '../wc-shared' as wc;
+
+:host {
+  display: block;
+}
+
+@include wc.panel-intro;
+@include wc.section-heading;
+@include wc.tile-grid;
+@include wc.table-scroll;
+@include wc.data-table;
+@include wc.deltas;
+
+.podium {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+
+  @include bp.up(bp.$md) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.podium-card,
+.tile {
+  @include wc.tile-card;
+}
+
+.podium-card dd {
+  font-size: var(--fs-h4);
+}
+
+.podium-champion {
+  border-color: var(--accent-gold);
+}

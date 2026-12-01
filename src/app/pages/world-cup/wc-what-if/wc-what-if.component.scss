@@ -1,0 +1,53 @@
+@use '../wc-shared' as wc;
+
+:host {
+  display: block;
+}
+
+@include wc.panel-intro;
+@include wc.data-table;
+@include wc.deltas;
+
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scenario-card {
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.scenario-round {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-micro);
+}
+
+.scenario-title {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+.scenario-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+
+  .side-pct {
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.scenario-table {
+  font-size: var(--fs-small);
+}

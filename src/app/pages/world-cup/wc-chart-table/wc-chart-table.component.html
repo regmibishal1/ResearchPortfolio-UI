@@ -1,0 +1,32 @@
+@if (table(); as table) {
+  <details class="chart-table" [open]="open()" (toggle)="onToggle($event)">
+    <summary>View as table</summary>
+    <div class="table-scroll" role="region" [attr.aria-label]="table.caption" tabindex="0">
+      <table class="data-table">
+        <caption class="visually-hidden">
+          {{
+            table.caption
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ label() }}</th>
+            @for (c of table.columns; track $index) {
+              <th scope="col" class="num">{{ c }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.rows; track row.label) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              @for (v of row.values; track $index) {
+                <td class="num">{{ v === null ? '-' : (v | number: '1.0-1') }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+}

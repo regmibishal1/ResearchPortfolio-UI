@@ -1,0 +1,192 @@
+// Styles that more than one World Cup tab uses. Each tab is its own
+// component, so it includes the pieces its template needs.
+@use 'breakpoints' as bp;
+
+@mixin panel-intro {
+  .panel-intro {
+    max-width: 75ch;
+    margin: 0 0 var(--space-4);
+    color: var(--text-secondary);
+    font-size: var(--fs-small);
+    line-height: var(--lh-small);
+  }
+}
+
+@mixin section-heading {
+  .wc-h2 {
+    margin: var(--space-7) 0 var(--space-3);
+    color: var(--text-primary);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+    line-height: var(--lh-h3);
+  }
+}
+
+// Disclosure buttons turn their chevron when open.
+@mixin disclosure {
+  .disclosure .chevron {
+    fill: currentColor;
+    transition: transform var(--transition-fast);
+  }
+
+  .disclosure[aria-expanded='true'] .chevron {
+    transform: rotate(180deg);
+  }
+}
+
+// A value with its label under it, as a card.
+@mixin tile-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+
+  dt {
+    order: 2;
+    color: var(--text-secondary);
+    font-size: var(--fs-micro);
+  }
+
+  dd {
+    order: 1;
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tile-note {
+    order: 3;
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+    font-family: var(--font-text);
+    font-size: var(--fs-micro);
+    font-weight: 400;
+    line-height: var(--lh-micro);
+  }
+}
+
+// One tile per row on phones, two on tablets, four on wide screens.
+@mixin tile-grid {
+  .tile-grid {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+
+    @include bp.up(bp.$sm) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include bp.up(bp.$lg) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+}
+
+// Tables that scroll sideways show a soft edge while there is more to see.
+@mixin table-scroll {
+  .table-scroll {
+    overflow-x: auto;
+    background-image:
+      linear-gradient(to right, var(--bg-card) 30%, transparent),
+      linear-gradient(to left, var(--bg-card) 30%, transparent),
+      linear-gradient(to right, var(--edge-shadow), transparent),
+      linear-gradient(to left, var(--edge-shadow), transparent);
+    background-position: left, right, left, right;
+    background-size:
+      24px 100%,
+      24px 100%,
+      12px 100%,
+      12px 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+
+    &:focus-visible {
+      outline-offset: 2px;
+    }
+
+    .data-table {
+      min-width: 520px;
+    }
+  }
+}
+
+@mixin data-table {
+  .data-table {
+    .strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .num-date {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.num {
+      white-space: nowrap;
+    }
+  }
+}
+
+@mixin deltas {
+  .delta-up {
+    color: var(--color-positive);
+  }
+
+  .delta-down {
+    color: var(--color-negative);
+  }
+}
+
+@mixin state-block {
+  .state-block {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) 0;
+    color: var(--text-secondary);
+  }
+}
+
+@mixin field-label {
+  color: var(--text-primary);
+  font-size: var(--fs-small);
+  font-weight: 600;
+
+  @include bp.down(bp.$sm) {
+    flex-basis: 100%;
+  }
+}
+
+@mixin select {
+  .select {
+    min-width: 220px;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-family: var(--font-text);
+    font-size: var(--fs-body);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@mixin chart-wrapper {
+  .chart-wrapper {
+    position: relative;
+    height: 380px;
+
+    @include bp.down(bp.$sm) {
+      height: 300px;
+    }
+  }
+}

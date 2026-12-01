@@ -1,0 +1,156 @@
+@let card = reportCard();
+<p class="panel-intro">
+  Every played match graded against the prediction the model made before kickoff. Team stats are
+  rebuilt per match date, so no result leaks into its own prediction. Knockout matches are scored on
+  the 90-minute result.
+</p>
+@if (!card || card.n_matches === 0) {
+  <div class="state-block">No graded matches yet for this snapshot.</div>
+}
+@if (card && card.n_matches > 0) {
+  <dl class="tile-grid">
+    <div class="tile">
+      <dt>Matches graded</dt>
+      <dd>{{ card.n_matches }}</dd>
+    </div>
+    <div class="tile">
+      <dt>Accuracy</dt>
+      <dd>{{ accuracyPct(card.model) | number: '1.1-1' }}%</dd>
+      <dd class="tile-note">Elo baseline {{ accuracyPct(card.baseline) | number: '1.1-1' }}%</dd>
+    </div>
+    <div class="tile">
+      <dt>Brier score</dt>
+      <dd>{{ card.model.brier | number: '1.3-3' }}</dd>
+      <dd class="tile-note">
+        Elo baseline {{ card.baseline.brier | number: '1.3-3' }}, lower is better
+      </dd>
+    </div>
+    <div class="tile">
+      <dt>Log loss</dt>
+      <dd>{{ card.model.log_loss | number: '1.3-3' }}</dd>
+      <dd class="tile-note">
+        Elo baseline {{ card.baseline.log_loss | number: '1.3-3' }}, lower is better
+      </dd>
+    </div>
+  </dl>
+
+  <h2 class="wc-h2">Calibration</h2>
+  <p class="panel-intro">
+    When the model gave its favorite a given win probability, how often did that favorite actually
+    win? A well-calibrated model tracks the dashed line.
+  </p>
+  <div class="chart-wrapper chart-wrapper-short">
+    <canvas #canvas role="img" [attr.aria-label]="view()?.summary ?? ''"></canvas>
+  </div>
+  <app-wc-chart-table [table]="view()?.table ?? null" label="Bin" [(open)]="tableOpen" />
+
+  <h2 class="wc-h2">By stage</h2>
+  <div
+    class="table-scroll"
+    role="region"
+    aria-label="Results by stage, scrolls sideways"
+    tabindex="0"
+  >
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Stage</th>
+          <th scope="col" class="num">Matches</th>
+          <th scope="col" class="num">Accuracy</th>
+          <th scope="col" class="num">Brier</th>
+          <th scope="col" class="num">Log loss</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (stage of card.by_stage | keyvalue; track stage.key) {
+          <tr>
+            <td class="strong">
+              {{ stage.key === 'group' ? 'Group stage' : 'Knockout' }}
+            </td>
+            <td class="num">{{ stage.value.n }}</td>
+            <td class="num">{{ accuracyPct(stage.value) | number: '1.1-1' }}%</td>
+            <td class="num">{{ stage.value.brier | number: '1.3-3' }}</td>
+            <td class="num">{{ stage.value.log_loss | number: '1.3-3' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="heading-row">
+    <h2 class="wc-h2">Match receipts</h2>
+    <button
+      type="button"
+      class="btn-secondary btn-md disclosure"
+      aria-controls="receipts"
+      [attr.aria-expanded]="showReceipts()"
+      (click)="showReceipts.set(!showReceipts())"
+    >
+      {{ showReceipts() ? 'Hide' : 'Show all' }} {{ card.matches.length }} matches
+      <svg
+        class="chevron"
+        viewBox="0 0 24 24"
+        width="18"
+        height="18"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <path d="M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z" />
+      </svg>
+    </button>
+  </div>
+  @if (showReceipts()) {
+    <div
+      id="receipts"
+      class="table-scroll"
+      role="region"
+      aria-label="Match receipts, scrolls sideways"
+      tabindex="0"
+    >
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Match</th>
+            <th scope="col" class="num">Score</th>
+            <th scope="col" class="num">Home / draw / away</th>
+            <th scope="col">Called it</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of card.matches; track $index) {
+            <tr>
+              <td class="num-date">{{ m.date | date: 'MMM d' }}</td>
+              <td class="strong">{{ m.home }} vs {{ m.away }}</td>
+              <td class="num">{{ m.score[0] }}-{{ m.score[1] }}</td>
+              <td class="num">
+                {{ m.probs[0] * 100 | number: '1.0-0' }} /
+                {{ m.probs[1] * 100 | number: '1.0-0' }} / {{ m.probs[2] * 100 | number: '1.0-0' }}%
+              </td>
+              <td [class.delta-up]="m.correct" [class.delta-down]="!m.correct">
+                <span class="called">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    @if (m.correct) {
+                      <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    } @else {
+                      <path
+                        d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+                      />
+                    }
+                  </svg>
+                  {{ m.correct ? 'Yes' : 'No' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
