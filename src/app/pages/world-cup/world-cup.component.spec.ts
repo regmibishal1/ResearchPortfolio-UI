@@ -1,6 +1,7 @@
 import { ChangeDetectorRef } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
+import { of } from 'rxjs'
 import { WorldCupComponent } from './world-cup.component'
 import { SeoService } from '../../services/seo.service'
 import { HistoryStage, TeamRow, WorldCupService } from '../../services/world-cup.service'
@@ -79,6 +80,36 @@ describe('WorldCupComponent tabs', () => {
     expect(cmp.selectedTabIndex).toBe(0)
     cmp.tabSlug = 'nonsense'
     expect(cmp.selectedTabIndex).toBe(0)
+  })
+})
+
+describe('WorldCupComponent snapshot links', () => {
+  it('keeps the What-if tab in the URL once the snapshot data shows that tab exists', () => {
+    const cmp = makeComponent()
+    const state = cmp as unknown as {
+      wc: Record<string, () => unknown>
+      latest: { run: { n_played_matches_locked: number }; leaderboard: TeamRow[] }
+      availableDates: string[]
+      dateLockMap: Map<string, number>
+      fetchHistoricalAnalytics: () => void
+    }
+    state.latest = { run: { n_played_matches_locked: 104 }, leaderboard: [] }
+    state.availableDates = ['2026-07-19', '2026-07-05']
+    state.dateLockMap = new Map([['2026-07-05', 91]])
+    state.wc = {
+      getReportCard: () => of(null),
+      getRetrospective: () => of({ retrospective: { complete: false } }),
+      getScenarios: () => of({ scenarios: { as_of_date: '2026-07-05', matches: [{}] } }),
+    }
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    cmp.selectedDate = '2026-07-05'
+    cmp.tabSlug = 'what-if'
+
+    state.fetchHistoricalAnalytics()
+
+    expect(cmp.tabs.map((t) => t.slug)).toContain('what-if')
+    const [, extras] = navigate.calls.mostRecent().args
+    expect(extras?.queryParams).toEqual({ tab: 'what-if', date: '2026-07-05', round: null })
   })
 })
 

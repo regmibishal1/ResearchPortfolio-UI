@@ -317,6 +317,9 @@ export class WorldCupComponent implements OnInit {
         whatIf?.scenarios ?? null,
         wrapUp?.retrospective ?? null
       )
+      // Which tabs exist depends on this snapshot's data, so the tab in the
+      // URL can only be settled now (the What-if tab shows up here).
+      this.writeUrl()
       this.cdr.markForCheck()
     })
   }
