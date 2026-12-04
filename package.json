@@ -72,6 +72,7 @@
 		"typescript-eslint": "8.72.1"
 	},
 	"resolutions": {
-		"tmp": "0.2.7"
+		"tmp": "0.2.7",
+		"ws@npm:~8.21.0": "8.23.0"
 	}
 }
