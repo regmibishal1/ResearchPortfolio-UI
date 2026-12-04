@@ -1,6 +1,6 @@
 <article class="policy container-prose">
   <h1 class="policy-title">Privacy policy for the Lab and Brain Dump apps</h1>
-  <p class="policy-updated">Last updated: <time datetime="2026-12-01">December 1, 2026</time></p>
+  <p class="policy-updated">Last updated: <time datetime="2026-12-04">December 4, 2026</time></p>
 
   <p>
     Lab (<code>dev.homelab.lab</code>) and Brain Dump (<code>dev.homelab.braindump</code>) are
@@ -32,14 +32,19 @@
 
   <h2>Brain Dump</h2>
   <ul>
-    <li>Brain Dump turns spoken notes into text on the phone. Audio never leaves the device.</li>
+    <li>
+      Brain Dump turns spoken notes into text on the phone. Unless you turn it off in Settings, it
+      also saves a recording of each voice note and uploads it only to the owner's own home server,
+      over the owner's private VPN, where the owner's own speech model checks the words. A recording
+      is kept as long as its note.
+    </li>
     <li>
       The text of each note is sent only to the owner's own home server, over the owner's private
       VPN.
     </li>
     <li>
       On that server, the owner's own AI model sorts notes into tasks, reminders, ideas and notes.
-      No outside AI service sees the notes.
+      No outside AI service sees the notes or hears the recordings.
     </li>
     <li>The app uses the microphone only while you are recording a note.</li>
   </ul>
@@ -53,7 +58,10 @@
 
   <h2>Deleting your data</h2>
   <ul>
-    <li>Notes can be deleted in Brain Dump.</li>
+    <li>
+      Notes can be deleted in Brain Dump. Deleting a note also deletes its recording once the note
+      leaves the trash.
+    </li>
     <li>Uninstalling either app removes its data from the phone, including its signing key.</li>
     <li>Data on the owner's home server stays under the owner's control.</li>
   </ul>
