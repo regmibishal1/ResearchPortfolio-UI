@@ -173,6 +173,15 @@ describe('AdminComponent', () => {
     expect(el.querySelector('.confirm')).toBeNull()
   })
 
+  it('offers no delete for an admin account', () => {
+    const adminRow = [...el.querySelectorAll('tbody tr')].find((r) =>
+      r.textContent!.includes('bishal')
+    )!
+    const buttons = [...adminRow.querySelectorAll('button')].map((b) => b.textContent!.trim())
+    expect(buttons.some((t) => t.startsWith('Delete'))).toBeFalse()
+    expect(adminRow.textContent).toContain('Change the role first')
+  })
+
   it("keeps the user and shows the server's reason when a delete is refused", () => {
     const toasts = TestBed.inject(ToastService)
     spyOn(toasts, 'show')
@@ -185,8 +194,8 @@ describe('AdminComponent', () => {
           })
       )
     )
-    fixture.componentInstance.askDeleteUser('bishal')
-    fixture.componentInstance.deleteUser('bishal')
+    fixture.componentInstance.askDeleteUser('guest')
+    fixture.componentInstance.deleteUser('guest')
     fixture.detectChanges()
     expect(toasts.show).toHaveBeenCalledWith('You cannot delete your own account.', 6000)
     expect(manage.users).toHaveBeenCalledTimes(1)

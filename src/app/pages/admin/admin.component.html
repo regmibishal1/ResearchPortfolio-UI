@@ -93,7 +93,9 @@
                         }
                       </td>
                       <td>
-                        @if (confirmingUser() === user.username) {
+                        @if (user.role === 'ADMIN') {
+                          <span class="hint">Change the role first</span>
+                        } @else if (confirmingUser() === user.username) {
                           <div
                             class="confirm"
                             role="group"
