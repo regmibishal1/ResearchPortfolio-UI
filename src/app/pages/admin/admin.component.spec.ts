@@ -48,6 +48,7 @@ describe('AdminComponent', () => {
       'removeAllowedEmail',
       'unblock',
       'deleteRun',
+      'deleteUser',
     ])
     manage.users.and.returnValue(
       of([
@@ -114,7 +115,7 @@ describe('AdminComponent', () => {
     const adminRow = [...el.querySelectorAll('tbody tr')].find((r) =>
       r.textContent!.includes('bishal')
     )!
-    expect(adminRow.querySelector('button')).toBeNull()
+    expect(adminRow.textContent).not.toContain('Create link')
     expect(adminRow.textContent).toContain('Admin token only')
   })
 
@@ -137,6 +138,69 @@ describe('AdminComponent', () => {
       'Reset links for admin accounts can only be created with the admin token.',
       6000
     )
+  })
+
+  it('deletes a user only after it is confirmed, then reloads the list', () => {
+    const toasts = TestBed.inject(ToastService)
+    spyOn(toasts, 'show')
+    manage.deleteUser.and.returnValue(of(undefined))
+    const guestRow = () =>
+      [...el.querySelectorAll('tbody tr')].find((r) => r.textContent!.includes('guest@'))!
+    const deleteButton = () =>
+      [...guestRow().querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+        b.textContent!.trim().startsWith('Delete')
+      )!
+
+    deleteButton().click()
+    fixture.detectChanges()
+    expect(manage.deleteUser).not.toHaveBeenCalled()
+    expect(guestRow().querySelector('.confirm-text')!.textContent).toContain('Delete permanently?')
+    expect(guestRow().querySelector('.confirm')!.getAttribute('aria-label')).toBe('Delete guest?')
+    expect(el.querySelectorAll('.confirm').length).toBe(1)
+
+    guestRow().querySelector<HTMLButtonElement>('.confirm .btn-secondary')!.click()
+    fixture.detectChanges()
+    expect(el.querySelector('.confirm')).toBeNull()
+    expect(manage.deleteUser).not.toHaveBeenCalled()
+
+    deleteButton().click()
+    fixture.detectChanges()
+    guestRow().querySelector<HTMLButtonElement>('.confirm .btn-danger')!.click()
+    fixture.detectChanges()
+    expect(manage.deleteUser).toHaveBeenCalledOnceWith('guest')
+    expect(manage.users).toHaveBeenCalledTimes(2)
+    expect(toasts.show).toHaveBeenCalledWith('Deleted guest.')
+    expect(el.querySelector('.confirm')).toBeNull()
+  })
+
+  it('offers no delete for an admin account', () => {
+    const adminRow = [...el.querySelectorAll('tbody tr')].find((r) =>
+      r.textContent!.includes('bishal')
+    )!
+    const buttons = [...adminRow.querySelectorAll('button')].map((b) => b.textContent!.trim())
+    expect(buttons.some((t) => t.startsWith('Delete'))).toBeFalse()
+    expect(adminRow.textContent).toContain('Change the role first')
+  })
+
+  it("keeps the user and shows the server's reason when a delete is refused", () => {
+    const toasts = TestBed.inject(ToastService)
+    spyOn(toasts, 'show')
+    manage.deleteUser.and.returnValue(
+      throwError(
+        () =>
+          new HttpErrorResponse({
+            status: 409,
+            error: { message: 'You cannot delete your own account.' },
+          })
+      )
+    )
+    fixture.componentInstance.askDeleteUser('guest')
+    fixture.componentInstance.deleteUser('guest')
+    fixture.detectChanges()
+    expect(toasts.show).toHaveBeenCalledWith('You cannot delete your own account.', 6000)
+    expect(manage.users).toHaveBeenCalledTimes(1)
+    expect(fixture.componentInstance.deletingUser()).toBeFalse()
+    expect(el.querySelector('.confirm .btn-danger')).not.toBeNull()
   })
 
   it('loads API health only when its tab opens, with server errors listed', async () => {

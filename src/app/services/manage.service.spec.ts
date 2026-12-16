@@ -40,4 +40,16 @@ describe('ManageService', () => {
     req.flush(null, { status: 204, statusText: 'No Content' })
     expect(done).toBeTrue()
   })
+
+  it('deletes a user by body, so the username never appears in the URL', () => {
+    let done = false
+    service.deleteUser('guest@example.test').subscribe(() => (done = true))
+
+    const call = http.expectOne(`${base}/users`)
+    expect(call.request.method).toBe('DELETE')
+    expect(call.request.body).toEqual({ username: 'guest@example.test' })
+    expect(call.request.urlWithParams).not.toContain('guest')
+    call.flush(null, { status: 204, statusText: 'No Content' })
+    expect(done).toBeTrue()
+  })
 })

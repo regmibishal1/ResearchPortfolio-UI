@@ -82,6 +82,15 @@ export class ManageService {
     )
   }
 
+  /**
+   * Deletes an account with its sessions and reset links. There is no undo.
+   * The username travels in the body: it can be an email address, which
+   * should not end up in request logs.
+   */
+  deleteUser(username: string): Observable<void> {
+    return this.http.delete<void>(`${this.auth}/users`, { body: { username } })
+  }
+
   health(): Observable<ApiHealth> {
     return this.http.get<ApiHealth>(`${this.api}/health`)
   }
