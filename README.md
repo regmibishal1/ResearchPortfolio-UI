@@ -37,7 +37,7 @@ yarn lint:styles           # colors, font sizes and radii must be design tokens;
 yarn build                 # fails over the bundle budgets (600 kB initial, 12 kB per component style)
 yarn check:pages           # every page under 150 KB raw / 25 KB gzipped, meta descriptions within 160 characters
 yarn check:a11y            # axe on every page at 1280 and 320 px (needs: yarn playwright:install)
-npx lhci autorun           # Lighthouse on Home, a case study and a post
+yarn lhci autorun          # Lighthouse on Home, a case study and a post
 ```
 
 `node scripts/serve-static.mjs` serves the build the way Cloudflare Pages does (extensionless pages, the `_redirects` rewrites, gzip) for running these by hand.
