@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http'
-import { provideRouter } from '@angular/router'
+import { Router, provideRouter } from '@angular/router'
 import { Subject, TimeoutError, firstValueFrom, of } from 'rxjs'
 import { AuthService, REFRESH_LOCK, safeNext, tokenRole } from './auth.service'
 import { fakeJwt } from '../../testing/fake-jwt'
@@ -129,6 +129,43 @@ describe('AuthService', () => {
       create()
       expect(localStorage.getItem('access_token')).toBeNull()
       expect(localStorage.getItem('refresh_token')).toBeNull()
+    })
+  })
+
+  describe('other tabs', () => {
+    const otherTab = (key: string | null) =>
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue: null }))
+
+    it('signs this tab out and leaves the page when another tab signs out', () => {
+      const service = create()
+      const router = TestBed.inject(Router)
+      const navigate = spyOn(router, 'navigateByUrl').and.resolveTo(true)
+      service.setSession({ access_token: fakeJwt({ role: 'ADMIN' }) })
+      localStorage.removeItem('signed_in')
+      otherTab('signed_in')
+      expect(signedIn(service)).toBeFalse()
+      expect(service.getAuthTokenValue()).toBe('')
+      expect(service.role()).toBeNull()
+      expect(navigate).toHaveBeenCalledWith('/')
+    })
+
+    it('ignores other keys, and a sign-out while the flag is still set', () => {
+      const service = create()
+      const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
+      service.setSession({ access_token: 'access' })
+      otherTab('signed_in')
+      localStorage.removeItem('signed_in')
+      otherTab('theme')
+      expect(signedIn(service)).toBeTrue()
+      expect(service.getAuthTokenValue()).toBe('access')
+      expect(navigate).not.toHaveBeenCalled()
+    })
+
+    it('does nothing in a tab that was not signed in', () => {
+      create()
+      const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
+      otherTab(null)
+      expect(navigate).not.toHaveBeenCalled()
     })
   })
 
