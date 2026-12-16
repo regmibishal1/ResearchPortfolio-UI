@@ -9,19 +9,19 @@ updates:
       default-days: 14
     ignore:
       # Angular majors need `ng update` migrations, done by hand
-      - dependency-name: "@angular/*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@angular-devkit/*"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: '@angular/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@angular-devkit/*'
+        update-types: ['version-update:semver-major']
       # Node types follow the Node major CI and Pages build with (24)
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
       # Jasmine 7 makes its globals read-only, which breaks zone.js/testing;
       # revisit when the specs move off karma and zone.js
-      - dependency-name: "jasmine-core"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@types/jasmine"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: 'jasmine-core'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/jasmine'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
