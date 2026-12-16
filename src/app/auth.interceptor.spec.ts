@@ -3,7 +3,7 @@ import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angul
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideRouter } from '@angular/router'
 
-import { authInterceptor } from './auth.interceptor'
+import { authInterceptor, under } from './auth.interceptor'
 import { AuthService } from './pages/auth/auth.service'
 import { environment } from '../environments/environment'
 import { fakeJwt } from './testing/fake-jwt'
@@ -139,6 +139,33 @@ describe('authInterceptor', () => {
     expect(manage.withCredentials).toBeFalse()
     const open = httpMock.expectOne(`${environment.modelApiUrl}/worldcup/latest`).request
     expect(open.headers.has('Authorization')).toBeFalse()
+  })
+
+  it('sends nothing to a look-alike host, and no token to a path that only starts like /manage', () => {
+    const lookAlike = `${environment.apiBaseUrl.replace(/(\/\/[^/]+)/, '$1.example.test')}/user`
+    http.get(lookAlike).subscribe()
+    http.get(`${environment.modelApiUrl}.example.test/manage/health`).subscribe()
+    http.get(`${environment.modelApiUrl}/managed/health`).subscribe()
+
+    for (const url of [lookAlike, `${environment.modelApiUrl}.example.test/manage/health`]) {
+      const req = httpMock.expectOne(url).request
+      expect(req.headers.has('Authorization')).withContext(url).toBeFalse()
+      expect(req.headers.has('X-API-Key')).withContext(url).toBeFalse()
+      expect(req.withCredentials).withContext(url).toBeFalse()
+    }
+    const managed = httpMock.expectOne(`${environment.modelApiUrl}/managed/health`).request
+    expect(managed.headers.has('Authorization')).toBeFalse()
+  })
+
+  it('matches a base URL only at a path boundary', () => {
+    const base = 'https://api.example.test'
+    expect(under(base, base)).toBeTrue()
+    expect(under(`${base}/manage/health`, base)).toBeTrue()
+    expect(under(`${base}?q=1`, base)).toBeTrue()
+    expect(under(`${base}/x`, `${base}/`)).toBeTrue()
+    expect(under(`${base}.evil.test/x`, base)).toBeFalse()
+    expect(under(`${base}/managed`, `${base}/manage`)).toBeFalse()
+    expect(under('/relative', '')).toBeFalse()
   })
 
   it('renews an expired token for the FastAPI admin routes too', () => {
