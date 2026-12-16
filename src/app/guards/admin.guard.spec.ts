@@ -67,4 +67,30 @@ describe('adminGuard', () => {
       .forEach((req) => req.flush({ access_token: fakeJwt({ role: 'ADMIN' }) }))
     expect(await decision).toBeTrue()
   })
+
+  describe('when the session cannot be renewed', () => {
+    async function afterRefresh(status: number) {
+      localStorage.setItem('signed_in', '1')
+      TestBed.inject(AuthService)
+      await Promise.resolve()
+      const decision = run()
+      TestBed.inject(HttpTestingController)
+        .match(`${environment.apiBaseUrl}/auth/refresh-token`)
+        .forEach((req) => req.flush(null, { status, statusText: 'x' }))
+      return path(await decision)
+    }
+
+    it('sends a refused session to sign in', async () => {
+      expect(await afterRefresh(401)).toBe('/login?next=%2Fadmin')
+    })
+
+    it('keeps a signed-in visitor on the current page when the service is down', async () => {
+      TestBed.inject(Router).navigated = true
+      expect(await afterRefresh(503)).toBeFalse()
+    })
+
+    it('sends a fresh page load home when the service is down', async () => {
+      expect(await afterRefresh(503)).toBe('/')
+    })
+  })
 })
