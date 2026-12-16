@@ -169,6 +169,40 @@ export class AdminComponent {
     })
   }
 
+  // Deleting a user asks first, in the row. The server refuses your own
+  // account and the last admin (409 with the reason).
+  readonly confirmingUser = signal<string | null>(null)
+  readonly deletingUser = signal(false)
+
+  askDeleteUser(username: string): void {
+    this.confirmingUser.set(username)
+  }
+
+  cancelDeleteUser(): void {
+    this.confirmingUser.set(null)
+  }
+
+  deleteUser(username: string): void {
+    this.deletingUser.set(true)
+    this.manage.deleteUser(username).subscribe({
+      next: () => {
+        this.deletingUser.set(false)
+        this.confirmingUser.set(null)
+        this.resetLinks.update((all) => {
+          const rest = { ...all }
+          delete rest[username]
+          return rest
+        })
+        this.toasts.show(`Deleted ${username}.`)
+        this.users.load(this.manage.users())
+      },
+      error: (err: unknown) => {
+        this.deletingUser.set(false)
+        this.toasts.show(describe(err), 6000)
+      },
+    })
+  }
+
   async copy(text: string): Promise<void> {
     try {
       await navigator.clipboard.writeText(text)

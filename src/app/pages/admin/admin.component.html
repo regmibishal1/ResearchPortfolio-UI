@@ -50,6 +50,7 @@
                     <th scope="col">Role</th>
                     <th scope="col" class="num">Open sessions</th>
                     <th scope="col">Password reset</th>
+                    <th scope="col">Account</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -88,6 +89,40 @@
                             (click)="createResetLink(user.username)"
                           >
                             Create link<span class="visually-hidden"> for {{ user.username }}</span>
+                          </button>
+                        }
+                      </td>
+                      <td>
+                        @if (confirmingUser() === user.username) {
+                          <div
+                            class="confirm"
+                            role="group"
+                            [attr.aria-label]="'Delete ' + user.username + '?'"
+                          >
+                            <span class="confirm-text">Delete permanently?</span>
+                            <button
+                              type="button"
+                              class="btn-danger btn-md"
+                              [disabled]="deletingUser()"
+                              (click)="deleteUser(user.username)"
+                            >
+                              Delete<span class="visually-hidden"> {{ user.username }}</span>
+                            </button>
+                            <button
+                              type="button"
+                              class="btn-secondary btn-md"
+                              (click)="cancelDeleteUser()"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        } @else {
+                          <button
+                            type="button"
+                            class="btn-secondary btn-md"
+                            (click)="askDeleteUser(user.username)"
+                          >
+                            Delete<span class="visually-hidden"> {{ user.username }}</span>
                           </button>
                         }
                       </td>
