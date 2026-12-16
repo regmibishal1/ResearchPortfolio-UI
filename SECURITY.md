@@ -30,6 +30,6 @@ Useful to include: the page or URL, what you did, what happened, and your browse
 - While you are signed in, each page load asks auth.bishalregmi.com for a fresh access token.
 - The sign-in and forgot-password forms can show a Cloudflare Turnstile check, which loads from
   challenges.cloudflare.com.
-- Two pages call api.bishalregmi.com: the hidden `/stocks` page, and `/admin`, which sends
-  the admin's access token to the API's `/manage` routes. The API key in the site's code is
+- Two pages call api.bishalregmi.com: a demo page that reads live data, and `/admin`, which
+  sends the admin's access token to the API's `/manage` routes. The API key in the site's code is
   not a secret; it only keeps casual bots out.
