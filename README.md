@@ -52,19 +52,10 @@ Dev values are hardcoded in `src/environments/environment.ts`. Production values
 
 | Setting          | Value                                |
 | ---------------- | ------------------------------------ |
-| Build command    | see below                            |
+| Build command    | `yarn build:cf`                      |
 | Output directory | `dist/research-portfolio-ui/browser` |
 
-**Build command** (substitutes `%%PLACEHOLDER%%` tokens in `environment.prod.ts`):
-
-```bash
-sed -i "s|%%API_URL%%|$API_URL|g" src/environments/environment.prod.ts \
-  && sed -i "s|%%MODEL_API_URL%%|$MODEL_API_URL|g" src/environments/environment.prod.ts \
-  && sed -i "s|%%APP_URL%%|$APP_URL|g" src/environments/environment.prod.ts \
-  && sed -i "s|%%FASTAPI_API_KEY%%|$FASTAPI_API_KEY|g" src/environments/environment.prod.ts \
-  && sed -i "s|%%TURNSTILE_SITE_KEY%%|$TURNSTILE_SITE_KEY|g" src/environments/environment.prod.ts \
-  && npm run build
-```
+**Build command** `yarn build:cf` stops early when `API_URL` is unset (and, for the production build from `main`, `MODEL_API_URL` or `FASTAPI_API_KEY`), substitutes the `%%PLACEHOLDER%%` tokens in `environment.prod.ts` with the variables below, then runs `yarn build`.
 
 **Environment variables (set in Cloudflare Pages dashboard):**
 
@@ -75,4 +66,4 @@ sed -i "s|%%API_URL%%|$API_URL|g" src/environments/environment.prod.ts \
 | `APP_URL`            | Public URL of this app                                                                                                                                     |
 | `FASTAPI_API_KEY`    | Backend API key; copy from server `.env` after running `bootstrap_env.sh`                                                                                  |
 | `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the sign-in and forgot-password forms; empty turns the check off (the AuthAPI needs the matching `TURNSTILE_SECRET_KEY`) |
-| `NODE_VERSION`       | `22`                                                                                                                                                       |
+| `NODE_VERSION`       | `24.22.3` in both Preview and Production; it overrides `.node-version`, so keep the two the same                                                           |
