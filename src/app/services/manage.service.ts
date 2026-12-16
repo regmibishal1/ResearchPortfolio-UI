@@ -63,7 +63,8 @@ export class ManageService {
   }
 
   removeAllowedEmail(email: string): Observable<void> {
-    return this.http.delete<void>(`${this.auth}/allowed-emails/${encodeURIComponent(email)}`)
+    // In the body, not the URL, so the address stays out of request logs.
+    return this.http.post<void>(`${this.auth}/allowed-emails/remove`, { email })
   }
 
   registrationAttempts(): Observable<RegistrationAttempt[]> {
