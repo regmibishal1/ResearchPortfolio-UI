@@ -1,0 +1,43 @@
+import { TestBed } from '@angular/core/testing'
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { environment } from '../../environments/environment'
+import { ManageService } from './manage.service'
+
+describe('ManageService', () => {
+  let service: ManageService
+  let http: HttpTestingController
+  const base = `${environment.apiBaseUrl}/manage`
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    })
+    service = TestBed.inject(ManageService)
+    http = TestBed.inject(HttpTestingController)
+  })
+
+  afterEach(() => http.verify())
+
+  it('adds an allowed email with the address in the body', () => {
+    service.allowEmail('new.person@example.test').subscribe()
+
+    const req = http.expectOne(`${base}/allowed-emails`)
+    expect(req.request.method).toBe('POST')
+    expect(req.request.body).toEqual({ email: 'new.person@example.test' })
+    req.flush({ email: 'new.person@example.test', addedAt: '2026-12-15T00:00:00Z' })
+  })
+
+  it('removes an allowed email with the address in the body, never in the URL', () => {
+    let done = false
+    service.removeAllowedEmail('old.person@example.test').subscribe(() => (done = true))
+
+    const req = http.expectOne(`${base}/allowed-emails/remove`)
+    expect(req.request.method).toBe('POST')
+    expect(req.request.urlWithParams).not.toContain('old.person')
+    expect(req.request.urlWithParams).not.toContain('@')
+    expect(req.request.body).toEqual({ email: 'old.person@example.test' })
+    req.flush(null, { status: 204, statusText: 'No Content' })
+    expect(done).toBeTrue()
+  })
+})
