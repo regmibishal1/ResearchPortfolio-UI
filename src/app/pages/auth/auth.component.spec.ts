@@ -8,6 +8,7 @@ import { ActivatedRoute, Router, provideRouter } from '@angular/router'
 import { NgForm } from '@angular/forms'
 import { of } from 'rxjs'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
+import { captureResetToken, takeResetToken } from './reset-token'
 
 describe('AuthComponent', () => {
   let component: AuthComponent
@@ -172,7 +173,7 @@ describe('AuthComponent on a reset link', () => {
   let component: AuthComponent
   let el: HTMLElement
 
-  async function open(hash: string) {
+  async function open(hash: string, beforeBoot = true) {
     await TestBed.configureTestingModule({
       imports: [AuthComponent],
       providers: [
@@ -182,22 +183,45 @@ describe('AuthComponent on a reset link', () => {
       ],
     }).compileComponents()
     spyOnProperty(TestBed.inject(Router), 'url').and.returnValue('/reset')
-    history.replaceState(history.state, '', location.pathname + location.search + hash)
+    history.replaceState(history.state, '', '/reset' + hash)
+    if (beforeBoot) captureResetToken()
     fixture = TestBed.createComponent(AuthComponent)
     component = fixture.componentInstance
     el = fixture.nativeElement
     fixture.detectChanges()
   }
 
-  afterEach(() => history.replaceState(history.state, '', location.pathname + location.search))
+  const testPage = location.pathname + location.search
 
-  it('takes the token from the link and removes it from the address bar', async () => {
+  afterEach(() => {
+    takeResetToken()
+    history.replaceState(history.state, '', testPage)
+  })
+
+  it('gets the token that was taken from the link before the app started', async () => {
     await open('#token=abc123')
     expect(component.mode).toBe('reset')
     expect(component.resetToken).toBe('abc123')
+    expect(location.pathname).toBe('/reset')
     expect(location.hash).toBe('')
     expect(TestBed.inject(Title).getTitle()).toBe('Choose a new password | Bishal Regmi')
     expect(el.querySelector('#reset-password')?.getAttribute('autocomplete')).toBe('new-password')
+  })
+
+  it('takes the token itself when the link is opened inside the running app', async () => {
+    await open('#token=abc123', false)
+    expect(component.resetToken).toBe('abc123')
+    expect(location.hash).toBe('')
+  })
+
+  it('says the link is incomplete after a reload, when the token is gone', async () => {
+    await open('#token=abc123')
+    fixture.destroy()
+    TestBed.resetTestingModule()
+    await open('')
+    expect(component.resetToken).toBe('')
+    expect(el.querySelector('form')).toBeNull()
+    expect(el.textContent).toContain('This reset link is incomplete')
   })
 
   it('says the link is incomplete when it has no token', async () => {
@@ -209,6 +233,7 @@ describe('AuthComponent on a reset link', () => {
   it('says the link is incomplete when its token is mangled', async () => {
     await open('#token=abc%zz')
     expect(component.resetToken).toBe('')
+    expect(location.hash).toBe('')
     expect(el.textContent).toContain('This reset link is incomplete')
   })
 

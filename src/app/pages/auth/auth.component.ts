@@ -3,13 +3,11 @@ import {
   Component,
   ElementRef,
   Injector,
-  PLATFORM_ID,
   ChangeDetectionStrategy,
   afterNextRender,
   inject,
   viewChild,
 } from '@angular/core'
-import { isPlatformBrowser } from '@angular/common'
 import { ActivatedRoute, Router } from '@angular/router'
 import { AuthService, RegisterModel, LoginModel, safeNext } from './auth.service'
 import { FormsModule, NgForm } from '@angular/forms'
@@ -20,19 +18,11 @@ import { SeoService } from '../../services/seo.service'
 import { environment } from '../../../environments/environment'
 import { TurnstileComponent } from '../../shared/turnstile/turnstile.component'
 import { IconComponent } from '../../shared/icon/icon.component'
+import { captureResetToken, takeResetToken } from './reset-token'
 
 type Mode = 'login' | 'register' | 'reset' | 'forgot'
 
 const MIN_PASSWORD_LENGTH = 8
-
-/** A mangled link (a stray %) reads as no token, so the page says the link is incomplete. */
-function decodeToken(raw: string): string {
-  try {
-    return decodeURIComponent(raw)
-  } catch {
-    return ''
-  }
-}
 
 @Component({
   selector: 'app-auth',
@@ -114,13 +104,11 @@ export class AuthComponent {
     }
   }
 
-  // The token travels in the fragment so it never reaches a server log.
-  // Take it, then strip it from the address bar and history.
+  // main.ts took the token out of the address before the app started. The
+  // capture runs again here for a reset link opened from inside the app.
   private readResetToken() {
-    if (!isPlatformBrowser(inject(PLATFORM_ID))) return
-    const match = /(?:^#|&)token=([^&]+)/.exec(location.hash)
-    this.resetToken = match ? decodeToken(match[1]) : ''
-    if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
+    captureResetToken()
+    this.resetToken = takeResetToken()
   }
 
   setMode(mode: Mode) {

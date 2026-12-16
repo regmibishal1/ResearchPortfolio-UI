@@ -16,16 +16,27 @@
   Cache-Control: public, max-age=3600
 
 # HSTS leaves out includeSubDomains on purpose: not every subdomain is
-# served over HTTPS. The CSP runs in report-only mode until the browser
-# console shows no violations across the site; frame-ancestors is not
-# enforced in that mode, so X-Frame-Options covers framing meanwhile.
+# served over HTTPS.
+#
+# The CSP is enforced. script-src carries the sha256 of the one inline
+# script the build puts on every page (it switches the deferred stylesheets
+# on); `yarn check:pages` fails when the built pages and that list disagree,
+# so update the hash here when a build tool upgrade changes the script.
+# Cloudflare adds two scripts at the edge that are not in the build output:
+# the Web Analytics beacon (static.cloudflareinsights.com, reporting to
+# cloudflareinsights.com) and, on pages with an email link, a same-origin
+# /cdn-cgi script. Turnstile on the sign-in forms needs the script and frame
+# from challenges.cloudflare.com, and the site search compiles WebAssembly
+# ('wasm-unsafe-eval'). There is no report endpoint, so a violation shows
+# only in the visitor's console. X-Frame-Options stays next to
+# frame-ancestors for older browsers.
 /*
   Strict-Transport-Security: max-age=31536000
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-hashes' 'sha256-MhtPZXr7+LpJUY5qtMutB+qWfQtMaPccfe7QXtCcEYc=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.bishalregmi.com https://auth.bishalregmi.com https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM=' https://static.cloudflareinsights.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://api.bishalregmi.com https://auth.bishalregmi.com https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'
 
 # Pages that exist but should never appear in search results.
 /login
