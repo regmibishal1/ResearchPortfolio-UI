@@ -53,9 +53,11 @@ function describe(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) return 'Could not reach the server.'
     if (err.status === 403) return 'This needs an admin account.'
-    if (err.status === 503) return 'The database is not available right now.'
+    // A 503 may carry its own reason, such as data changes being switched
+    // off on the server; show that rather than a guess.
     const message = err.error?.message ?? err.error?.detail
-    if (typeof message === 'string') return message
+    if (typeof message === 'string' && message.trim()) return message
+    if (err.status === 503) return 'The database is not available right now.'
     return `The server answered ${err.status}.`
   }
   return 'Something went wrong.'
