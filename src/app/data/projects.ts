@@ -709,7 +709,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Sampling from first principles: inverse-transform and rejection sampling, then MCMC posterior estimation, built and plotted before using a library.',
     description:
-      'Notebooks from a graduate computational statistics course (UMD DATA 606) covering how random sampling actually works. The core notebook builds up from probability mass and density functions to inverse-transform sampling, then rejection sampling with an explicit envelope function, deriving and plotting each step. The homework applies Markov chain Monte Carlo to posterior estimation, running multiple chains and comparing their traces and densities to check convergence by eye. This is the probabilistic footing under the later calibrated-model work: isotonic calibration and Brier scores in the World Cup and EDGAR projects trace straight back to these exercises.',
+      'Notebooks from a graduate computational statistics course (UMD DATA 606) covering how random sampling actually works. The core notebook builds up from probability mass and density functions to inverse-transform sampling, then rejection sampling with an explicit envelope function, deriving and plotting each step. The homework applies Markov chain Monte Carlo to posterior estimation, running multiple chains and comparing their traces and densities to check convergence by eye. This is the probabilistic footing under the later calibrated-model work: isotonic calibration and Brier scores in the World Cup project trace straight back to these exercises.',
     tags: ['Python', 'NumPy', 'Matplotlib', 'Bayesian Statistics'],
     category: 'Data Science',
     type: 'coursework',
@@ -818,7 +818,7 @@ const PROJECT_DEFINITIONS: Project[] = [
       'The survey decision tree fit 35 rows perfectly and predicted nothing; it was my first overfit before I knew the word for it',
       'The invisible non-breaking space bug took longer than the modeling and taught the durable lesson that data inspection comes before everything',
       'Small single-season sports data makes every conclusion fragile, and the temptation to narrate noise is strong; resisting it started here',
-      'Keeping early work visible is deliberate: the distance between these notebooks and the later point-in-time EDGAR work is the actual portfolio',
+      'Keeping early work visible is deliberate: the distance between these notebooks and the later projects is the actual portfolio',
     ],
   },
 ]

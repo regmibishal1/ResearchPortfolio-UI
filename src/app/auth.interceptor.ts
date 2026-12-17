@@ -14,8 +14,16 @@ const SESSION_PATHS = [
   '/auth/logout',
 ]
 
-// A base URL a build left empty matches no request, rather than every one.
-const under = (url: string, base: string) => base !== '' && url.startsWith(base)
+// True when url is base itself or a path below it. The match ends at a path
+// boundary, so a look-alike host (api.example.com.evil.test) or a sibling
+// path (/managed) is not under it. A base URL a build left empty matches no
+// request, rather than every one.
+export function under(url: string, base: string): boolean {
+  const root = base.replace(/\/+$/, '')
+  if (root === '') return false
+  const rest = url.startsWith(root) ? url.slice(root.length) : null
+  return rest !== null && (rest === '' || /^[/?#]/.test(rest))
+}
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService)
@@ -24,7 +32,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   // The FastAPI's admin dashboard routes take the same sign-in token.
   const wantsBearer =
     toAuthApi ||
-    (environment.modelApiUrl !== '' && req.url.startsWith(environment.modelApiUrl + '/manage'))
+    (environment.modelApiUrl !== '' && under(req.url, environment.modelApiUrl + '/manage'))
 
   // JWT Bearer: only ever sent to the AuthAPI and the FastAPI's /manage
   // routes, never to another host.

@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, PLATFORM_ID, inject, signal } from '@angular/core'
+import { DestroyRef, Injectable, InjectionToken, PLATFORM_ID, inject, signal } from '@angular/core'
 import { isPlatformBrowser } from '@angular/common'
 import { BehaviorSubject, Observable, Subscription, throwError } from 'rxjs'
 import { HttpClient, HttpErrorResponse } from '@angular/common/http'
@@ -115,6 +115,7 @@ export class AuthService {
     // Tokens were kept in localStorage before they moved to a cookie.
     localStorage.removeItem('access_token')
     localStorage.removeItem('refresh_token')
+    this.followSignOutInOtherTabs()
     if (!localStorage.getItem(SESSION_HINT)) return
     this.isAuthenticated.next(true)
     // Started once this constructor returns: the request goes through the
@@ -126,6 +127,20 @@ export class AuthService {
         },
       })
     )
+  }
+
+  // Signing out in one tab removes the session flag; the storage event tells
+  // every other open tab, which then drops its in-memory token and leaves the
+  // page it was showing.
+  private followSignOutInOtherTabs() {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== SESSION_HINT && event.key !== null) return
+      if (localStorage.getItem(SESSION_HINT) || !this.hasSession()) return
+      this.clearSession()
+      this.router.navigateByUrl('/')
+    }
+    window.addEventListener('storage', onStorage)
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('storage', onStorage))
   }
 
   getAuthStatus(): Observable<boolean> {
