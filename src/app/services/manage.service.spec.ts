@@ -41,6 +41,15 @@ describe('ManageService', () => {
     expect(done).toBeTrue()
   })
 
+  it('asks for a reset link with the username in the body, never in the URL', () => {
+    service.resetLink('guest@example.test').subscribe()
+    const call = http.expectOne(`${base}/users/reset-link`)
+    expect(call.request.method).toBe('POST')
+    expect(call.request.body).toEqual({ username: 'guest@example.test' })
+    expect(call.request.urlWithParams).not.toContain('guest')
+    call.flush({ url: null, expiresAt: '2026-12-17T19:00:00Z', emailed: true })
+  })
+
   it('deletes a user by body, so the username never appears in the URL', () => {
     let done = false
     service.deleteUser('guest@example.test').subscribe(() => (done = true))

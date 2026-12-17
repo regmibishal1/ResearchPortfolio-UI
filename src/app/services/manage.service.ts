@@ -35,9 +35,11 @@ export interface RegistrationAttempt {
   blockedUntil: string | null
 }
 
+/** With mail set up the API emails the link and sends no url back. */
 export interface ResetLink {
-  url: string
+  url: string | null
   expiresAt: string
+  emailed?: boolean
 }
 
 /**
@@ -75,11 +77,9 @@ export class ManageService {
     return this.http.delete<void>(`${this.auth}/registration-attempts/${encodeURIComponent(ip)}`)
   }
 
+  /** The username travels in the body, like deleteUser, to stay out of request logs. */
   resetLink(username: string): Observable<ResetLink> {
-    return this.http.post<ResetLink>(
-      `${this.auth}/users/${encodeURIComponent(username)}/reset-link`,
-      null
-    )
+    return this.http.post<ResetLink>(`${this.auth}/users/reset-link`, { username })
   }
 
   /**

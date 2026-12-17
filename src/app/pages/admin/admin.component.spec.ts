@@ -99,6 +99,19 @@ describe('AdminComponent', () => {
     expect(manage.health).not.toHaveBeenCalled()
   })
 
+  it('says the link was emailed instead of showing it', async () => {
+    manage.resetLink.and.returnValue(
+      of({ url: null, expiresAt: '2026-10-11T19:00:00Z', emailed: true })
+    )
+    ;[...el.querySelectorAll<HTMLButtonElement>('tbody button')]
+      .find((b) => b.textContent!.includes('Create link'))!
+      .click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(el.querySelector('.link-field')).toBeNull()
+    expect(el.querySelector('tbody [role="status"]')!.textContent).toContain('Emailed to the user')
+  })
+
   it('shows a reset link once one is created', async () => {
     const button = [...el.querySelectorAll<HTMLButtonElement>('tbody button')].find((b) =>
       b.textContent!.includes('Create link')
