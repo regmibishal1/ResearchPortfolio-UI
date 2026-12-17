@@ -286,4 +286,46 @@ describe('AdminComponent', () => {
       'This needs an admin account.'
     )
   })
+
+  it('shows the server reason when a run delete is switched off', async () => {
+    const run = {
+      id: 5,
+      as_of_date: '2026-07-04',
+      label: null,
+      n_simulations: 2000000,
+      n_played_matches_locked: 80,
+      run_timestamp_utc: '2026-07-04T12:00:00Z',
+      teams: 48,
+    }
+    manage.worldCupRuns.and.returnValue(of({ runs: [run] }))
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    const reason = 'Changing this data is switched off on this server; nothing was changed.'
+    manage.deleteRun.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 503, error: { detail: reason } }))
+    )
+    const toasts = TestBed.inject(ToastService)
+    spyOn(toasts, 'show')
+    tab('Data runs').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    ;[...el.querySelectorAll<HTMLButtonElement>('[aria-label="World Cup snapshots"] button')]
+      .find((b) => b.textContent!.trim().startsWith('Delete'))!
+      .click()
+    fixture.detectChanges()
+    el.querySelector<HTMLButtonElement>('.confirm .btn-danger')!.click()
+    fixture.detectChanges()
+    expect(toasts.show).toHaveBeenCalledWith(reason, 6000)
+  })
+
+  it('falls back to a plain message for a 503 without a reason', async () => {
+    manage.health.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 503, statusText: 'Service Unavailable' }))
+    )
+    tab('API health').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(el.querySelector('[role="alert"]')!.textContent).toContain(
+      'The database is not available right now.'
+    )
+  })
 })
