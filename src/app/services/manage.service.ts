@@ -74,7 +74,7 @@ export class ManageService {
   }
 
   unblock(ip: string): Observable<void> {
-    return this.http.delete<void>(`${this.auth}/registration-attempts/${encodeURIComponent(ip)}`)
+    return this.http.post<void>(`${this.auth}/registration-attempts/unblock`, { ip })
   }
 
   /** The username travels in the body, like deleteUser, to stay out of request logs. */

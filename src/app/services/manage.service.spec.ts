@@ -41,6 +41,18 @@ describe('ManageService', () => {
     expect(done).toBeTrue()
   })
 
+  it('unblocks an address with the IP in the body, never in the URL', () => {
+    let done = false
+    service.unblock('203.0.113.7').subscribe(() => (done = true))
+
+    const req = http.expectOne(`${base}/registration-attempts/unblock`)
+    expect(req.request.method).toBe('POST')
+    expect(req.request.urlWithParams).not.toContain('203.0.113.7')
+    expect(req.request.body).toEqual({ ip: '203.0.113.7' })
+    req.flush(null, { status: 204, statusText: 'No Content' })
+    expect(done).toBeTrue()
+  })
+
   it('asks for a reset link with the username in the body, never in the URL', () => {
     service.resetLink('guest@example.test').subscribe()
     const call = http.expectOne(`${base}/users/reset-link`)
