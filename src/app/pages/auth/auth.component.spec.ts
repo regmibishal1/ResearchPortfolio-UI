@@ -9,6 +9,7 @@ import { NgForm } from '@angular/forms'
 import { of } from 'rxjs'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
 import { captureResetToken, takeResetToken } from './reset-token'
+import { environment as prodEnvironment } from '../../../environments/environment.prod'
 
 describe('AuthComponent', () => {
   let component: AuthComponent
@@ -137,6 +138,10 @@ describe('AuthComponent forgot password', () => {
   it('stays hidden until mail is set up', () => {
     expect(component.resetByEmail).toBeFalse()
     expect(el.textContent).not.toContain('Forgot your password?')
+  })
+
+  it('is on in the production build', () => {
+    expect(prodEnvironment.features.passwordResetEmail).toBeTrue()
   })
 
   it('sends the address and answers the same way for any address', fakeAsync(() => {
