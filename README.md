@@ -66,4 +66,4 @@ Dev values are hardcoded in `src/environments/environment.ts`. Production values
 | `APP_URL`            | Public URL of this app                                                                                                                                     |
 | `FASTAPI_API_KEY`    | Backend API key; copy from server `.env` after running `bootstrap_env.sh`                                                                                  |
 | `TURNSTILE_SITE_KEY` | Cloudflare Turnstile site key for the sign-in and forgot-password forms; empty turns the check off (the AuthAPI needs the matching `TURNSTILE_SECRET_KEY`) |
-| `NODE_VERSION`       | `24.22.3` in both Preview and Production; it overrides `.node-version`, so keep the two the same                                                           |
+| `NODE_VERSION`       | `24.24.0` in both Preview and Production; it overrides `.node-version`, so keep the two the same                                                           |
