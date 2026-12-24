@@ -51,6 +51,11 @@ export interface Project {
   /** Full paragraph shown on the detail page */
   description: string
   tags: string[]
+  /**
+   * Skills the work used that the tags do not name, spelled as in
+   * SKILL_CATEGORIES. The resume page finds a project by its tags and these.
+   */
+  skills?: string[]
   category: string
   /** Which group the project sits in on the Projects page filter. */
   type: ProjectType
@@ -175,6 +180,16 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'End-to-end machine-learning system that forecasts the 2026 FIFA World Cup. Trained a calibrated XGBoost classifier on ~12,000 international matches since 2014 with positional FIFA-rating features, Elo ratings dating back to 1872, rolling form, and tournament-weighted sample weights. Probabilities are isotonically calibrated and fed into a Monte Carlo simulator that runs 2 million tournaments, bridging classification probabilities to score distributions via a Poisson xG solver. The pipeline ran daily throughout the tournament: every completed match was locked into every subsequent simulation, sharpening predictions as the bracket unfolded. Each daily snapshot is versioned in Postgres, so the UI shows how the predictions evolved, and a post-tournament wrap-up grades the model against what actually happened.',
     tags: ['Python', 'XGBoost', 'FastAPI', 'PostgreSQL', 'Angular', 'Chart.js'],
+    skills: [
+      'TypeScript',
+      'Scikit-Learn',
+      'Pandas',
+      'NumPy',
+      'Matplotlib',
+      'Docker',
+      'Classification',
+      'Statistics',
+    ],
     category: 'Machine Learning',
     type: 'product',
     period: '2026',
@@ -233,6 +248,24 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'Full-stack civic web app that carried Maryland voters through the 2026 election cycle, from the June 23 primary to the November 3 general. Enter an address to see your congressional and state legislative districts, your representatives and how they voted, every candidate on your ballot, and the bills that matter, all in one place. The Ballot Builder turns that into a printable personal ballot, 51 ballot question pages were checked word for word against the 24 certified county ballots, and since the polls closed the site shows results from its own State Board scraper, labeled unofficial until certification. "Civvy", the AI assistant, answers plain-English questions about Maryland bills with a RAG pipeline (BGE-M3 embeddings and pgvector) and an open-weight model running on a single self-hosted GPU. Data comes from 11 publishers, five of them government sources (the State Board of Elections, the General Assembly, the Census Bureau, Maryland iMAP and the FEC), refreshed by 27 scheduled jobs. There are no accounts and no cookies; the app counts usage with its own anonymous counters. Built from April to November 2026 across 559 merged pull requests.',
     tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'AI/RAG', 'Cloudflare'],
+    skills: [
+      'Python',
+      'TypeScript',
+      'SQL',
+      'Bash',
+      'HTML',
+      'CSS',
+      'React',
+      'Cloudflare Pages',
+      'Cloudflare Tunnel',
+      'Docker',
+      'GitHub Actions',
+      'Vector Databases',
+      'RAG Pipelines',
+      'Embedding Models',
+      'Prompt Engineering',
+      'PyTest',
+    ],
     category: 'Full Stack',
     type: 'product',
     period: '2026',
@@ -284,6 +317,21 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'The platform serving the site you are on. An Angular frontend on Cloudflare Pages talks to a Java Spring Boot authentication API and a Python FastAPI model server, both running in Docker on home hardware behind a Cloudflare Tunnel, so nothing needs a cloud bill. Includes structured request-scoped logging with real-IP detection and a dark-themed UI built with Angular Material.',
     tags: ['Angular', 'Java Spring Boot', 'Python FastAPI', 'PostgreSQL'],
+    skills: [
+      'JavaScript',
+      'Node.js',
+      'TypeScript',
+      'SQL',
+      'HTML',
+      'CSS',
+      'Cloudflare',
+      'Cloudflare Pages',
+      'Cloudflare Tunnel',
+      'Docker',
+      'GitHub Actions',
+      'SQLite',
+      'PyTest',
+    ],
     category: 'Full Stack',
     type: 'product',
     period: '2023-present',
@@ -347,6 +395,17 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       "Durpin is a disposable camera for a small group of friends. You get 27 shots a day with no preview, no retakes and no zoom. Each shot comes back face down in your Darkroom; turn it over to share it, keep it private, or toss it. There are no like counts, no strangers and no ads: friends send a heart or a vibe and nobody keeps score, comments stay between friends, and each friend's day is a single card that opens at the shots you have not seen yet. Invites are a favor rather than a toll: you hold five open invites at a time, and a slot frees up when one is used or expires after a week. The design keeps what made similar apps last, a reveal you cannot skip, and avoids what sank them, growth tricks and the cost of storing everyone's photos. The app is built with Expo and React Native in TypeScript, shoots through VisionCamera and renders its films on the phone, and it talks to a fully self-hosted Supabase backend behind Cloudflare, where Postgres row-level security and server-side checks keep the rules honest. Durpin 1.0 has been on the iPhone App Store since November 15, 2026, and the Android app is in a Google Play closed test on its way to a public release. It stays invite-only on both: you join through a friend who is already on it. New builds ship about once a week, and every server change is checked against the exact database calls each released build still makes, so an update never breaks an older copy of the app.",
     tags: ['React Native', 'Expo', 'TypeScript', 'Supabase', 'PostgreSQL'],
+    skills: [
+      'JavaScript',
+      'Node.js',
+      'GCP',
+      'SQL',
+      'Bash',
+      'Cloudflare',
+      'Cloudflare Tunnel',
+      'Docker',
+      'GitHub Actions',
+    ],
     category: 'Mobile',
     type: 'product',
     period: '2026',
@@ -428,6 +487,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       "Investigated the efficacy of various ResNet architectures for early Alzheimer's Disease classification utilizing constrained MRI datasets. Demonstrated the stability and clinical potential of pre-trained convolutional neural networks, specifically ResNet-50, and used saliency maps to interpret predictive performance and highlight the brain regions each model attends to. Completed as the final project for a graduate deep learning course (UMD DATA 612), with the full write-up available below.",
     tags: ['Python', 'PyTorch', 'CNN', 'ResNet'],
+    skills: ['Deep Learning', 'Classification'],
     category: 'Machine Learning',
     type: 'research',
     period: 'Summer 2023',
@@ -483,6 +543,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       "Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (demographics, conversation context) through several fusion strategies: concatenation, MLP-on-categorical, gating, and attention. The naive multimodal fusion consistently edged out the text-only baseline on Pearson correlation, the shared task's metric, while the error metrics revealed the trade-offs of simple feature combination, an honest negative result the report analyzes in depth. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.",
     tags: ['Python', 'NLP', 'Transformers', 'HuggingFace'],
+    skills: ['Deep Learning', 'Regression'],
     category: 'Machine Learning',
     type: 'research',
     period: 'Spring 2023',
@@ -577,6 +638,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'Final project for a graduate machine learning course (UMD DATA 603) asking what factors drive the success of SpaceX launches and booster recoveries. Using the launch data SpaceX publishes through its API (204 launches, with rocket, payload, core, and landing details), the project trains and grid-search-tunes four classifiers: decision tree, k-nearest neighbors, support vector machine, and random forest. Landing prediction worked: the random forest reached an f1 of 0.95 on successes and 0.86 on failures, and its feature importances made physical sense (whether a landing was attempted, payload mass, flight number of the core, landing legs, core reuse). Launch-failure prediction did not work, and the report says so: only four launches in the dataset carried a payload that failed, and no amount of tuning fixes four positive examples.',
     tags: ['Python', 'scikit-learn', 'Pandas', 'GridSearchCV'],
+    skills: ['Classification'],
     category: 'Machine Learning',
     type: 'research',
     period: 'Fall 2022',
@@ -615,6 +677,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'Final project for a graduate data representation course (UMD DATA 604), built entirely in MATLAB: a controlled comparison of what representation you hand a classifier. Grayscale CIFAR10 images are fed to a k-nearest-neighbors classifier four ways: raw pixels, principal component analysis, kernel PCA, and t-SNE embeddings, with the k and training-size choices tuned first on the raw baseline. PCA finished with the best global accuracy (31.7%), kernel PCA just behind (31.6%), t-SNE at 25.8%, and raw pixels last. The per-class picture was messier: t-SNE won five of the ten classes outright while losing the average, because PCA never had the lowest lows. A companion midterm applied the same PCA-plus-kNN machinery to Fashion MNIST.',
     tags: ['MATLAB', 'PCA', 'Kernel PCA', 't-SNE', 'kNN'],
+    skills: ['Classification'],
     category: 'Data Science',
     type: 'research',
     period: 'Spring 2023',
@@ -651,6 +714,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'My first real data science project, built with two classmates in an introductory graduate course (UMD DATA 602). The team worked directly against the NOAA Climate Data API, first mapping its stations, datasets, and data-category endpoints to find stations with long, usable records, then pulling decades of daily temperature and precipitation data for the Baltimore-Washington region. The analysis looks for climate-change signals in average, maximum, and minimum temperature trends and in snowfall specifically, and finishes with a decision-tree model of snowfall that only became workable after reframing the target from snowfall amount to a binary snow or no-snow day. Most of the project, honestly, was learning to get real data into a usable state.',
     tags: ['Python', 'Pandas', 'NOAA API', 'Jupyter'],
+    skills: ['Classification'],
     category: 'Data Science',
     type: 'research',
     period: 'Fall 2021',
@@ -681,6 +745,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'The working notebooks from a graduate machine learning course (UMD DATA 603), kept because they are where the fundamentals actually sank in. The series walks through Bayesian classifiers from their decision-theory notation, binary and multiclass logistic regression with confusion matrices, precision, recall, and ROC analysis, decision-tree exercises, and regression on housing data. The largest notebook applies PCA to the Labeled Faces in the Wild dataset, building eigenfaces, projecting the faces into the reduced basis, and classifying with kNN, which is the assignment that made dimensionality reduction concrete rather than abstract. These notebooks are coursework, not products, and that is the point: they are the reps that the later projects stand on.',
     tags: ['Python', 'scikit-learn', 'NumPy', 'Jupyter'],
+    skills: ['Classification', 'Regression'],
     category: 'Machine Learning',
     type: 'coursework',
     period: 'Fall 2022',
@@ -711,6 +776,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'Notebooks from a graduate computational statistics course (UMD DATA 606) covering how random sampling actually works. The core notebook builds up from probability mass and density functions to inverse-transform sampling, then rejection sampling with an explicit envelope function, deriving and plotting each step. The homework applies Markov chain Monte Carlo to posterior estimation, running multiple chains and comparing their traces and densities to check convergence by eye. This is the probabilistic footing under the later calibrated-model work: isotonic calibration and Brier scores in the World Cup project trace straight back to these exercises.',
     tags: ['Python', 'NumPy', 'Matplotlib', 'Bayesian Statistics'],
+    skills: ['Statistics'],
     category: 'Data Science',
     type: 'coursework',
     period: 'Spring 2022',
@@ -771,6 +837,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     description:
       'The PyTorch homework notebooks from a graduate deep learning course (UMD DATA 612), the direct on-ramp to the Alzheimer MRI final project. The MNIST notebooks build the training loop from scratch (data loaders, network definition, optimization, evaluation) and then reload the trained network to visualize its learned embeddings with t-SNE, where the ten digits separate into clean, nearly disjoint clusters. The feature-extraction homework freezes a pretrained ResNet50, upsamples CIFAR10 images to fit it, harvests penultimate-layer features for train and test sets, and shows via t-SNE how much structure a network trained on ImageNet already imposes on images it has never seen.',
     tags: ['Python', 'PyTorch', 'ResNet', 't-SNE'],
+    skills: ['Deep Learning', 'Classification'],
     category: 'Machine Learning',
     type: 'coursework',
     period: 'Summer 2023',

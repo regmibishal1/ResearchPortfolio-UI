@@ -29,7 +29,7 @@ export class AboutComponent {
       path: '/about',
       image: '/assets/og/about.jpg',
       description:
-        'Learn about Bishal Regmi, an AWS-certified Software Engineer and Data Scientist at T. Rowe Price, with degrees from UMBC and the University of Maryland.',
+        'Learn about Bishal Regmi, an AWS-certified Senior Software Engineer and Data Scientist at T. Rowe Price, with degrees from UMBC and the University of Maryland.',
       breadcrumbs: [{ name: 'About', path: '/about' }],
       schema: [
         {
@@ -51,9 +51,9 @@ export class AboutComponent {
     { label: 'Education', value: "Master's & B.S." },
   ]
 
-  roles = ['Software Engineer', 'Data Scientist', 'AWS Certified', 'Fintech']
+  roles = ['Senior Software Engineer', 'Data Scientist', 'AWS Certified', 'Fintech']
 
-  bio = `Software Engineer and Data Scientist with ${experienceLabel()} years of experience at T. Rowe Price, building systems that process billions of dollars in daily cash flows and serve thousands of traders. I hold an AWS Solutions Architect certification.
+  bio = `Senior Software Engineer and Data Scientist with ${experienceLabel()} years of experience at T. Rowe Price, building systems that process billions of dollars in daily cash flows and serve thousands of traders. I hold an AWS Solutions Architect certification.
 
 I hold a B.S. in Computer Science (Summa Cum Laude) from UMBC and an M.P.S. in Data Science & Analytics from the University of Maryland, College Park.
 
@@ -63,7 +63,7 @@ My work spans large-scale .NET microservice platforms, ML-powered financial fore
 
   certifications = CERTIFICATIONS
   education = EDUCATION
-  experience = EXPERIENCE
+  experience = EXPERIENCE.map((job) => ({ ...job, description: job.points.map((p) => p.text) }))
   papers = PAPERS
   readonly fileSize = fileSize
 

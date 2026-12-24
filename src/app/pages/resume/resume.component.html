@@ -37,7 +37,9 @@
   <!-- ===== Skill filter ===== -->
   <section class="skill-filter" aria-labelledby="filter-title">
     <h2 id="filter-title" class="filter-title">Highlight a skill</h2>
-    <p class="filter-intro">Pick a skill to see where it shows up in the work below.</p>
+    <p class="filter-intro">
+      Pick a skill to see the work that used it, even where the text does not name it.
+    </p>
     <div class="filter-chips" role="group" aria-labelledby="filter-title">
       @for (skill of filterSkills; track skill) {
         <button
@@ -51,6 +53,14 @@
       }
     </div>
     <p class="filter-status" aria-live="polite">{{ status }}</p>
+    @if (alsoUsedIn.length) {
+      <p class="filter-also">
+        Also used in
+        @for (project of alsoUsedIn; track project.id; let last = $last) {
+          <a [routerLink]="['/project', project.id]">{{ project.title }}</a>{{ last ? '.' : ', ' }}
+        }
+      </p>
+    }
   </section>
 
   <div class="resume-body" [class.filtering]="!!selected">
@@ -66,8 +76,8 @@
             <span class="entry-date">{{ job.date }}</span>
           </div>
           <ul class="entry-points">
-            @for (point of job.description; track $index) {
-              <li [class.match]="bulletMatches(point)">{{ point }}</li>
+            @for (point of job.points; track $index) {
+              <li [class.match]="pointMatches(point)">{{ point.text }}</li>
             }
           </ul>
         </article>

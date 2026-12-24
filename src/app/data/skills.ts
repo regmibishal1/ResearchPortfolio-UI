@@ -30,7 +30,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     name: 'Frameworks & Libraries',
     skills: [
-      '.NET 8',
+      '.NET 8/10',
       'ASP.NET Core',
       'Entity Framework',
       'Spring Boot',
@@ -74,6 +74,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       'SQS',
       'API Gateway',
       'IAM',
+      'VPC & PrivateLink',
       'Athena',
       'Cloudflare Pages',
       'Cloudflare Workers',
@@ -84,6 +85,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       'GitHub Actions',
       'GitLab CI/CD',
       'Git',
+      'Apigee',
     ],
     highlight: 'AWS Solutions Architect Certified',
   },
@@ -98,7 +100,6 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       'Redis',
       'SQL Server',
       'Vector Databases',
-      'Databricks',
       'Spark',
       'Delta Lake',
       'MLflow',
@@ -123,6 +124,10 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
     name: 'AI & Generative AI',
     skills: [
       'AWS Kiro',
+      'Amazon Bedrock',
+      'Bedrock AgentCore',
+      'Arize Phoenix',
+      'LLM Evaluation',
       'AI Coding Agents',
       'Generative AI APIs',
       'OpenAI',
@@ -135,6 +140,15 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'Testing & Monitoring',
-    skills: ['xUnit', 'FsCheck', 'Jest', 'PyTest', 'Splunk', 'Prometheus', 'Grafana'],
+    skills: [
+      'xUnit',
+      'FsCheck',
+      'Jest',
+      'PyTest',
+      'Splunk',
+      'Prometheus',
+      'Grafana',
+      'OpenTelemetry',
+    ],
   },
 ]
