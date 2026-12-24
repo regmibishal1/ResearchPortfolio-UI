@@ -157,7 +157,7 @@ describe('ResumeComponent', () => {
   })
 
   it('links other projects that used the picked skill', () => {
-    openTab('Frameworks')
+    openTab('Data Science')
     const chip = findChip('PyTorch')
     expect(el.querySelector('.filter-also')).toBeNull()
     chip.click()
