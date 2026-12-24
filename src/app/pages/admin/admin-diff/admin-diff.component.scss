@@ -1,0 +1,12 @@
+@use '../admin-shared';
+@use '../admin-forms';
+
+.data-table {
+  .up {
+    color: var(--color-positive);
+  }
+
+  .down {
+    color: var(--color-negative);
+  }
+}

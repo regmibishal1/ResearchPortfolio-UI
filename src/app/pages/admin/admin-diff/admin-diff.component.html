@@ -1,0 +1,79 @@
+<h2 class="panel-title">How the World Cup odds moved</h2>
+@if (snapshots.worldCup.data(); as data) {
+  <form class="inline-form" (ngSubmit)="snapshots.compare()">
+    <label class="field-label" for="diff-before">From</label>
+    <select
+      id="diff-before"
+      name="before"
+      class="text-field"
+      [ngModel]="snapshots.before()"
+      (ngModelChange)="snapshots.before.set($event)"
+    >
+      @for (run of data.runs; track run.id) {
+        <option [ngValue]="run.id">{{ runLabel(run) }}</option>
+      }
+    </select>
+    <label class="field-label" for="diff-after">to</label>
+    <select
+      id="diff-after"
+      name="after"
+      class="text-field"
+      [ngModel]="snapshots.after()"
+      (ngModelChange)="snapshots.after.set($event)"
+    >
+      @for (run of data.runs; track run.id) {
+        <option [ngValue]="run.id">{{ runLabel(run) }}</option>
+      }
+    </select>
+    <button type="submit" class="btn-primary btn-md">Compare</button>
+  </form>
+}
+<app-section-status [section]="snapshots.diff" />
+@if (snapshots.diff.data(); as d) {
+  <div class="table-scroll" role="region" aria-label="Changes by team" tabindex="0">
+    <table class="data-table">
+      <caption class="visually-hidden">
+        Championship and final odds on
+        {{
+          runLabel(d.before)
+        }}
+        and
+        {{
+          runLabel(d.after)
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          <th scope="col" class="num">Winner before</th>
+          <th scope="col" class="num">Winner after</th>
+          <th scope="col" class="num">Change</th>
+          <th scope="col" class="num">Final before</th>
+          <th scope="col" class="num">Final after</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of d.teams; track row.team) {
+          <tr>
+            <td class="strong">{{ row.team }}</td>
+            <td class="num">
+              {{ row.winner_before === null ? '-' : (row.winner_before | number: '1.1-1') + '%' }}
+            </td>
+            <td class="num">
+              {{ row.winner_after === null ? '-' : (row.winner_after | number: '1.1-1') + '%' }}
+            </td>
+            <td class="num" [class.up]="row.winner_change > 0" [class.down]="row.winner_change < 0">
+              {{ row.winner_change > 0 ? '+' : '' }}{{ row.winner_change | number: '1.1-1' }}
+            </td>
+            <td class="num">
+              {{ row.final_before === null ? '-' : (row.final_before | number: '1.1-1') + '%' }}
+            </td>
+            <td class="num">
+              {{ row.final_after === null ? '-' : (row.final_after | number: '1.1-1') + '%' }}
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

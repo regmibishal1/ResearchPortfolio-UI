@@ -1,0 +1,65 @@
+@use 'breakpoints' as bp;
+@use '../admin-shared';
+
+.tile-grid {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+
+  @include bp.up(bp.$sm) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+
+  dt {
+    order: 2;
+    color: var(--text-secondary);
+    font-size: var(--fs-small);
+  }
+
+  dd {
+    order: 1;
+    margin: 0;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: var(--fs-h3);
+    font-weight: 600;
+  }
+
+  .tile-note {
+    order: 3;
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+    font-family: var(--font-text);
+    font-size: var(--fs-micro);
+    font-weight: 400;
+  }
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 120px;
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--border-control);
+}
+
+.bar {
+  flex: 1;
+  min-height: 2px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: var(--color-info);
+
+  &.has-errors {
+    background: var(--color-negative);
+  }
+}

@@ -1,0 +1,174 @@
+<div class="panel-head">
+  <h2 class="panel-title">Users</h2>
+  <button type="button" class="btn-secondary btn-md" (click)="refresh()">Refresh</button>
+</div>
+<app-section-status [section]="users" empty="No accounts yet." />
+@if (users.data(); as list) {
+  @if (list.length) {
+    <div class="table-scroll" role="region" aria-label="Users" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Username</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col" class="num">Open sessions</th>
+            <th scope="col">Password reset</th>
+            <th scope="col">Account</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of list; track user.username) {
+            <tr>
+              <td class="strong">{{ user.username }}</td>
+              <td>{{ user.firstname }} {{ user.lastname }}</td>
+              <td>{{ user.email }}</td>
+              <td>{{ user.role }}</td>
+              <td class="num">{{ user.openSessions }}</td>
+              <td>
+                @if (resetLinks()[user.username]; as link) {
+                  @if (link.emailed || !link.url) {
+                    <span class="hint" role="status"
+                      >Emailed to the user, valid until
+                      {{ link.expiresAt | date: 'shortTime' }}</span
+                    >
+                  } @else {
+                    <div class="reset-link">
+                      <input
+                        class="link-field"
+                        type="text"
+                        readonly
+                        [value]="link.url"
+                        [attr.aria-label]="'Reset link for ' + user.username"
+                      />
+                      <button
+                        type="button"
+                        class="btn-secondary btn-md"
+                        (click)="copy(link.url ?? '')"
+                      >
+                        Copy
+                      </button>
+                      <span class="hint">Until {{ link.expiresAt | date: 'shortTime' }}</span>
+                    </div>
+                  }
+                } @else if (user.role === 'ADMIN') {
+                  <span class="hint">Admin token only</span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-secondary btn-md"
+                    (click)="createResetLink(user.username)"
+                  >
+                    Create link<span class="visually-hidden"> for {{ user.username }}</span>
+                  </button>
+                }
+              </td>
+              <td>
+                @if (user.role === 'ADMIN') {
+                  <span class="hint">Change the role first</span>
+                } @else if (confirmingUser() === user.username) {
+                  <div
+                    class="confirm"
+                    role="group"
+                    [attr.aria-label]="'Delete ' + user.username + '?'"
+                  >
+                    <span class="confirm-text">Delete permanently?</span>
+                    <button
+                      type="button"
+                      class="btn-danger btn-md"
+                      [disabled]="deletingUser()"
+                      (click)="deleteUser(user.username)"
+                    >
+                      Delete<span class="visually-hidden"> {{ user.username }}</span>
+                    </button>
+                    <button type="button" class="btn-secondary btn-md" (click)="cancelDeleteUser()">
+                      Cancel
+                    </button>
+                  </div>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-secondary btn-md"
+                    (click)="askDeleteUser(user.username)"
+                  >
+                    Delete<span class="visually-hidden"> {{ user.username }}</span>
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}
+
+<h2 class="panel-title">Allowed to register</h2>
+<p class="panel-caption">
+  Registration only accepts these addresses, and only while it is turned on.
+</p>
+<form class="inline-form" (ngSubmit)="addEmail()">
+  <label class="field-label" for="new-email">Email address</label>
+  <input
+    id="new-email"
+    name="newEmail"
+    class="text-field"
+    type="email"
+    autocomplete="off"
+    [ngModel]="newEmail()"
+    (ngModelChange)="newEmail.set($event)"
+  />
+  <button type="submit" class="btn-primary btn-md">Allow</button>
+</form>
+<app-section-status [section]="allowed" empty="No addresses yet." />
+@if (allowed.data(); as list) {
+  @if (list.length) {
+    <ul class="plain-list">
+      @for (entry of list; track entry.email) {
+        <li>
+          <span>{{ entry.email }}</span>
+          <span class="hint">added {{ entry.addedAt | date: 'mediumDate' }}</span>
+          <button type="button" class="btn-secondary btn-md" (click)="removeEmail(entry.email)">
+            Remove<span class="visually-hidden"> {{ entry.email }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+}
+
+<h2 class="panel-title">Registration attempts</h2>
+<app-section-status [section]="attempts" empty="No recent registration attempts." />
+@if (attempts.data(); as list) {
+  @if (list.length) {
+    <div class="table-scroll" role="region" aria-label="Registration attempts" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Address</th>
+            <th scope="col" class="num">Attempts</th>
+            <th scope="col">Last attempt</th>
+            <th scope="col">Blocked until</th>
+            <th scope="col"><span class="visually-hidden">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of list; track row.ipAddress) {
+            <tr>
+              <td>{{ row.ipAddress }}</td>
+              <td class="num">{{ row.attemptCount }}</td>
+              <td>{{ row.lastAttempt | date: 'medium' }}</td>
+              <td>{{ row.blockedUntil ? (row.blockedUntil | date: 'medium') : '-' }}</td>
+              <td>
+                <button type="button" class="btn-secondary btn-md" (click)="unblock(row.ipAddress)">
+                  Clear<span class="visually-hidden"> {{ row.ipAddress }}</span>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+}

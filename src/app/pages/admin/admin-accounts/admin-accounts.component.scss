@@ -1,0 +1,30 @@
+@use '../admin-shared';
+@use '../admin-forms';
+@use '../admin-confirm';
+
+.reset-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.link-field {
+  width: 16rem;
+  max-width: 100%;
+}
+
+.plain-list {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}

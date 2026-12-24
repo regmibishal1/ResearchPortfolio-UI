@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { HttpErrorResponse } from '@angular/common/http'
 import { of, throwError } from 'rxjs'
 
 import { AdminComponent } from './admin.component'
+import { AdminAccountsComponent } from './admin-accounts/admin-accounts.component'
 import { ApiHealth, ManageService } from '../../services/manage.service'
 import { ToastService } from '../../shared/toast/toast.service'
 
@@ -91,6 +93,9 @@ describe('AdminComponent', () => {
       (t) => t.textContent!.trim() === name
     )!
 
+  const accounts = (): AdminAccountsComponent =>
+    fixture.debugElement.query(By.directive(AdminAccountsComponent)).componentInstance
+
   it('opens on accounts and lists every user with their open sessions', () => {
     expect(tab('Accounts').getAttribute('aria-selected')).toBe('true')
     const row = el.querySelector('tbody tr')!
@@ -146,7 +151,7 @@ describe('AdminComponent', () => {
           })
       )
     )
-    fixture.componentInstance.createResetLink('bishal')
+    accounts().createResetLink('bishal')
     expect(toasts.show).toHaveBeenCalledWith(
       'Reset links for admin accounts can only be created with the admin token.',
       6000
@@ -207,12 +212,12 @@ describe('AdminComponent', () => {
           })
       )
     )
-    fixture.componentInstance.askDeleteUser('guest')
-    fixture.componentInstance.deleteUser('guest')
+    accounts().askDeleteUser('guest')
+    accounts().deleteUser('guest')
     fixture.detectChanges()
     expect(toasts.show).toHaveBeenCalledWith('You cannot delete your own account.', 6000)
     expect(manage.users).toHaveBeenCalledTimes(1)
-    expect(fixture.componentInstance.deletingUser()).toBeFalse()
+    expect(accounts().deletingUser()).toBeFalse()
     expect(el.querySelector('.confirm .btn-danger')).not.toBeNull()
   })
 
@@ -248,6 +253,60 @@ describe('AdminComponent', () => {
     await fixture.whenStable()
     fixture.detectChanges()
     expect(manage.worldCupDiff).toHaveBeenCalledWith(1, 2)
+  })
+
+  it('keeps a tab and its data while another tab is open', async () => {
+    tab('API health').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const panel = (id: string) => el.querySelector<HTMLElement>('#admin-panel-' + id)
+    expect(panel('accounts')!.hidden).toBeTrue()
+    expect(panel('health')!.hidden).toBeFalse()
+    expect(panel('runs')).toBeNull()
+
+    tab('Accounts').click()
+    fixture.detectChanges()
+    expect(panel('accounts')!.hidden).toBeFalse()
+    expect(panel('health')!.hidden).toBeTrue()
+    expect(manage.users).toHaveBeenCalledTimes(1)
+  })
+
+  it('clears the diff when one of its two snapshots is deleted', async () => {
+    const run = (id: number, date: string) => ({
+      id,
+      as_of_date: date,
+      label: null,
+      n_simulations: 2000000,
+      n_played_matches_locked: 0,
+      run_timestamp_utc: date + 'T12:00:00Z',
+      teams: 48,
+    })
+    const runs = [run(3, '2026-07-19'), run(2, '2026-07-18'), run(1, '2026-07-17')]
+    manage.worldCupRuns.and.returnValue(of({ runs }))
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    manage.worldCupDiff.and.returnValue(of({ before: runs[1], after: runs[0], teams: [] }))
+    manage.deleteRun.and.returnValue(of(undefined))
+    tab('Snapshot diff').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const diffTable = () => el.querySelector('[aria-label="Changes by team"]')
+    expect(diffTable()).not.toBeNull()
+
+    const deleteRow = (index: number) => {
+      const row = () => el.querySelectorAll('[aria-label="World Cup snapshots"] tbody tr')[index]
+      row().querySelector('button')!.click()
+      fixture.detectChanges()
+      row().querySelector<HTMLButtonElement>('.btn-danger')!.click()
+      fixture.detectChanges()
+    }
+    tab('Data runs').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    deleteRow(2)
+    expect(diffTable()).not.toBeNull()
+    deleteRow(0)
+    expect(manage.deleteRun).toHaveBeenCalledWith('worldcup', 3)
+    expect(diffTable()).toBeNull()
   })
 
   it('deletes a run only after it is confirmed, then reloads the list', async () => {
