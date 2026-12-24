@@ -5,6 +5,8 @@
 
 export interface SkillCategory {
   name: string
+  /** One or two words, for the skill picker's tabs on /resume */
+  shortName: string
   skills: string[]
   /** Optional badge rendered above the skills (e.g. a certification) */
   highlight?: string
@@ -13,6 +15,7 @@ export interface SkillCategory {
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     name: 'Languages',
+    shortName: 'Languages',
     skills: [
       'C#',
       'Python',
@@ -29,6 +32,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'Frameworks & Libraries',
+    shortName: 'Frameworks',
     skills: [
       '.NET 8/10',
       'ASP.NET Core',
@@ -60,6 +64,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'Cloud & DevOps',
+    shortName: 'Cloud',
     skills: [
       'AWS',
       'Cloudflare',
@@ -91,6 +96,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'Databases & Data Platforms',
+    shortName: 'Databases',
     skills: [
       'PostgreSQL',
       'Supabase',
@@ -107,6 +113,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'Machine Learning & Data Science',
+    shortName: 'Data Science',
     skills: [
       'Statistics',
       'Hypothesis Testing',
@@ -122,6 +129,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'AI & Generative AI',
+    shortName: 'AI',
     skills: [
       'AWS Kiro',
       'Amazon Bedrock',
@@ -140,6 +148,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     name: 'Testing & Monitoring',
+    shortName: 'Testing',
     skills: [
       'xUnit',
       'FsCheck',

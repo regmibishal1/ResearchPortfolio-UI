@@ -44,13 +44,13 @@ export class ResumeComponent {
   /** The other projects on the site, minus proposals, linked when they used the picked skill. */
   private readonly otherProjects = PROJECTS.filter((p) => !p.resume && p.status !== 'proposal')
 
-  /** Skills used somewhere in the work, so each one finds something. */
-  readonly filterSkills: string[] = SKILL_CATEGORIES.flatMap((c) => c.skills).filter(
-    (skill) =>
-      EXPERIENCE.some((job) => job.points.some((p) => p.skills.includes(skill))) ||
-      [...this.projects, ...this.otherProjects].some((p) => projectUses(p, skill))
-  )
+  /** The skill picker's tabs, with only the skills used somewhere in the work. */
+  readonly skillTabs = SKILL_CATEGORIES.map((category) => ({
+    label: category.shortName,
+    skills: category.skills.filter((skill) => this.isUsed(skill)),
+  })).filter((tab) => tab.skills.length)
 
+  activeTab = this.skillTabs[0]
   selected: string | null = null
 
   constructor() {
@@ -62,6 +62,34 @@ export class ResumeComponent {
         'Resume of Bishal Regmi, Senior Software Engineer and Data Scientist at T. Rowe Price: experience, projects, education and skills, with a PDF to download.',
       breadcrumbs: [{ name: 'R\u00e9sum\u00e9', path: '/resume' }],
     })
+  }
+
+  private isUsed(skill: string): boolean {
+    return (
+      EXPERIENCE.some((job) => job.points.some((p) => p.skills.includes(skill))) ||
+      [...this.projects, ...this.otherProjects].some((p) => projectUses(p, skill))
+    )
+  }
+
+  /** Arrow keys, Home and End move between tabs, as in a native tab list. */
+  onTabKeydown(event: KeyboardEvent, index: number): void {
+    const last = this.skillTabs.length - 1
+    const next: Record<string, number> = {
+      ArrowRight: index === last ? 0 : index + 1,
+      ArrowLeft: index === 0 ? last : index - 1,
+      Home: 0,
+      End: last,
+    }
+    if (!(event.key in next)) return
+    event.preventDefault()
+    this.activeTab = this.skillTabs[next[event.key]]
+    document.getElementById(`skill-tab-${next[event.key]}`)?.focus()
+  }
+
+  /** Clearing removes the button that was pressed, so focus moves to the open tab. */
+  clear(): void {
+    this.selected = null
+    document.getElementById(`skill-tab-${this.skillTabs.indexOf(this.activeTab)}`)?.focus()
   }
 
   toggle(skill: string): void {
@@ -81,9 +109,11 @@ export class ResumeComponent {
     return this.otherProjects.filter((p) => this.projectMatches(p))
   }
 
-  /** Read out when the filter changes. */
+  /** What the picked skill found, or how to use the picker. Read out when it changes. */
   get status(): string {
-    if (!this.selected) return ''
+    if (!this.selected) {
+      return 'Pick a skill to see the work that used it, even where the text does not name it.'
+    }
     const points = this.experience.flatMap((j) => j.points).filter((p) => this.pointMatches(p))
     const projects = this.projects.filter((p) => this.projectMatches(p))
     const parts = [
