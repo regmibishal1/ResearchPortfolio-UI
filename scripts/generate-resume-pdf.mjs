@@ -77,7 +77,7 @@ section('Experience')
 for (const job of EXPERIENCE) {
   heading(`${job.title}, ${job.subtitle}`, job.date)
   doc.moveDown(0.15)
-  bullets(job.description.map((d) => `\u2022 ${d}`))
+  bullets(job.points.map((p) => `\u2022 ${p.text}`))
   doc.moveDown(0.25)
 }
 

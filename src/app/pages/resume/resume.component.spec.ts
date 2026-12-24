@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 
 import { ResumeComponent } from './resume.component'
-import { RESUME_PDF } from '../../data/resume'
+import { EXPERIENCE, RESUME_PDF } from '../../data/resume'
+import { PROJECTS } from '../../data/projects'
+import { SKILL_CATEGORIES } from '../../data/skills'
 
 describe('ResumeComponent', () => {
   let fixture: ComponentFixture<ResumeComponent>
@@ -47,12 +49,26 @@ describe('ResumeComponent', () => {
     expect(durpin.querySelector('.entry-text')!.textContent).toContain('App Store')
   })
 
-  it('only offers skills that appear somewhere in the work', () => {
+  it('offers each skill once, and only when some work used it', () => {
     expect(component.filterSkills.length).toBeGreaterThan(0)
+    expect(new Set(component.filterSkills).size).toBe(component.filterSkills.length)
     for (const skill of component.filterSkills) {
-      component.toggle(skill)
-      expect(component.status).toContain('highlighted in')
+      component.selected = skill
+      const found =
+        component.experience.some((job) => job.points.some((p) => component.pointMatches(p))) ||
+        component.projects.some((p) => component.projectMatches(p)) ||
+        component.alsoUsedIn.length > 0
+      expect(found).withContext(skill).toBeTrue()
     }
+  })
+
+  it('links work only to skills on the skills list', () => {
+    const known = SKILL_CATEGORIES.flatMap((c) => c.skills)
+    const used = [
+      ...EXPERIENCE.flatMap((job) => job.points.flatMap((p) => p.skills)),
+      ...PROJECTS.flatMap((p) => p.skills ?? []),
+    ]
+    expect(used.filter((skill) => !known.includes(skill))).toEqual([])
   })
 
   it('marks the matching work while a skill is picked and clears on a second press', () => {
@@ -74,12 +90,34 @@ describe('ResumeComponent', () => {
     expect(el.querySelectorAll('.match').length).toBe(0)
   })
 
-  it('matches whole words, and a versioned skill by its bare name', () => {
-    component.selected = 'Java'
-    expect(component.bulletMatches('Wrote the JavaScript client')).toBeFalse()
-    expect(component.bulletMatches('Built it in Java and Spring Boot')).toBeTrue()
+  it('finds work that used a skill without naming it', () => {
+    component.selected = 'Python'
+    const showupmd = component.projects.find((p) => p.id === 'showupmd')!
+    expect(showupmd.tags).not.toContain('Python')
+    expect(component.projectMatches(showupmd)).toBeTrue()
 
-    component.selected = '.NET 8'
-    expect(component.bulletMatches('Refactored 7 .NET microservices')).toBeTrue()
+    const forecasting = component.experience
+      .flatMap((job) => job.points)
+      .find((p) => p.text.includes('Prophet'))!
+    expect(forecasting.text).not.toContain('Python')
+    expect(component.pointMatches(forecasting)).toBeTrue()
+  })
+
+  it('reads whole words in project tags', () => {
+    const project = { ...component.projects[0], skills: [], tags: ['JavaScript'] }
+    component.selected = 'Java'
+    expect(component.projectMatches(project)).toBeFalse()
+    expect(component.projectMatches({ ...project, tags: ['Java Spring Boot'] })).toBeTrue()
+  })
+
+  it('links other projects that used the picked skill', () => {
+    const chip = [...el.querySelectorAll<HTMLButtonElement>('.filter-chips button')].find(
+      (b) => b.textContent!.trim() === 'PyTorch'
+    )!
+    expect(el.querySelector('.filter-also')).toBeNull()
+    chip.click()
+    fixture.detectChanges()
+    const links = [...el.querySelectorAll('.filter-also a')].map((a) => a.getAttribute('href'))
+    expect(links).toContain('/project/mri-classification')
   })
 })

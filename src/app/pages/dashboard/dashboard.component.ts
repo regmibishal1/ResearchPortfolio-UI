@@ -22,10 +22,10 @@ export class DashboardComponent {
     const seo = inject(SeoService)
 
     seo.setPage({
-      title: 'Bishal Regmi | Software Engineer & Data Scientist',
+      title: 'Bishal Regmi | Senior Software Engineer & Data Scientist',
       path: '/',
       image: '/assets/og/home.jpg',
-      description: `Bishal Regmi is a Software Engineer and Data Scientist with ${experienceLabel()} years at T. Rowe Price. Case studies in applied ML, data systems and full-stack apps.`,
+      description: `Bishal Regmi is a Senior Software Engineer and Data Scientist with ${experienceLabel()} years at T. Rowe Price. Case studies in applied ML, data systems and full-stack apps.`,
     })
   }
 

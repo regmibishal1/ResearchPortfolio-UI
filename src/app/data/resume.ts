@@ -5,10 +5,25 @@
 
 export interface TimelineItem {
   title: string
-  /** Employer or school. */
+  /** School. */
   subtitle: string
   date: string
   description: string[]
+}
+
+/** One thing done in a job, with the skills it used, named in the text or not. */
+export interface WorkPoint {
+  text: string
+  /** Names from SKILL_CATEGORIES (checked by resume.component.spec.ts). */
+  skills: string[]
+}
+
+export interface Job {
+  title: string
+  /** Employer. */
+  subtitle: string
+  date: string
+  points: WorkPoint[]
 }
 
 export interface Certification {
@@ -18,7 +33,7 @@ export interface Certification {
 
 export const CONTACT = {
   name: 'Bishal Regmi',
-  role: 'Software Engineer & Data Scientist',
+  role: 'Senior Software Engineer & Data Scientist',
   location: 'Ellicott City, MD',
   email: 'contact@bishalregmi.com',
   site: 'bishalregmi.com',
@@ -26,28 +41,112 @@ export const CONTACT = {
   linkedin: 'https://www.linkedin.com/in/bishalregmi/',
 }
 
-export const EXPERIENCE: TimelineItem[] = [
+export const EXPERIENCE: Job[] = [
+  {
+    title: 'Senior Software Engineer',
+    subtitle: 'T. Rowe Price',
+    date: 'Dec 2026 - Present',
+    points: [
+      {
+        text: 'Designed an AI-assisted order warning service from scratch (design stage), with deterministic rules at its core that check orders at the start of the flow instead of late in the order management system, to cut repeated amend-and-review cycles',
+        skills: [],
+      },
+      {
+        text: 'Scoped AI, on Amazon Bedrock and AgentCore, to where rules fall short: custom warnings, checking that an order matches what was requested, and spotting warnings that fire too often or get ignored, so those that remain are meaningful',
+        skills: ['AWS', 'Amazon Bedrock', 'Bedrock AgentCore'],
+      },
+      {
+        text: 'Planned its guardrails and LLM-as-a-judge evaluations in Arize Phoenix, run from GitLab pipelines on each merge',
+        skills: [
+          'Amazon Bedrock',
+          'Bedrock AgentCore',
+          'Arize Phoenix',
+          'LLM Evaluation',
+          'GitLab CI/CD',
+        ],
+      },
+      {
+        text: 'Build with AI tooling every day, including AWS Kiro, and share the on-call rotation for the production trading systems my team owns',
+        skills: ['AWS Kiro', 'AI Coding Agents'],
+      },
+    ],
+  },
   {
     title: 'Software Engineer',
     subtitle: 'T. Rowe Price',
-    date: 'Dec 2022 - Present',
-    description: [
-      'Led a large-scale order modeling system refactor across 10+ repositories and 7 .NET microservices, transitioning from legacy order generation to a modern target-based architecture with a phased rollout and backward-compatible fallback logic, shipped with zero trading disruptions',
-      'Drove platform-wide migration to a gRPC-based reference data service for securities, positions, FX rates, and historical orders, decommissioning 2 legacy data providers and reducing cross-service data latency by 30%',
-      'Architected a Python parity testing framework that surfaced production-breaking regressions during the migration before rollout, and led a cross-service move from reflection-based mapping to compile-time mappers for measurable hot-path performance gains',
-      'Consolidated multiple business entities and asset types into a unified order modeling system, decommissioning legacy applications and reducing trade modeling errors by ~80%',
-      'Delivered a Prophet-based cash forecasting tool for hundreds of investment accounts handling billions of dollars in cash flows, replacing manual calculations with no forecasting capability and giving traders better cash flow visibility',
-      'Owned a React observability SPA for trade entry used by trading support and traders, and wrote a Python Lambda smoke test that cut system failure detection from over an hour to under 2 minutes',
-      'Build with AI tooling every day, including AWS Kiro, and worked on an AI project on the AWS stack; share the on-call rotation for the production trading systems my team owns',
+    date: 'Dec 2022 - Dec 2026',
+    points: [
+      {
+        text: 'One of 3 engineers on a tiger team that connected our order systems to a large third-party platform the firm is piloting, going from cloud onboarding to live in production within a few weeks',
+        skills: ['AWS', 'S3', 'Apigee'],
+      },
+      {
+        text: 'Set up data flow in both directions: S3 for large batches and APIs behind an Apigee proxy for real-time requests, using Fargate, Lambda, IAM roles, VPC endpoints, and endpoint services',
+        skills: [
+          'AWS',
+          'S3',
+          'Apigee',
+          'Fargate',
+          'Lambda',
+          'IAM',
+          'VPC & PrivateLink',
+          'SNS',
+          'SQS',
+        ],
+      },
+      {
+        text: 'Modernized legacy .NET services along the way with Polly, Autofac, xUnit, GitLab CI/CD, OpenTelemetry, Grafana, and Splunk',
+        skills: [
+          'C#',
+          '.NET 8/10',
+          'Polly',
+          'Autofac',
+          'xUnit',
+          'GitLab CI/CD',
+          'OpenTelemetry',
+          'Prometheus',
+          'Grafana',
+          'Splunk',
+          'PostgreSQL',
+          'SQL Server',
+          'SQL',
+        ],
+      },
+      {
+        text: 'Led an order modeling refactor across 10+ repositories and 7 .NET microservices, rolled out with zero trading disruptions',
+        skills: ['C#', '.NET 8/10'],
+      },
+      {
+        text: 'Drove the platform-wide move to a gRPC reference data service, retiring 2 legacy data providers and cutting cross-service latency by 30%; built the Python parity testing framework that caught production-breaking regressions before rollout',
+        skills: ['gRPC', 'C#', '.NET 8/10', 'Python'],
+      },
+      {
+        text: 'Unified multiple business entities and asset types in one order modeling system, cutting trade modeling errors by ~80%',
+        skills: [],
+      },
+      {
+        text: 'Built a Prophet cash forecasting tool for hundreds of accounts with billions in cash flows, replacing manual calculations',
+        skills: ['Python', 'Time Series Forecasting'],
+      },
+      {
+        text: 'Owned a React observability SPA for trade entry and a Python smoke test that cut failure detection from 1+ hour to under 2 minutes',
+        skills: ['React', 'Python', 'AWS', 'Lambda'],
+      },
     ],
   },
   {
     title: 'Associate Software Engineer',
     subtitle: 'T. Rowe Price (Rotation Program)',
     date: 'Jun 2021 - Dec 2022',
-    description: [
-      'Built internal support tooling and a monitoring UI for financial data ingestion into the Charles River trading system using C# and Blazor, integrating with AWS Lambda, S3, and DynamoDB to surface stale data before market open and reduce trade errors',
-      'Designed and delivered new data pipelines expanding the number of financial data sources feeding into the trading system, improving data coverage across asset types',
+    points: [
+      {
+        text: 'Built internal support tooling and a monitoring UI for financial data ingestion into the Charles River trading system using C# and Blazor, integrating with AWS Lambda, S3, and DynamoDB to surface stale data before market open and reduce trade errors',
+        skills: ['C#', 'AWS', 'Lambda', 'S3', 'DynamoDB'],
+      },
+      {
+        text: 'Built data pipelines that added financial data sources to the trading system and improved coverage across asset types',
+        skills: [],
+      },
     ],
   },
 ]
