@@ -37,23 +37,66 @@
   <!-- ===== Skill filter ===== -->
   <section class="skill-filter" aria-labelledby="filter-title">
     <h2 id="filter-title" class="filter-title">Highlight a skill</h2>
-    <p class="filter-intro">
-      Pick a skill to see the work that used it, even where the text does not name it.
-    </p>
-    <div class="filter-chips" role="group" aria-labelledby="filter-title">
-      @for (skill of filterSkills; track skill) {
+    <div class="skill-tabs" role="tablist" aria-labelledby="filter-title">
+      @for (tab of skillTabs; track tab.label; let i = $index) {
+        <button
+          type="button"
+          class="skill-tab"
+          role="tab"
+          aria-controls="skill-panel"
+          [id]="'skill-tab-' + i"
+          [attr.aria-selected]="tab === activeTab"
+          [tabIndex]="tab === activeTab ? 0 : -1"
+          (click)="activeTab = tab"
+          (keydown)="onTabKeydown($event, i)"
+        >
+          {{ tab.label }}
+          @if (selected && tab !== activeTab && tab.skills.includes(selected)) {
+            <span class="picked-dot"></span><span class="visually-hidden">(picked skill)</span>
+          }
+        </button>
+      }
+    </div>
+    <div
+      id="skill-panel"
+      class="filter-chips"
+      role="tabpanel"
+      [attr.aria-labelledby]="'skill-tab-' + skillTabs.indexOf(activeTab)"
+    >
+      @for (skill of activeTab.skills; track skill) {
         <button
           type="button"
           class="toggle-chip"
           [attr.aria-pressed]="selected === skill"
           (click)="toggle(skill)"
         >
+          @if (selected === skill) {
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+            </svg>
+          }
           {{ skill }}
         </button>
       }
     </div>
-    <p class="filter-status" aria-live="polite">{{ status }}</p>
-    @if (alsoUsedIn.length) {
+    <div class="filter-result">
+      <p class="filter-status" aria-live="polite">{{ status }}</p>
+      @if (selected) {
+        <button type="button" class="filter-clear" (click)="clear()">Clear</button>
+      }
+    </div>
+    @if (alsoUsedIn.length > 3) {
+      <details class="filter-also">
+        <summary>Also used in {{ alsoUsedIn.length }} other projects</summary>
+        <ul>
+          @for (project of alsoUsedIn; track project.id) {
+            <li>
+              <a [routerLink]="['/project', project.id]">{{ project.title }}</a>
+            </li>
+          }
+        </ul>
+      </details>
+    } @else if (alsoUsedIn.length) {
       <p class="filter-also">
         Also used in
         @for (project of alsoUsedIn; track project.id; let last = $last) {
