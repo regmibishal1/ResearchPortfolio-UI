@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, RouterModule } from '@angular/router'
 import { PageNotFoundComponent } from '../page-not-found/page-not-found.component'
-import { SeoService, PERSON_ID, SITE_URL } from '../../services/seo.service'
+import { SeoService, PERSON_ID, SITE_URL, pageTitle } from '../../services/seo.service'
 import { BlogPost, POSTS, getPost, headingId, readingMinutes } from '../../data/blog'
 import { PROJECTS, Project } from '../../data/projects'
 import { ZoomableImageComponent } from '../../shared/zoomable-image/zoomable-image.component'
@@ -72,7 +72,7 @@ export class BlogPostComponent {
     const path = `/blog/${post.slug}`
     const figure = post.body.find((block) => block.kind === 'figure' && block.src)
     this.seo.setPage({
-      title: `${post.title} | Bishal Regmi`,
+      title: pageTitle(post.title),
       description: post.seoDescription ?? post.summary,
       socialDescription: post.summary,
       path,

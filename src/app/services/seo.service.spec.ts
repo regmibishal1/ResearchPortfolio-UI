@@ -1,7 +1,9 @@
 import { DOCUMENT } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 
-import { SeoService } from './seo.service'
+import { POSTS } from '../data/blog'
+import { PROJECTS } from '../data/projects'
+import { SeoService, pageTitle } from './seo.service'
 
 describe('SeoService', () => {
   let seo: SeoService
@@ -89,5 +91,22 @@ describe('SeoService', () => {
     expect(jsonLd()).toBeNull()
     expect(canonical()).toBeNull()
     expect(doc.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex')
+  })
+})
+
+describe('pageTitle', () => {
+  it('adds the name to a title that fits a search result', () => {
+    expect(pageTitle('Durpin')).toBe('Durpin | Bishal Regmi')
+  })
+
+  it('leaves a long title on its own', () => {
+    const long = 'Will it snow tomorrow? Rebuilding my first model honestly'
+    expect(pageTitle(long)).toBe(long)
+  })
+
+  it('keeps every post and project title within what a search result shows', () => {
+    for (const { title } of [...POSTS, ...PROJECTS]) {
+      expect(pageTitle(title).length).withContext(title).toBeLessThanOrEqual(65)
+    }
   })
 })

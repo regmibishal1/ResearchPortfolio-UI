@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, RouterModule } from '@angular/router'
 import { PageNotFoundComponent } from '../page-not-found/page-not-found.component'
-import { SeoService, PERSON_ID, SITE_URL, paperSchema } from '../../services/seo.service'
+import { SeoService, PERSON_ID, SITE_URL, pageTitle, paperSchema } from '../../services/seo.service'
 import { PROJECTS, Project, TYPE_LABEL, fileSize, statusText } from '../../data/projects'
 import { IMAGE_SIZES } from '../../data/image-sizes'
 import { BlogPost, POSTS } from '../../data/blog'
@@ -83,7 +83,7 @@ export class ProjectDetailComponent {
     this.posts = POSTS.filter((post) => post.relatedProject === projectId)
     const path = `/project/${this.project.id}`
     this.seo.setPage({
-      title: `${this.project.title} | Bishal Regmi`,
+      title: pageTitle(this.project.title),
       description: this.project.seoDescription ?? this.project.shortDescription,
       socialDescription: this.project.shortDescription,
       path,

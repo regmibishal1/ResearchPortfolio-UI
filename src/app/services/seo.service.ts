@@ -8,6 +8,19 @@ export const PERSON_ID = `${SITE_URL}/#person`
 /** Site-wide link preview card, used by pages without one of their own. */
 export const DEFAULT_PREVIEW = '/assets/og/home.jpg'
 
+/** Search results cut a title off at about this many characters. */
+const TITLE_LIMIT = 65
+
+/**
+ * The browser and search title for a post or project: its own title with the
+ * site owner's name after it, unless that would run past what a search result
+ * shows. A long title then stands alone so its end is not lost.
+ */
+export function pageTitle(name: string): string {
+  const full = `${name} | Bishal Regmi`
+  return full.length > TITLE_LIMIT ? name : full
+}
+
 export interface Breadcrumb {
   name: string
   path: string
