@@ -567,3 +567,53 @@ a:hover {
 .animate-in-delay-5 {
   animation-delay: 250ms;
 }
+
+/* ===== Touch targets ===== */
+// On a touch screen the main controls are at least 44px high. Links and small
+// buttons that stand alone in a list keep their looks and their row height;
+// only the area that takes the tap grows.
+@media (pointer: coarse) {
+  .btn-md,
+  .toggle-chip {
+    min-height: 44px;
+  }
+
+  .sort-btn,
+  .feed-link,
+  .paper-case,
+  .archive-table .col-links a {
+    position: relative;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--space-4)) 0;
+    }
+  }
+
+  .sort-btn::after,
+  .archive-table .col-links a::after {
+    inset-block: calc(-1 * var(--space-2));
+  }
+
+  // Titles can wrap, so they grow by padding, which does not move inline
+  // text. The position keeps the lines after them from covering it.
+  .archive-table .col-title a,
+  .resume-page .entry-title a {
+    position: relative;
+    padding-block: var(--space-3);
+  }
+
+  // These wrap onto two lines, so the lines themselves have to be taller.
+  .resume-page .resume-header .contact-line {
+    align-items: center;
+    row-gap: 0;
+    margin-block: calc(-1 * var(--space-2));
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+}

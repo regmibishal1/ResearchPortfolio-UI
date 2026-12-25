@@ -68,6 +68,10 @@
   &:hover {
     color: var(--text-primary);
   }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 .footer-meta {

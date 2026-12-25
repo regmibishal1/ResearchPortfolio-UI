@@ -26,6 +26,11 @@
     width: 22px;
     height: 22px;
   }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
 }
 
 // The dialog sits inside the toolbar, which keeps its text on one line.
