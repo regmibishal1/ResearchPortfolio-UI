@@ -197,7 +197,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2026',
     icon: 'sports_soccer',
-    image: 'assets/projects/world-cup-prediction.webp',
+    image: 'assets/projects/world-cup-final.webp',
+    imageAlt:
+      'The World Cup dashboard after the final: Spain champion, Argentina runner-up, England third',
     repoLinks: [
       { label: 'FastAPI Server', url: 'https://github.com/regmibishal1/ResearchPortfolio-FastAPI' },
       { label: 'Angular UI', url: 'https://github.com/regmibishal1/ResearchPortfolio-UI' },
@@ -339,7 +341,8 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2023-present',
     icon: 'language',
-    image: 'assets/projects/research-portfolio.webp',
+    image: 'assets/projects/research-portfolio-home.webp',
+    imageAlt: 'The home page of this site',
     architecture: 'assets/diagrams/portfolio-architecture.svg',
     repoLinks: [
       { label: 'FastAPI Server', url: 'https://github.com/regmibishal1/ResearchPortfolio-FastAPI' },
