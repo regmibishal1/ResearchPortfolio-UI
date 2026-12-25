@@ -37,6 +37,7 @@ import {
   TrackRecordResponse,
 } from '../../services/stocks.service'
 import { IconComponent, IconName } from '../../shared/icon/icon.component'
+import { PROJECTS } from '../../data/projects'
 
 Chart.register(
   BarController,
@@ -102,6 +103,15 @@ export class StocksComponent implements OnInit, OnDestroy {
   selectedTicker: string | null = null
   companyDetail: CompanyDetailResponse | null = null
   companyLoading = false
+  /** Parts whose request failed, as opposed to answering with nothing in them. */
+  companiesFailed = false
+  companyFailed = false
+  trackFailed = false
+
+  /** The project page this demo belongs to, or the list while that page is not published. */
+  readonly overview = PROJECTS.some((p) => p.id === 'edgar-signals')
+    ? { link: ['/project', 'edgar-signals'], label: 'Project overview' }
+    : { link: ['/project'], label: 'All projects' }
 
   trackRecord: TrackRecordResponse | null = null
   metricCards: MetricCard[] = []
@@ -141,6 +151,8 @@ export class StocksComponent implements OnInit, OnDestroy {
         this.sectorMaxAbs = Math.max(0.0001, ...this.sectors.map((s) => Math.abs(s.mean_sue ?? 0)))
         this.companies = companies?.companies ?? []
         this.trackRecord = track
+        this.companiesFailed = !companies
+        this.trackFailed = !track
         this.metricCards = this.buildMetricCards(latest)
         this.loading = false
         this.cdr.markForCheck()
@@ -209,6 +221,7 @@ export class StocksComponent implements OnInit, OnDestroy {
     }
     this.selectedTicker = ticker
     this.companyLoading = true
+    this.companyFailed = false
     this.companyDetail = null
     this.stocks
       .getCompany(ticker)
@@ -217,6 +230,7 @@ export class StocksComponent implements OnInit, OnDestroy {
         // A late answer for a company that is no longer picked is dropped.
         if (this.selectedTicker !== ticker) return
         this.companyDetail = detail
+        this.companyFailed = !detail
         this.companyLoading = false
         this.cdr.markForCheck()
       })

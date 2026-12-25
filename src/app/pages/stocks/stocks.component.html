@@ -1,9 +1,9 @@
 <div class="stocks-page">
   <!-- ===== Back link ===== -->
   <nav class="breadcrumb">
-    <a [routerLink]="['/project', 'edgar-signals']" class="back-link">
+    <a [routerLink]="overview.link" class="back-link">
       <app-icon name="arrow_back" />
-      <span>Project overview</span>
+      <span>{{ overview.label }}</span>
     </a>
   </nav>
 
@@ -178,6 +178,10 @@
             </tbody>
           </table>
         </div>
+      } @else if (companiesFailed) {
+        <p class="muted" role="alert">
+          The company signals could not be loaded. Reload the page to try again.
+        </p>
       } @else {
         <p class="muted">No company signals in this snapshot yet.</p>
       }
@@ -189,6 +193,11 @@
               <mat-spinner diameter="24"></mat-spinner>
               <span>Loading {{ selectedTicker }}...</span>
             </div>
+          }
+          @if (companyFailed) {
+            <p class="muted" role="alert">
+              {{ selectedTicker }} could not be loaded. Select it again to close this, then retry.
+            </p>
           }
           @if (companyDetail; as d) {
             <h3>
@@ -265,6 +274,11 @@
           ></canvas>
         </div>
       </section>
+    }
+    @if (trackFailed) {
+      <p class="muted" role="alert">
+        The track record could not be loaded. Reload the page to try again.
+      </p>
     }
     <!-- Disclaimer -->
     <p class="disclaimer">

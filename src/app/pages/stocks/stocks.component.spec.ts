@@ -1,8 +1,9 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
-import { of } from 'rxjs'
+import { of, throwError } from 'rxjs'
 import { delay } from 'rxjs/operators'
 import { Chart } from 'chart.js'
+import { PROJECTS } from '../../data/projects'
 
 import { StocksComponent } from './stocks.component'
 import {
@@ -102,6 +103,39 @@ describe('StocksComponent', () => {
 
     fixture.destroy()
   }))
+
+  it('says which parts failed instead of showing them as empty', fakeAsync(() => {
+    const failed = () => throwError(() => new Error('500'))
+    const stocks = TestBed.inject(StocksService)
+    const parts = [
+      spyOn(stocks, 'getCompanies').and.callFake(failed),
+      spyOn(stocks, 'getTrackRecord').and.callFake(failed),
+    ]
+    stocks.getCompany = failed
+    const fixture = TestBed.createComponent(StocksComponent)
+    const el: HTMLElement = fixture.nativeElement
+    fixture.detectChanges()
+    tick()
+    fixture.detectChanges()
+    expect(parts.every((part) => part.calls.any())).toBeTrue()
+    expect(el.textContent).toContain('The company signals could not be loaded')
+    expect(el.textContent).toContain('The track record could not be loaded')
+    expect(el.textContent).not.toContain('No company signals in this snapshot')
+
+    fixture.componentInstance.selectCompany('AAPL')
+    fixture.changeDetectorRef.markForCheck()
+    fixture.detectChanges()
+    expect(el.querySelector('.detail [role="alert"]')!.textContent).toContain('AAPL')
+    fixture.destroy()
+  }))
+
+  it('links back to a page that exists', () => {
+    const fixture = TestBed.createComponent(StocksComponent)
+    fixture.detectChanges()
+    const href = fixture.nativeElement.querySelector('.back-link').getAttribute('href')
+    expect(['/project', ...PROJECTS.map((p) => '/project/' + p.id)]).toContain(href)
+    fixture.destroy()
+  })
 
   it('shows a dash for a metric the evaluation could not compute', () => {
     const component = TestBed.createComponent(StocksComponent).componentInstance

@@ -168,6 +168,66 @@ describe('SiteSearchComponent', () => {
     expect(dialog().open).toBeFalse()
   })
 
+  it('stays open when a text selection that began in the field ends outside the panel', () => {
+    component.open()
+    const mouse = (target: Element, type: string) =>
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true }))
+    mouse(el.querySelector('input')!, 'mousedown')
+    mouse(dialog(), 'click')
+    expect(dialog().open).toBeTrue()
+
+    mouse(dialog(), 'mousedown')
+    mouse(dialog(), 'click')
+    expect(dialog().open).toBeFalse()
+  })
+
+  it('does not open over another modal layer', () => {
+    const lightbox = document.createElement('div')
+    lightbox.setAttribute('aria-modal', 'true')
+    document.body.appendChild(lightbox)
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '/' }))
+    expect(dialog().open).toBeFalse()
+    lightbox.remove()
+  })
+
+  it('says how many of the results it lists', fakeAsync(() => {
+    component.loadPagefind = async () => ({
+      search: async () => ({
+        results: Array.from({ length: 14 }, (_, i) => ({
+          data: async () => ({ url: `/page-${i}`, meta: {}, excerpt: '' }),
+        })),
+      }),
+    })
+    component.open()
+    type('python')
+    expect(el.querySelectorAll('.search-result').length).toBe(8)
+    expect(el.querySelector('[role="status"]')!.textContent).toContain('Top 8 of 14 results')
+  }))
+
+  it('keeps the newest results when an older search fails late', fakeAsync(() => {
+    let failOld = () => {}
+    component.loadPagefind = async () => ({
+      search: async (query) => ({
+        results: [
+          {
+            data: () =>
+              query === 'old'
+                ? new Promise((_, reject) => (failOld = () => reject(new Error('offline'))))
+                : Promise.resolve({ url: '/new', meta: {}, excerpt: '' }),
+          },
+        ],
+      }),
+    })
+    component.open()
+    type('old')
+    type('new')
+    failOld()
+    flushMicrotasks()
+    fixture.detectChanges()
+    expect(el.querySelector('.search-result')!.getAttribute('href')).toBe('/new')
+    expect(el.querySelector('[role="status"]')!.textContent).toContain('1 result')
+  }))
+
   it('explains when the index cannot load, as in a dev build', fakeAsync(() => {
     component.loadPagefind = () => Promise.reject(new Error('404'))
     component.open()

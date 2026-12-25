@@ -5,6 +5,7 @@ import {
   HostListener,
   ChangeDetectionStrategy,
   afterNextRender,
+  effect,
   inject,
   input,
   signal,
@@ -68,6 +69,17 @@ export class ZoomableImageComponent {
     destroyRef.onDestroy(() => {
       if (this.isOpen) document.body.style.overflow = ''
     })
+    // Moving between two project pages keeps this component and only swaps
+    // the image, so an open lightbox belongs to the page that was left.
+    let first = true
+    effect(() => {
+      this.src()
+      if (!first) {
+        this.reset()
+        this.measure()
+      }
+      first = false
+    })
     afterNextRender(() => {
       const observer = new ResizeObserver(() => this.measure())
       observer.observe(this.host.nativeElement)
@@ -95,6 +107,7 @@ export class ZoomableImageComponent {
 
   private dragging = false
   private moved = false
+  private pressedInside = false
   private startX = 0
   private startY = 0
   private startLeft = 0
@@ -109,17 +122,31 @@ export class ZoomableImageComponent {
 
   close(): void {
     if (!this.isOpen) return
+    this.reset()
+    this.trigger()?.nativeElement.focus()
+  }
+
+  private reset(): void {
+    if (!this.isOpen) return
     this.isOpen = false
     this.zoomed = false
     this.dragging = false
     document.body.style.overflow = ''
-    this.trigger()?.nativeElement.focus()
   }
 
+  private isBackdrop(event: MouseEvent): boolean {
+    return (event.target as HTMLElement).classList.contains('lightbox')
+  }
+
+  onPress(event: MouseEvent): void {
+    this.pressedInside = !this.isBackdrop(event)
+  }
+
+  // Panning can end outside the image area. The browser reports that as a
+  // click on the backdrop too, so what counts is where the press began.
   onBackdrop(event: MouseEvent): void {
-    if ((event.target as HTMLElement).classList.contains('lightbox')) {
-      this.close()
-    }
+    if (this.isBackdrop(event) && !this.pressedInside) this.close()
+    this.pressedInside = false
   }
 
   toggleZoom(): void {
@@ -158,10 +185,10 @@ export class ZoomableImageComponent {
   }
 
   onDown(event: MouseEvent): void {
+    this.moved = false
     const stage = this.stage()?.nativeElement
     if (!this.zoomed || !stage) return
     this.dragging = true
-    this.moved = false
     this.startX = event.clientX
     this.startY = event.clientY
     this.startLeft = stage.scrollLeft
