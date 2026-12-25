@@ -1,10 +1,15 @@
 import { ChangeDetectorRef } from '@angular/core'
-import { TestBed } from '@angular/core/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
 import { of } from 'rxjs'
 import { WorldCupComponent } from './world-cup.component'
 import { SeoService } from '../../services/seo.service'
-import { HistoryStage, TeamRow, WorldCupService } from '../../services/world-cup.service'
+import {
+  BracketResponse,
+  HistoryStage,
+  TeamRow,
+  WorldCupService,
+} from '../../services/world-cup.service'
 
 // The constructor only sets page metadata, so the component can be built
 // directly (inside an injection context, with stub services) to exercise its
@@ -181,5 +186,104 @@ describe('WorldCupComponent standings for a snapshot', () => {
     ;(cmp as unknown as Internals).rebuildLeaderboard()
 
     expect(cmp.standingsSort).toEqual({ key: 'winner_pct', asc: true })
+  })
+})
+
+describe('WorldCupComponent page', () => {
+  const NEWEST = '2026-07-19'
+  const EARLIER = '2026-07-05'
+
+  const history = (stage: string) => ({
+    tournament_key: '2026',
+    stage,
+    series: [
+      { team: 'Spain', values: [14, 100] },
+      { team: 'France', values: [27, 0] },
+    ].map(({ team: name, values }) => ({
+      team: name,
+      points: [EARLIER, NEWEST].map((as_of_date, i) => ({
+        as_of_date,
+        label: null,
+        n_played_matches_locked: [91, 104][i],
+        value: values[i],
+      })),
+    })),
+  })
+
+  const bracket = (as_of_date: string, champion: string): BracketResponse => ({
+    run_id: 1,
+    as_of_date,
+    tournament_key: '2026',
+    group_winners: {},
+    best_thirds: [],
+    r32: [],
+    r16: [],
+    qf: [],
+    sf: [],
+    final_pair: ['Spain', 'France'],
+    champion,
+    match_details: null,
+  })
+
+  const scenarios = {
+    as_of_date: EARLIER,
+    matches: [
+      {
+        round: 'Final',
+        teams: ['Spain', 'France'],
+        p_win: [40, 60],
+        n_sims: 1000,
+        if_wins: { Spain: [{ team: 'Spain', winner_pct: 20 }], France: [] },
+      },
+    ],
+  }
+
+  async function open(query: Record<string, string>): Promise<ComponentFixture<WorldCupComponent>> {
+    const wc = {
+      getLatest: () =>
+        of({
+          run: { as_of_date: NEWEST, n_simulations: 2000000, n_played_matches_locked: 104 },
+          leaderboard: [team('Spain', 100, 2150), team('France', 0, 2100)],
+        }),
+      getBracket: (opts: { as_of_date?: string } = {}) =>
+        of(opts.as_of_date ? bracket(opts.as_of_date, 'Spain') : bracket(NEWEST, 'Spain')),
+      getPlayedMatches: () => of({ matches: [] }),
+      getReportCard: () => of(null),
+      getScenarios: (opts: { as_of_date?: string } = {}) =>
+        of(opts.as_of_date ? { scenarios } : null),
+      getRetrospective: (opts: { as_of_date?: string } = {}) =>
+        of({ retrospective: { as_of_date: NEWEST, complete: !opts.as_of_date } }),
+      getHistory: ({ stage }: { stage: string }) => of(history(stage)),
+    }
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: SeoService, useValue: { setPage: () => {} } },
+        { provide: WorldCupService, useValue: wc },
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+        },
+      ],
+    })
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    const fixture = TestBed.createComponent(WorldCupComponent)
+
+    fixture.detectChanges()
+    await fixture.whenStable()
+    return fixture
+  }
+
+  const el = (fixture: ComponentFixture<WorldCupComponent>) => fixture.nativeElement as HTMLElement
+
+  it('measures what-if changes against the odds of the picked snapshot', async () => {
+    const fixture = await open({ date: EARLIER, tab: 'what-if' })
+    const cells = el(fixture).querySelectorAll('.scenario-table tbody td')
+    expect(Array.from(cells).map((c) => c.textContent?.trim())).toEqual([
+      '1',
+      'Spain',
+      '20.0%',
+      '+6.0',
+    ])
   })
 })

@@ -13,7 +13,7 @@ import { pct } from '../wc-format'
 })
 export class WcWhatIfComponent {
   readonly scenarios = input<Scenarios | null>(null)
-  /** The current odds; each row's change is measured against them. */
+  /** The odds in the picked snapshot; each row's change is measured against them. */
   readonly baseline = input<TeamRow[]>([])
   /** The side picked in each match, by its place in the list. Two-way, so
    *  the picks survive a change of tab. A match with no pick shows its first team. */
