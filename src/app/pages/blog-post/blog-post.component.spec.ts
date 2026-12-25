@@ -42,6 +42,16 @@ describe('BlogPostComponent', () => {
     expect(el.querySelector(`h2[id="${id}"]`)).not.toBeNull()
   })
 
+  it('keeps the byline and the contents lists out of the search index, but not the tags', () => {
+    const el = render(POSTS[0].slug)
+    for (const part of ['.byline', '.toc-inline', '.toc-rail']) {
+      expect(el.querySelector(part)!.hasAttribute('data-pagefind-ignore'))
+        .withContext(part)
+        .toBeTrue()
+    }
+    expect(el.querySelector('.chip-list')!.closest('[data-pagefind-ignore]')).toBeNull()
+  })
+
   it('ends with a reply link, the related project and the neighboring post', () => {
     const el = render(POSTS[0].slug)
     const reply = el.querySelector<HTMLAnchorElement>('.reply a')!

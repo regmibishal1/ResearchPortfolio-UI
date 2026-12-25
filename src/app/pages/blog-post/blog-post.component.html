@@ -11,7 +11,7 @@
       <article class="post">
         <header class="post-header">
           <h1 class="post-title">{{ post.title }}</h1>
-          <div class="byline">
+          <div class="byline" data-pagefind-ignore>
             <img class="avatar" src="assets/profile-pic-64.webp" alt="" width="32" height="32" />
             <p class="byline-text">
               <span>By Bishal Regmi</span>
@@ -35,7 +35,7 @@
         </header>
 
         @if (toc.length) {
-          <details class="toc-inline">
+          <details class="toc-inline" data-pagefind-ignore>
             <summary>On this page</summary>
             <ol>
               @for (h of toc; track h.id) {
@@ -98,7 +98,7 @@
       </article>
 
       @if (toc.length) {
-        <nav class="toc-rail" aria-label="On this page">
+        <nav class="toc-rail" aria-label="On this page" data-pagefind-ignore>
           <p class="toc-title">On this page</p>
           <ol>
             @for (h of toc; track h.id) {
