@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   Injector,
   inject,
@@ -8,7 +9,7 @@ import {
 } from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { HttpErrorResponse } from '@angular/common/http'
+import { finalize } from 'rxjs'
 import {
   AllowedEmail,
   ManageService,
@@ -39,14 +40,21 @@ export class AdminAccountsComponent {
   readonly allowed = new Section<AllowedEmail[]>()
   readonly attempts = new Section<RegistrationAttempt[]>()
 
-  readonly resetLinks = signal<Record<string, ResetLink>>({})
+  /** Links created here, by username, until they expire or the page is refreshed. */
+  readonly resetLinks = signal<ReadonlyMap<string, ResetLink>>(new Map())
+  /** Usernames whose link is being created. */
+  readonly creatingLinks = signal<ReadonlySet<string>>(new Set())
+  private readonly expiries = new Map<string, ReturnType<typeof setTimeout>>()
   readonly newEmail = signal('')
 
   constructor() {
     this.refresh()
+    inject(DestroyRef).onDestroy(() => this.expiries.forEach((timer) => clearTimeout(timer)))
   }
 
   refresh(): void {
+    // A link may have been used since; only the server knows.
+    for (const username of this.resetLinks().keys()) this.dropLink(username)
     this.users.load(this.manage.users())
     this.allowed.load(this.manage.allowedEmails())
     this.attempts.load(this.manage.registrationAttempts())
@@ -55,18 +63,34 @@ export class AdminAccountsComponent {
   // Admin accounts are refused here (403 with the reason); their links come
   // from the admin-token API only, so the table offers no button for them.
   createResetLink(username: string): void {
-    this.manage.resetLink(username).subscribe({
-      next: (link) => this.resetLinks.update((all) => ({ ...all, [username]: link })),
-      error: (err: unknown) => {
-        const reason = err instanceof HttpErrorResponse ? err.error?.message : undefined
-        this.toasts.show(
-          err instanceof HttpErrorResponse && err.status === 403 && typeof reason === 'string'
-            ? reason
-            : describeError(err),
-          6000
+    // Each request makes another valid link, and another email.
+    if (this.creatingLinks().has(username)) return
+    this.creatingLinks.update((all) => new Set(all).add(username))
+    this.manage
+      .resetLink(username)
+      .pipe(
+        finalize(() =>
+          this.creatingLinks.update((all) => new Set([...all].filter((name) => name !== username)))
         )
-      },
-    })
+      )
+      .subscribe({
+        next: (link) => {
+          this.dropLink(username)
+          this.resetLinks.update((all) => new Map(all).set(username, link))
+          const left = Date.parse(link.expiresAt) - Date.now()
+          this.expiries.set(
+            username,
+            setTimeout(() => this.dropLink(username), left)
+          )
+        },
+        error: (err: unknown) => this.toasts.show(describeError(err), 6000),
+      })
+  }
+
+  private dropLink(username: string): void {
+    clearTimeout(this.expiries.get(username))
+    this.expiries.delete(username)
+    this.resetLinks.update((all) => new Map([...all].filter(([name]) => name !== username)))
   }
 
   // Deleting a user asks first, in the row. The server refuses your own
@@ -97,11 +121,7 @@ export class AdminAccountsComponent {
       next: () => {
         this.deletingUser.set(false)
         this.confirmingUser.set(null)
-        this.resetLinks.update((all) => {
-          const rest = { ...all }
-          delete rest[username]
-          return rest
-        })
+        this.dropLink(username)
         this.toasts.show(`Deleted ${username}.`)
         this.focus('[data-users]')
         this.users.load(this.manage.users())
