@@ -50,6 +50,15 @@
     margin-right: var(--space-2);
   }
 
+  // On phones the list wraps, and a dot would start the second line.
+  @include bp.down(bp.$sm) {
+    column-gap: var(--space-4);
+
+    li + li::before {
+      content: none;
+    }
+  }
+
   a {
     color: var(--text-primary);
     text-decoration: underline;
