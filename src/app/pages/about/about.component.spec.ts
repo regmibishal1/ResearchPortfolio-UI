@@ -30,6 +30,20 @@ describe('AboutComponent', () => {
     ])
   })
 
+  it('leads with one h1, the photo, the role and the bio', () => {
+    const header = el.querySelector('.about-header')!
+    expect([...el.querySelectorAll('h1')].map((h) => h.textContent!.trim())).toEqual(['About'])
+    expect(header.querySelector('img')!.alt).toBe('Bishal Regmi')
+    expect(header.querySelector('.profile-role')!.textContent).toContain('Data Scientist')
+    expect(header.querySelector('.profile-bio')!.textContent).toContain('T. Rowe Price')
+    expect(header.querySelectorAll('.stats .stat').length).toBe(4)
+  })
+
+  it('shows the AWS certification under Certifications, not again with the skills', () => {
+    expect(el.querySelector('#certifications')!.textContent).toContain('AWS Certified')
+    expect(el.querySelector('#skills')!.textContent).not.toContain('Certified')
+  })
+
   it('gives the stats as label and value pairs', () => {
     const first = el.querySelector('.stats .stat')!
     expect(first.querySelector('dt')!.textContent!.trim()).toBe('Experience')

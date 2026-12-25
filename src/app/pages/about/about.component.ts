@@ -51,8 +51,6 @@ export class AboutComponent {
     { label: 'Education', value: "Master's & B.S." },
   ]
 
-  roles = ['Senior Software Engineer', 'Data Scientist', 'AWS Certified', 'Fintech']
-
   bio = `Senior Software Engineer and Data Scientist with ${experienceLabel()} years of experience at T. Rowe Price, building systems that process billions of dollars in daily cash flows and serve thousands of traders. I hold an AWS Solutions Architect certification.
 
 I hold a B.S. in Computer Science (Summa Cum Laude) from UMBC and an M.P.S. in Data Science & Analytics from the University of Maryland, College Park.

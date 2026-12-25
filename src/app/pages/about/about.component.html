@@ -1,23 +1,6 @@
 <div class="about-page container">
   <!-- ===== Intro ===== -->
   <header class="about-header">
-    <h1 class="page-title">About</h1>
-    <ul class="roles" aria-label="Roles">
-      @for (role of roles; track role) {
-        <li>{{ role }}</li>
-      }
-    </ul>
-    <dl class="stats animate-in animate-in-delay-1">
-      @for (stat of stats; track stat.label) {
-        <div class="stat">
-          <dt>{{ stat.label }}</dt>
-          <dd>{{ stat.value }}</dd>
-        </div>
-      }
-    </dl>
-  </header>
-
-  <section class="profile surface" aria-labelledby="profile-name">
     <img
       class="profile-photo"
       src="assets/profile-pic.jpg"
@@ -25,12 +8,23 @@
       width="160"
       height="160"
     />
-    <div class="profile-text">
-      <h2 id="profile-name" class="profile-name">Bishal Regmi</h2>
+    <div class="profile-head">
+      <h1 class="page-title">About</h1>
+      <h2 class="profile-name">Bishal Regmi</h2>
       <p class="profile-role">Senior Software Engineer & Data Scientist</p>
-      <p class="profile-bio">{{ bio }}</p>
     </div>
-  </section>
+    <div class="profile-body">
+      <p class="profile-bio">{{ bio }}</p>
+      <dl class="stats">
+        @for (stat of stats; track stat.label) {
+          <div class="stat">
+            <dt>{{ stat.label }}</dt>
+            <dd>{{ stat.value }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </header>
 
   <!-- ===== Experience and education ===== -->
   @for (
@@ -108,14 +102,6 @@
       @for (category of skillCategories; track category.name) {
         <div class="skill-group surface">
           <h3 class="skill-group-name">{{ category.name }}</h3>
-          @if (category.highlight) {
-            <p class="skill-highlight">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-              </svg>
-              {{ category.highlight }}
-            </p>
-          }
           <ul class="chip-list">
             @for (skill of category.skills; track skill) {
               <li class="chip">{{ skill }}</li>

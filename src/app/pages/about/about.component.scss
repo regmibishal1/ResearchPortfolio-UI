@@ -11,41 +11,88 @@
 }
 
 // ===== Intro =====
+// The photo stands beside all of the text. On phones it shrinks and sits next
+// to the heading, and the bio takes the full width below.
 .about-header {
-  margin-bottom: var(--space-6);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-7);
+
+  @include bp.down(bp.$sm) {
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+}
+
+.profile-photo {
+  grid-row: 1 / span 2;
+  width: 160px;
+  height: 160px;
+  border: 3px solid var(--accent-gold);
+  border-radius: var(--radius-round);
+  object-fit: cover;
+
+  @include bp.down(bp.$sm) {
+    grid-row: 1;
+    width: 96px;
+    height: 96px;
+  }
 }
 
 .page-title {
-  margin: 0 0 var(--space-3);
+  margin: 0;
   font-size: var(--fs-h1);
   line-height: var(--lh-h1);
 }
 
-.roles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
-  margin: 0 0 var(--space-5);
-  padding: 0;
-  list-style: none;
-  color: var(--text-secondary);
-  font-size: var(--fs-lead);
+.profile-name {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+}
 
-  li + li::before {
-    content: '\00B7' / '';
-    margin-right: var(--space-2);
+.profile-role {
+  margin: var(--space-1) 0 0;
+  color: var(--accent-gold);
+  font-weight: 600;
+
+  @include bp.down(bp.$sm) {
+    font-size: var(--fs-small);
   }
+}
+
+.profile-body {
+  max-width: 70ch;
+  margin-top: var(--space-4);
+
+  @include bp.down(bp.$sm) {
+    grid-column: 1 / -1;
+    margin-top: var(--space-5);
+  }
+}
+
+.profile-bio {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  white-space: pre-line;
 }
 
 // Label first for screen readers ("Experience: 5+ years"); the value shows on top.
 .stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-7);
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
 
-  @include bp.up(bp.$md) {
-    grid-template-columns: repeat(4, 1fr);
+  @include bp.down(bp.$md) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: var(--space-4);
   }
 }
 
@@ -53,10 +100,6 @@
   display: flex;
   flex-direction: column-reverse;
   justify-content: flex-end;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
 
   dt {
     color: var(--text-secondary);
@@ -66,59 +109,9 @@
   dd {
     margin: 0;
     color: var(--text-primary);
-    font-family: var(--font-display);
-    font-size: var(--fs-body);
+    font-size: var(--fs-ui);
     font-weight: 600;
   }
-}
-
-.profile {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-6);
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
-
-  @include bp.down(bp.$md) {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  @include bp.down(bp.$sm) {
-    padding: var(--space-4);
-  }
-}
-
-.profile-photo {
-  flex: none;
-  width: 160px;
-  height: 160px;
-  border: 3px solid var(--accent-gold);
-  border-radius: var(--radius-round);
-  object-fit: cover;
-}
-
-.profile-name {
-  margin: 0;
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
-}
-
-.profile-role {
-  margin: var(--space-1) 0 var(--space-4);
-  color: var(--accent-gold);
-  font-weight: 600;
-}
-
-.profile-bio {
-  margin: 0;
-  max-width: 70ch;
-  color: var(--text-body);
-  font-size: var(--fs-body);
-  line-height: var(--lh-body);
-  white-space: pre-line;
-  text-align: left;
 }
 
 // ===== Sections =====
@@ -241,23 +234,6 @@
   margin: 0 0 var(--space-3);
   font-size: var(--fs-body);
   font-weight: 600;
-}
-
-.skill-highlight {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: 0 0 var(--space-3);
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--accent-gold-dim);
-  color: var(--text-primary);
-  font-size: var(--fs-micro);
-  font-weight: 600;
-
-  svg {
-    fill: var(--accent-gold);
-  }
 }
 
 // ===== Certifications =====
