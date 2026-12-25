@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
-import { ActivatedRoute, Router } from '@angular/router'
+import { ActivatedRoute, NavigationEnd, NavigationSkipped, Router } from '@angular/router'
 import { AuthService, RegisterModel, LoginModel, safeNext } from './auth.service'
 import { FormsModule, NgForm } from '@angular/forms'
 import { ToastService } from '../../shared/toast/toast.service'
@@ -119,10 +119,13 @@ export class AuthComponent {
   }
 
   // A reset link pasted into the address bar while this page is open changes
-  // only the fragment, so nothing loads and this component stays.
+  // only the fragment, so nothing loads and this component stays. The router
+  // rewrites the address while it follows the link, so the token is taken out
+  // once it is done, or has skipped a link it already followed.
   private followPastedLinks() {
-    this.route.fragment.pipe(takeUntilDestroyed()).subscribe((fragment) => {
-      if (!fragment || !location.hash) return
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      const done = event instanceof NavigationEnd || event instanceof NavigationSkipped
+      if (!done || !this.router.url.startsWith('/reset') || !location.hash) return
       this.readResetToken()
       this.resetDone = false
       this.newPassword = ''

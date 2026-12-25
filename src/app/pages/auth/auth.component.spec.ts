@@ -4,9 +4,9 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { Title } from '@angular/platform-browser'
 import { AuthComponent } from './auth.component'
 import { AuthResponse, AuthService } from './auth.service'
-import { ActivatedRoute, Router, provideRouter } from '@angular/router'
+import { ActivatedRoute, Event, NavigationEnd, Router, provideRouter } from '@angular/router'
 import { NgForm } from '@angular/forms'
-import { BehaviorSubject, of } from 'rxjs'
+import { Subject, of } from 'rxjs'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
 import { captureResetToken, takeResetToken } from './reset-token'
 import { environment as prodEnvironment } from '../../../environments/environment.prod'
@@ -193,17 +193,14 @@ describe('AuthComponent on a reset link', () => {
   let fixture: ComponentFixture<AuthComponent>
   let component: AuthComponent
   let el: HTMLElement
-  let fragment: BehaviorSubject<string | null>
 
   async function open(hash: string, beforeBoot = true) {
-    fragment = new BehaviorSubject<string | null>(hash.slice(1) || null)
     await TestBed.configureTestingModule({
       imports: [AuthComponent],
       providers: [
         provideRouter([]),
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting(),
-        { provide: ActivatedRoute, useValue: { fragment } },
       ],
     }).compileComponents()
     spyOnProperty(TestBed.inject(Router), 'url').and.returnValue('/reset')
@@ -246,7 +243,8 @@ describe('AuthComponent on a reset link', () => {
     // What the browser does: the address changes and the router is told.
     const paste = (hash: string) => {
       history.replaceState(history.state, '', '/reset' + hash)
-      fragment.next(hash.slice(1))
+      const events = TestBed.inject(Router).events as Subject<Event>
+      events.next(new NavigationEnd(2, '/reset' + hash, '/reset' + hash))
       fixture.detectChanges()
     }
     paste('#token=abc123')
@@ -262,6 +260,7 @@ describe('AuthComponent on a reset link', () => {
     paste('#token=def456')
     expect(component.resetToken).toBe('def456')
     expect(component.resetDone).toBeFalse()
+    expect(location.hash).toBe('')
   })
 
   it('says the link is incomplete after a reload, when the token is gone', async () => {
