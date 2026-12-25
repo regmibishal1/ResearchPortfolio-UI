@@ -8,7 +8,7 @@ export interface SkillCategory {
   /** One or two words, for the skill picker's tabs on /resume */
   shortName: string
   skills: string[]
-  /** Optional badge rendered above the skills (e.g. a certification) */
+  /** Optional note after the category name in the resume PDF (e.g. a certification) */
   highlight?: string
 }
 
@@ -85,7 +85,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       'Git',
       'Apigee',
     ],
-    highlight: 'AWS Solutions Architect Certified',
+    highlight: 'AWS Solutions Architect - Associate',
   },
   {
     name: 'Databases & Data Platforms',

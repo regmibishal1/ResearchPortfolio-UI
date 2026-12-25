@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 
 import { AboutComponent } from './about.component'
+import { EDUCATION, EXPERIENCE } from '../../data/resume'
+import { SKILL_CATEGORIES } from '../../data/skills'
 
 describe('AboutComponent', () => {
   let fixture: ComponentFixture<AboutComponent>
@@ -30,10 +32,60 @@ describe('AboutComponent', () => {
     ])
   })
 
+  it('leads with one h1, the photo, the role and the bio', () => {
+    const header = el.querySelector('.about-header')!
+    expect([...el.querySelectorAll('h1')].map((h) => h.textContent!.trim())).toEqual(['About'])
+    expect(header.querySelector('img')!.alt).toBe('Bishal Regmi')
+    expect(header.querySelector('.profile-role')!.textContent).toContain('Data Scientist')
+    expect(header.querySelector('.profile-bio')!.textContent).toContain('T. Rowe Price')
+    expect(header.querySelectorAll('.stats .stat').length).toBe(4)
+  })
+
+  it('shows the AWS certification under Certifications, not again with the skills', () => {
+    expect(el.querySelector('#certifications')!.textContent).toContain('AWS Certified')
+    expect(el.querySelector('#skills')!.textContent).not.toContain('Certified')
+  })
+
   it('gives the stats as label and value pairs', () => {
     const first = el.querySelector('.stats .stat')!
     expect(first.querySelector('dt')!.textContent!.trim()).toBe('Experience')
     expect(first.querySelector('dd')!.textContent).toContain('years')
+  })
+
+  it('gives each job and degree one line, and leaves the detail to the resume page', () => {
+    const lines = (id: string) =>
+      [...el.querySelectorAll(`#${id} .record`)].map((row) => [
+        row.querySelector('h3')!.textContent!.trim(),
+        row.querySelector('.record-date')!.textContent!.trim(),
+      ])
+    expect(lines('experience')).toEqual(
+      EXPERIENCE.map((job) => [`${job.title}, ${job.subtitle}`, job.date])
+    )
+    expect(lines('education')).toEqual(
+      EDUCATION.map((school) => [`${school.title}, ${school.subtitle}`, school.date])
+    )
+    expect(el.querySelector('#experience')!.textContent).not.toContain(EXPERIENCE[0].points[0].text)
+
+    const link = el.querySelector<HTMLAnchorElement>('#experience a')!
+    expect(link.textContent!.trim()).toBe('See the full r\u00e9sum\u00e9')
+    expect(link.getAttribute('href')).toBe('/resume')
+  })
+
+  it('lists every skill in one row per category, with none singled out', () => {
+    const rows = [...el.querySelectorAll('#skills .spec-row')]
+    expect(rows.map((row) => row.querySelector('dt')!.textContent!.trim())).toEqual(
+      SKILL_CATEGORIES.map((category) => category.name)
+    )
+    rows.forEach((row, i) => {
+      const dd = row.querySelector('dd')!
+      expect(dd.textContent!.trim()).toBe(SKILL_CATEGORIES[i].skills.join(', '))
+      expect(dd.childElementCount).toBe(0)
+    })
+  })
+
+  it('links the skills to the skill picker on the resume page', () => {
+    const link = el.querySelector('.skills-link')!
+    expect(link.getAttribute('href')).toBe('/resume#filter-title')
   })
 
   it('opens profile links in a new tab but not the email link', () => {

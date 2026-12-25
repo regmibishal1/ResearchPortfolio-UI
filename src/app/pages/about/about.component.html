@@ -1,23 +1,6 @@
 <div class="about-page container">
   <!-- ===== Intro ===== -->
   <header class="about-header">
-    <h1 class="page-title">About</h1>
-    <ul class="roles" aria-label="Roles">
-      @for (role of roles; track role) {
-        <li>{{ role }}</li>
-      }
-    </ul>
-    <dl class="stats animate-in animate-in-delay-1">
-      @for (stat of stats; track stat.label) {
-        <div class="stat">
-          <dt>{{ stat.label }}</dt>
-          <dd>{{ stat.value }}</dd>
-        </div>
-      }
-    </dl>
-  </header>
-
-  <section class="profile surface" aria-labelledby="profile-name">
     <img
       class="profile-photo"
       src="assets/profile-pic.jpg"
@@ -25,51 +8,56 @@
       width="160"
       height="160"
     />
-    <div class="profile-text">
-      <h2 id="profile-name" class="profile-name">Bishal Regmi</h2>
+    <div>
+      <h1 class="page-title">About</h1>
+      <h2 class="profile-name">Bishal Regmi</h2>
       <p class="profile-role">Senior Software Engineer & Data Scientist</p>
-      <p class="profile-bio">{{ bio }}</p>
     </div>
+    <div class="profile-body">
+      <p class="profile-bio">{{ bio }}</p>
+      <dl class="stats">
+        @for (stat of stats; track stat.label) {
+          <div class="stat">
+            <dt>{{ stat.label }}</dt>
+            <dd>{{ stat.value }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+  </header>
+
+  <!-- ===== Experience ===== -->
+  <section class="about-section" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title" class="section-title">Experience</h2>
+    <ul class="records">
+      @for (job of experience; track job.title) {
+        <li class="record">
+          <h3 class="record-title">
+            {{ job.title }}<span class="record-org">, {{ job.subtitle }}</span>
+          </h3>
+          <span class="record-date">{{ job.date }}</span>
+        </li>
+      }
+    </ul>
+    <a class="btn-secondary btn-md resume-link" [routerLink]="['/resume']"
+      >See the full r&eacute;sum&eacute;</a
+    >
   </section>
 
-  <!-- ===== Experience and education ===== -->
-  @for (
-    block of [
-      {
-        id: 'experience',
-        title: 'Experience',
-        intro: 'Where I have worked and what I built there',
-        items: experience,
-      },
-      { id: 'education', title: 'Education', intro: 'Academic background', items: education },
-    ];
-    track block.id
-  ) {
-    <section class="about-section" [id]="block.id" [attr.aria-labelledby]="block.id + '-title'">
-      <h2 [id]="block.id + '-title'" class="section-title">{{ block.title }}</h2>
-      <p class="section-intro">{{ block.intro }}</p>
-      <ol class="timeline">
-        @for (item of block.items; track item.title) {
-          <li class="timeline-item">
-            <div class="timeline-card surface">
-              <div class="timeline-head">
-                <div>
-                  <h3 class="timeline-title">{{ item.title }}</h3>
-                  <p class="timeline-org">{{ item.subtitle }}</p>
-                </div>
-                <span class="timeline-date">{{ item.date }}</span>
-              </div>
-              <ul class="timeline-details">
-                @for (detail of item.description; track $index) {
-                  <li>{{ detail }}</li>
-                }
-              </ul>
-            </div>
-          </li>
-        }
-      </ol>
-    </section>
-  }
+  <!-- ===== Education ===== -->
+  <section class="about-section" id="education" aria-labelledby="education-title">
+    <h2 id="education-title" class="section-title">Education</h2>
+    <ul class="records">
+      @for (school of education; track school.title) {
+        <li class="record">
+          <h3 class="record-title">
+            {{ school.title }}<span class="record-org">, {{ school.subtitle }}</span>
+          </h3>
+          <span class="record-date">{{ school.date }}</span>
+        </li>
+      }
+    </ul>
+  </section>
 
   <!-- ===== Papers ===== -->
   <section class="about-section" id="papers" aria-labelledby="papers-title">
@@ -104,26 +92,17 @@
   <section class="about-section" id="skills" aria-labelledby="skills-title">
     <h2 id="skills-title" class="section-title">Skills and technologies</h2>
     <p class="section-intro">Tools and technologies I work with</p>
-    <div class="skills-grid">
+    <dl class="spec-list skills-panel surface">
       @for (category of skillCategories; track category.name) {
-        <div class="skill-group surface">
-          <h3 class="skill-group-name">{{ category.name }}</h3>
-          @if (category.highlight) {
-            <p class="skill-highlight">
-              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-              </svg>
-              {{ category.highlight }}
-            </p>
-          }
-          <ul class="chip-list">
-            @for (skill of category.skills; track skill) {
-              <li class="chip">{{ skill }}</li>
-            }
-          </ul>
+        <div class="spec-row">
+          <dt>{{ category.name }}</dt>
+          <dd>{{ category.skills }}</dd>
         </div>
       }
-    </div>
+    </dl>
+    <a class="skills-link" [routerLink]="['/resume']" fragment="filter-title"
+      >Pick a skill on the r&eacute;sum&eacute; to see the work that used it</a
+    >
   </section>
 
   <!-- ===== Certifications ===== -->

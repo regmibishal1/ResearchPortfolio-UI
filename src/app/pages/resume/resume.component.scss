@@ -352,35 +352,6 @@
   }
 }
 
-.skills {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.skill-row {
-  display: grid;
-  grid-template-columns: 14rem 1fr;
-  gap: var(--space-3);
-  font-size: var(--fs-small);
-  line-height: var(--lh-small);
-
-  dt {
-    color: var(--text-primary);
-    font-weight: 600;
-  }
-
-  dd {
-    margin: 0;
-    color: var(--text-body);
-  }
-
-  @include bp.down(bp.$sm) {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-}
-
 .certs {
   margin: 0;
   padding-left: 1.25em;
@@ -411,8 +382,8 @@
   .entry-title,
   .entry-points,
   .entry-text,
-  .skill-row dt,
-  .skill-row dd,
+  .spec-row dt,
+  .spec-row dd,
   .certs {
     color: var(--print-ink);
   }

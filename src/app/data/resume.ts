@@ -167,7 +167,7 @@ export const EDUCATION: TimelineItem[] = [
 ]
 
 export const CERTIFICATIONS: Certification[] = [
-  { name: 'AWS Certified Solutions Architect', issuer: 'Amazon Web Services' },
+  { name: 'AWS Certified Solutions Architect - Associate', issuer: 'Amazon Web Services' },
 ]
 
 /** The line under the name on the Home hero. */

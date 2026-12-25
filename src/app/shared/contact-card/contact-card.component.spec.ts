@@ -21,6 +21,12 @@ describe('ContactCardComponent', () => {
     expect(title.textContent!.trim()).toBe("Let's connect")
   })
 
+  it('takes keyboard focus when a contact link jumps to it', () => {
+    const section = el.querySelector<HTMLElement>('#contact')!
+    section.focus()
+    expect(document.activeElement).toBe(section)
+  })
+
   it('shows the address as text and makes Email the one primary button', () => {
     expect(el.querySelector('.contact-address')!.textContent).toBe('contact@bishalregmi.com')
     const primary = [...el.querySelectorAll<HTMLAnchorElement>('.btn-primary')]
