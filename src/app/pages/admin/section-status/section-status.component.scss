@@ -1,0 +1,6 @@
+@use '../admin-shared';
+
+// The line inside takes part in the panel's own layout.
+:host {
+  display: contents;
+}

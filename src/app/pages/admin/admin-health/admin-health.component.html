@@ -1,0 +1,106 @@
+<div class="panel-head">
+  <h2 class="panel-title">Requests to api.bishalregmi.com</h2>
+  <button type="button" class="btn-secondary btn-md" (click)="refresh()">Refresh</button>
+</div>
+<app-section-status [section]="health" />
+@if (health.data(); as h) {
+  <p class="panel-caption">
+    @if (h.counting_since) {
+      Counting since {{ h.counting_since * 1000 | date: 'medium' }} (the count starts again when the
+      API restarts). Requests Cloudflare answers from its cache never reach the API.
+    } @else {
+      Nothing counted yet.
+    }
+  </p>
+  <dl class="tile-grid">
+    <div class="tile">
+      <dt>Last hour</dt>
+      <dd>{{ h.last_hour.ok + h.last_hour.redirects | number }} ok</dd>
+      <dd class="tile-note">
+        {{ h.last_hour.client_errors | number }} client errors,
+        {{ h.last_hour.server_errors | number }} server errors
+      </dd>
+    </div>
+    <div class="tile">
+      <dt>Last 24 hours</dt>
+      <dd>{{ h.last_day.ok + h.last_day.redirects | number }} ok</dd>
+      <dd class="tile-note">
+        {{ h.last_day.client_errors | number }} client errors,
+        {{ h.last_day.server_errors | number }} server errors
+      </dd>
+    </div>
+  </dl>
+
+  <h3 class="sub-title">Per hour</h3>
+  <div class="bars" role="img" [attr.aria-label]="hourlySummary()">
+    @for (hour of h.hourly; track hour.hour_start) {
+      <div
+        class="bar"
+        [class.has-errors]="hour.server_errors > 0"
+        [style.height.%]="barHeight(hour)"
+        [title]="
+          (hour.hour_start * 1000 | date: 'shortTime') +
+          ': ' +
+          (hour.ok + hour.client_errors + hour.server_errors) +
+          ' requests'
+        "
+      ></div>
+    }
+  </div>
+
+  <h3 class="sub-title">Busiest routes, last 24 hours</h3>
+  @if (h.busiest_routes.length) {
+    <div class="table-scroll" role="region" aria-label="Busiest routes" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Route</th>
+            <th scope="col" class="num">Requests</th>
+            <th scope="col" class="num">Server errors</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (route of h.busiest_routes; track route.route) {
+            <tr>
+              <td class="mono">{{ route.route }}</td>
+              <td class="num">{{ route.requests | number }}</td>
+              <td class="num">{{ route.server_errors | number }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="panel-caption">No requests in the last 24 hours.</p>
+  }
+
+  <h3 class="sub-title">Recent server errors</h3>
+  @if (h.recent_errors.length) {
+    <div class="table-scroll" role="region" aria-label="Recent server errors" tabindex="0">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Request</th>
+            <th scope="col" class="num">Status</th>
+            <th scope="col" class="num">Time (ms)</th>
+            <th scope="col">Request id</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of h.recent_errors; track e.request_id) {
+            <tr>
+              <td>{{ e.at * 1000 | date: 'medium' }}</td>
+              <td class="mono">{{ e.method }} {{ e.route }}</td>
+              <td class="num">{{ e.status }}</td>
+              <td class="num">{{ e.ms | number: '1.0-1' }}</td>
+              <td class="mono">{{ e.request_id }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <p class="panel-caption">No server errors recorded.</p>
+  }
+}

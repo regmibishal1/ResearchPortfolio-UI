@@ -85,4 +85,4 @@ createServer(async (req, res) => {
   }
   res.writeHead(status, headers)
   res.end(req.method === 'HEAD' ? undefined : body)
-}).listen(port, () => console.log(`serve-static: ${dir} on http://localhost:${port}`))
+}).listen(port, '127.0.0.1', () => console.log(`serve-static: ${dir} on http://localhost:${port}`))

@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { By } from '@angular/platform-browser'
 import { HttpErrorResponse } from '@angular/common/http'
 import { of, throwError } from 'rxjs'
 
 import { AdminComponent } from './admin.component'
+import { AdminAccountsComponent } from './admin-accounts/admin-accounts.component'
 import { ApiHealth, ManageService } from '../../services/manage.service'
 import { ToastService } from '../../shared/toast/toast.service'
 
@@ -91,6 +93,9 @@ describe('AdminComponent', () => {
       (t) => t.textContent!.trim() === name
     )!
 
+  const accounts = (): AdminAccountsComponent =>
+    fixture.debugElement.query(By.directive(AdminAccountsComponent)).componentInstance
+
   it('opens on accounts and lists every user with their open sessions', () => {
     expect(tab('Accounts').getAttribute('aria-selected')).toBe('true')
     const row = el.querySelector('tbody tr')!
@@ -146,7 +151,7 @@ describe('AdminComponent', () => {
           })
       )
     )
-    fixture.componentInstance.createResetLink('bishal')
+    accounts().createResetLink('bishal')
     expect(toasts.show).toHaveBeenCalledWith(
       'Reset links for admin accounts can only be created with the admin token.',
       6000
@@ -207,12 +212,12 @@ describe('AdminComponent', () => {
           })
       )
     )
-    fixture.componentInstance.askDeleteUser('guest')
-    fixture.componentInstance.deleteUser('guest')
+    accounts().askDeleteUser('guest')
+    accounts().deleteUser('guest')
     fixture.detectChanges()
     expect(toasts.show).toHaveBeenCalledWith('You cannot delete your own account.', 6000)
     expect(manage.users).toHaveBeenCalledTimes(1)
-    expect(fixture.componentInstance.deletingUser()).toBeFalse()
+    expect(accounts().deletingUser()).toBeFalse()
     expect(el.querySelector('.confirm .btn-danger')).not.toBeNull()
   })
 
@@ -248,6 +253,208 @@ describe('AdminComponent', () => {
     await fixture.whenStable()
     fixture.detectChanges()
     expect(manage.worldCupDiff).toHaveBeenCalledWith(1, 2)
+  })
+
+  it('keeps a tab and its data while another tab is open', async () => {
+    tab('API health').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const panel = (id: string) => el.querySelector<HTMLElement>('#admin-panel-' + id)
+    expect(panel('accounts')!.hidden).toBeTrue()
+    expect(panel('health')!.hidden).toBeFalse()
+    expect(panel('runs')).toBeNull()
+
+    tab('Accounts').click()
+    fixture.detectChanges()
+    expect(panel('accounts')!.hidden).toBeFalse()
+    expect(panel('health')!.hidden).toBeTrue()
+    expect(manage.users).toHaveBeenCalledTimes(1)
+  })
+
+  it('moves the diff to the newest two left when one of its snapshots is deleted', async () => {
+    const run = (id: number, date: string) => ({
+      id,
+      as_of_date: date,
+      label: null,
+      n_simulations: 2000000,
+      n_played_matches_locked: 0,
+      run_timestamp_utc: date + 'T12:00:00Z',
+      teams: 48,
+    })
+    const runs = [run(3, '2026-07-19'), run(2, '2026-07-18'), run(1, '2026-07-17')]
+    manage.worldCupRuns.and.returnValue(of({ runs }))
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    manage.worldCupDiff.and.returnValue(of({ before: runs[1], after: runs[0], teams: [] }))
+    manage.deleteRun.and.returnValue(of(undefined))
+    tab('Snapshot diff').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const diffTable = () => el.querySelector('[aria-label="Changes by team"]')
+    expect(diffTable()).not.toBeNull()
+    expect(manage.worldCupDiff).toHaveBeenCalledOnceWith(2, 3)
+
+    const deleteRow = (index: number) => {
+      const row = () => el.querySelectorAll('[aria-label="World Cup snapshots"] tbody tr')[index]
+      row().querySelector('button')!.click()
+      fixture.detectChanges()
+      row().querySelector<HTMLButtonElement>('.btn-danger')!.click()
+      fixture.detectChanges()
+    }
+    tab('Data runs').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    deleteRow(2)
+    expect(diffTable()).not.toBeNull()
+    deleteRow(0)
+    expect(manage.deleteRun).toHaveBeenCalledWith('worldcup', 3)
+    // The diff moves on to the newest two that are left.
+    expect(manage.worldCupDiff.calls.mostRecent().args).toEqual([1, 2])
+    expect(diffTable()).not.toBeNull()
+  })
+
+  it('leaves the diff empty, with Compare off, when too few snapshots are left', async () => {
+    spyOn(TestBed.inject(ToastService), 'show')
+    const run = (id: number, date: string) => ({
+      id,
+      as_of_date: date,
+      label: null,
+      n_simulations: 2000000,
+      n_played_matches_locked: 0,
+      run_timestamp_utc: date + 'T12:00:00Z',
+      teams: 48,
+    })
+    const runs = [run(2, '2026-07-19'), run(1, '2026-07-18')]
+    manage.worldCupRuns.and.returnValue(of({ runs }))
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    manage.worldCupDiff.and.returnValue(of({ before: runs[1], after: runs[0], teams: [] }))
+    manage.deleteRun.and.returnValue(of(undefined))
+    tab('Snapshot diff').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const compare = () =>
+      el.querySelector<HTMLButtonElement>('#admin-panel-diff button[type="submit"]')!
+    expect(compare().disabled).toBeFalse()
+
+    tab('Data runs').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const row = el.querySelector('[aria-label="World Cup snapshots"] tbody tr')!
+    row.querySelector('button')!.click()
+    fixture.detectChanges()
+    el.querySelector<HTMLButtonElement>('.confirm .btn-danger')!.click()
+    fixture.detectChanges()
+
+    expect(manage.worldCupDiff).toHaveBeenCalledTimes(1)
+    expect(el.querySelector('[aria-label="Changes by team"]')).toBeNull()
+    expect(compare().disabled).toBeTrue()
+  })
+
+  it('drops the error line once the snapshot list loads on a second try', async () => {
+    const run = {
+      id: 5,
+      as_of_date: '2026-07-04',
+      label: null,
+      n_simulations: 2000000,
+      n_played_matches_locked: 80,
+      run_timestamp_utc: '2026-07-04T12:00:00Z',
+      teams: 48,
+    }
+    manage.worldCupRuns.and.returnValues(
+      throwError(() => new HttpErrorResponse({ status: 0 })),
+      of({ runs: [run] })
+    )
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    tab('Data runs').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const alert = () => el.querySelector('#admin-panel-runs [role="alert"]')
+    expect(alert()!.textContent).toContain('Could not reach the server.')
+
+    tab('Snapshot diff').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    tab('Data runs').click()
+    fixture.detectChanges()
+    expect(alert()).toBeNull()
+    expect(el.querySelector('[aria-label="World Cup snapshots"] tbody tr')).not.toBeNull()
+  })
+
+  it('reloads only the open tab on Refresh', async () => {
+    const refresh = (panel: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('#admin-panel-' + panel + ' button')]
+        .find((b) => b.textContent!.trim() === 'Refresh')!
+        .click()
+    manage.worldCupRuns.and.returnValue(of({ runs: [] }))
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+
+    refresh('accounts')
+    expect(manage.users).toHaveBeenCalledTimes(2)
+    expect(manage.allowedEmails).toHaveBeenCalledTimes(2)
+    expect(manage.registrationAttempts).toHaveBeenCalledTimes(2)
+
+    tab('API health').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    refresh('health')
+    expect(manage.health).toHaveBeenCalledTimes(2)
+
+    tab('Data runs').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    refresh('runs')
+    expect(manage.worldCupRuns).toHaveBeenCalledTimes(2)
+    expect(manage.stocksRuns).toHaveBeenCalledTimes(2)
+    expect(manage.users).toHaveBeenCalledTimes(2)
+  })
+
+  it('moves between tabs with the arrow keys', async () => {
+    tab('Accounts').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })
+    )
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(tab('API health').getAttribute('aria-selected')).toBe('true')
+    expect(document.activeElement).toBe(tab('API health'))
+    expect(manage.health).toHaveBeenCalledTimes(1)
+
+    tab('API health').dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    fixture.detectChanges()
+    expect(tab('Accounts').getAttribute('aria-selected')).toBe('true')
+    expect(manage.health).toHaveBeenCalledTimes(1)
+  })
+
+  it('scrolls a tab back to the start of its tables when it is left', async () => {
+    const table = el.querySelector<HTMLElement>('#admin-panel-accounts .table-scroll')!
+    const scrollTo = spyOn(table, 'scrollTo') as jasmine.Spy
+    tab('API health').click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(scrollTo).toHaveBeenCalledOnceWith({ left: 0, top: 0, behavior: 'instant' })
+  })
+
+  it('keeps keyboard focus on the delete buttons as they swap', async () => {
+    manage.deleteUser.and.returnValue(of(undefined))
+    spyOn(TestBed.inject(ToastService), 'show')
+    const deleteGuest = () => el.querySelector<HTMLButtonElement>('[data-delete="guest"]')!
+    deleteGuest().click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    const cancel = el.querySelector<HTMLButtonElement>('.confirm .btn-secondary')!
+    expect(document.activeElement).toBe(cancel)
+
+    cancel.click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(document.activeElement).toBe(deleteGuest())
+
+    deleteGuest().click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    el.querySelector<HTMLButtonElement>('.confirm .btn-danger')!.click()
+    await fixture.whenStable()
+    fixture.detectChanges()
+    expect(manage.deleteUser).toHaveBeenCalledOnceWith('guest')
+    expect(document.activeElement).toBe(el.querySelector('[data-users]'))
   })
 
   it('deletes a run only after it is confirmed, then reloads the list', async () => {
