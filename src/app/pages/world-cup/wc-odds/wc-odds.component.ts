@@ -14,33 +14,19 @@ import { FormsModule } from '@angular/forms'
 import { HistoryResponse, HistoryStage } from '../../../services/world-cup.service'
 import { AXIS_COLOR, Chart, GRID_COLOR } from '../wc-chart'
 import { ChartTable, WcChartTableComponent } from '../wc-chart-table/wc-chart-table.component'
-import { pct } from '../wc-format'
+import { pct, shortDay } from '../wc-format'
 
 // Six colors that stay apart under the common color-vision deficiencies
-// (adapted from Okabe-Ito, lightened for the dark background). Each line is
-// also labelled with its team at its end, so color is never the only key.
-const PALETTE = ['#f0c040', '#56b4e9', '#ff7a45', '#2ec4a0', '#e58fc7', '#e4e4ec']
-
-// Draws each team's name at the end of its line.
-const lineEndLabels = {
-  id: 'lineEndLabels',
-  afterDatasetsDraw(chart: Chart) {
-    const { ctx } = chart
-    ctx.save()
-    ctx.font = "600 12px 'Inter Variable', sans-serif"
-    ctx.textBaseline = 'middle'
-    chart.data.datasets.forEach((ds, i) => {
-      const values = ds.data as (number | null)[]
-      let end = values.length - 1
-      while (end >= 0 && values[end] === null) end--
-      const last = chart.getDatasetMeta(i).data[end]
-      if (!last) return
-      ctx.fillStyle = String(ds.borderColor)
-      ctx.fillText(String(ds.label), last.x + 8, last.y)
-    })
-    ctx.restore()
-  },
-}
+// (adapted from Okabe-Ito, lightened for the dark background). Each line also
+// has its own dash pattern, so color is never the only key to the legend.
+const LINES: { color: string; dash: number[] }[] = [
+  { color: '#f0c040', dash: [] },
+  { color: '#56b4e9', dash: [8, 4] },
+  { color: '#ff7a45', dash: [2, 3] },
+  { color: '#2ec4a0', dash: [10, 3, 2, 3] },
+  { color: '#e58fc7', dash: [5, 3] },
+  { color: '#e4e4ec', dash: [14, 4] },
+]
 
 export const STAGE_LABELS: Record<HistoryStage, string> = {
   winner: 'Championship',
@@ -59,18 +45,25 @@ function historyView(history: HistoryResponse | undefined, stageLabel: string) {
   for (const s of history.series) for (const p of s.points) dateSet.add(p.as_of_date)
   const labels = [...dateSet].sort()
 
-  const lastOf = (points: { as_of_date: string; value: number }[]) =>
-    [...points].sort((x, y) => x.as_of_date.localeCompare(y.as_of_date)).at(-1)?.value ?? 0
-  const series = [...history.series]
-    .sort((x, y) => lastOf(y.points) - lastOf(x.points))
-    .slice(0, PALETTE.length)
-  const datasets = series.map((s, i) => {
-    const map = new Map(s.points.map((p) => [p.as_of_date, p.value]))
+  // At the end every team is at 0 or 100, so ties go to the higher average
+  // over all snapshots: the teams that were in the race the longest.
+  const series = history.series
+    .map(({ team, points }) => {
+      const byDate = new Map(points.map((p) => [p.as_of_date, p.value]))
+      const data = labels.map((d) => byDate.get(d) ?? null)
+      const values = data.filter((v) => v !== null)
+      const mean = values.reduce((sum, v) => sum + v, 0) / (values.length || 1)
+      return { team, data, last: values.at(-1) ?? 0, mean }
+    })
+    .sort((x, y) => y.last - x.last || y.mean - x.mean)
+    .slice(0, LINES.length)
+  const datasets = series.map(({ team, data }, i) => {
     return {
-      label: s.team,
-      data: labels.map((d) => map.get(d) ?? null),
-      borderColor: PALETTE[i],
-      backgroundColor: PALETTE[i],
+      label: team,
+      data,
+      borderColor: LINES[i].color,
+      backgroundColor: LINES[i].color,
+      borderDash: LINES[i].dash,
       borderWidth: 2,
       pointRadius: 2,
       tension: 0.2,
@@ -78,12 +71,16 @@ function historyView(history: HistoryResponse | undefined, stageLabel: string) {
     }
   })
 
-  const lastValues = datasets.map((d) => d.data[d.data.length - 1] ?? 0)
-  const leader = datasets[lastValues.indexOf(Math.max(...lastValues))]
+  const highest = series[0]?.last ?? 0
+  const leaders = series.filter((s) => s.last === highest).map((s) => s.team)
+  const ending =
+    leaders.length > 1
+      ? `${leaders.slice(0, -1).join(', ')} and ${leaders.at(-1)} end level at ${highest.toFixed(1)}%.`
+      : `${leaders[0]} ends highest at ${highest.toFixed(1)}%.`
   const summary =
     `Line chart of ${stageLabel} probability for ${datasets.length} teams across ` +
     `${labels.length} snapshots, ${labels[0]} to ${labels[labels.length - 1]}. ` +
-    (leader ? `${leader.label} ends highest at ${Math.max(...lastValues).toFixed(1)}%.` : '')
+    (leaders.length ? ending : '')
   const table: ChartTable = {
     caption: `${stageLabel} probability (%) by snapshot date`,
     columns: datasets.map((d) => d.label),
@@ -140,23 +137,28 @@ export class WcOddsComponent {
       this.chart = new Chart(ctx, {
         type: 'line',
         data: { labels: view.labels, datasets: view.datasets },
-        plugins: [lineEndLabels],
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          // Room on the right for the team names at the line ends.
-          layout: { padding: { right: 96 } },
           plugins: {
+            // The legend is a list in the page, above the chart.
             legend: { display: false },
             tooltip: {
               callbacks: {
+                title: ([item]) => shortDay(view.labels[item.dataIndex]),
                 label: (c) => ` ${c.dataset.label}: ${pct(c.raw as number)}`,
               },
             },
           },
           scales: {
             x: {
-              ticks: { color: AXIS_COLOR, maxRotation: 0 },
+              // Skips dates that would touch, so narrow screens show fewer.
+              ticks: {
+                color: AXIS_COLOR,
+                maxRotation: 0,
+                autoSkipPadding: 16,
+                callback: (_, i) => shortDay(view.labels[i]),
+              },
               grid: { color: GRID_COLOR },
             },
             y: {

@@ -44,6 +44,36 @@ describe('WcOddsComponent', () => {
     expect(Chart.getChart(canvas())?.data.datasets.length).toBe(2)
   })
 
+  it('breaks ties at the end by the average over all snapshots', async () => {
+    // Every team but one ends level: at 0 for the title, at 100 for the round of 32.
+    const others = (end: number, start: number) =>
+      Object.fromEntries(['A', 'B', 'C', 'D', 'E'].map((t, i) => [t, [start + i, end]]))
+    fixture.componentRef.setInput('histories', {
+      winner: history('winner', { ...others(0, 1), France: [36, 0], Spain: [12, 100] }),
+      r32: history('r32', { ...others(100, 40), France: [99, 100], Spain: [98, 100] }),
+    })
+    const teams = () => cmp.view()?.datasets.map((d) => d.label)
+    fixture.detectChanges()
+    expect(teams()).toEqual(['Spain', 'France', 'E', 'D', 'C', 'B'])
+
+    fixture.componentRef.setInput('stage', 'r32')
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(teams()).toEqual(['France', 'Spain', 'E', 'D', 'C', 'B'])
+    expect(cmp.view()?.summary).toContain('France, Spain, E, D, C and B end level at 100.0%.')
+  })
+
+  it('names each line in a legend outside the canvas, by color and dash', () => {
+    const items = Array.from(
+      fixture.nativeElement.querySelectorAll('.legend li') as NodeListOf<HTMLElement>
+    )
+    expect(items.map((li) => li.textContent?.trim())).toEqual(['Spain', 'France'])
+    const strokes = items.map((li) => li.querySelector('line')!)
+    expect(strokes[0].getAttribute('stroke')).not.toBe(strokes[1].getAttribute('stroke'))
+    expect(strokes[1].getAttribute('stroke-dasharray')).toBe('8 4')
+
+  })
+
   it('describes the chart in words and as a table', () => {
     const view = cmp.view()!
     expect(view.summary).toBe(
