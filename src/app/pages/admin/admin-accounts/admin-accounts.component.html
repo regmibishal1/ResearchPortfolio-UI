@@ -5,7 +5,7 @@
 <app-section-status [section]="users" empty="No accounts yet." />
 @if (users.data(); as list) {
   @if (list.length) {
-    <div class="table-scroll" role="region" aria-label="Users" tabindex="0">
+    <div class="table-scroll" role="region" aria-label="Users" tabindex="0" data-users>
       <table class="data-table">
         <thead>
           <tr>
@@ -90,6 +90,7 @@
                   <button
                     type="button"
                     class="btn-secondary btn-md"
+                    [attr.data-delete]="user.username"
                     (click)="askDeleteUser(user.username)"
                   >
                     Delete<span class="visually-hidden"> {{ user.username }}</span>

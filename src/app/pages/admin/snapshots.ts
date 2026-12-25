@@ -1,6 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core'
 import { ManageService, WorldCupDiff, WorldCupRunRow } from '../../services/manage.service'
-import { Section, describe } from './section'
+import { Section, describeError } from './section'
+
+/** A snapshot's name: its date, plus its label when it has one. */
+export function runLabel(run: { as_of_date: string; label?: string | null }): string {
+  return run.as_of_date + (run.label ? ` (${run.label})` : '')
+}
 
 /**
  * The World Cup snapshots, shared by the runs and diff tabs: the diff picks
@@ -29,10 +34,11 @@ export class Snapshots {
     }
     this.manage.worldCupRuns().subscribe({
       next: (value) => {
+        this.worldCup.error.set('')
         this.worldCup.data.set(value)
         this.pickDefault(value.runs)
       },
-      error: (err: unknown) => this.diff.error.set(describe(err)),
+      error: (err: unknown) => this.diff.error.set(describeError(err)),
     })
   }
 
@@ -43,12 +49,16 @@ export class Snapshots {
     this.diff.load(this.manage.worldCupDiff(before, after))
   }
 
-  /** Clears the diff if it points at a run that was just deleted. */
+  /**
+   * Drops a diff that points at a run that was just deleted, and compares
+   * the newest two that are left.
+   */
   forget(id: number): void {
     if (this.before() !== id && this.after() !== id) return
     this.before.set(null)
     this.after.set(null)
     this.diff.data.set(null)
+    this.pickDefault((this.worldCup.data()?.runs ?? []).filter((run) => run.id !== id))
   }
 
   /** Starts on the latest snapshot against the one before it. */

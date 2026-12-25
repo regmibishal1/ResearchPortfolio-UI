@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  Injector,
+  inject,
+  signal,
+} from '@angular/core'
 import { DatePipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
 import { HttpErrorResponse } from '@angular/common/http'
@@ -10,7 +17,8 @@ import {
   UserSummary,
 } from '../../../services/manage.service'
 import { ToastService } from '../../../shared/toast/toast.service'
-import { Section, describe } from '../section'
+import { focusAfterRender } from '../focus'
+import { Section, describeError } from '../section'
 import { SectionStatusComponent } from '../section-status/section-status.component'
 
 /** Users, the addresses allowed to register, and recent registration attempts. */
@@ -24,6 +32,8 @@ import { SectionStatusComponent } from '../section-status/section-status.compone
 export class AdminAccountsComponent {
   private manage = inject(ManageService)
   private toasts = inject(ToastService)
+  private host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement
+  private injector = inject(Injector)
 
   readonly users = new Section<UserSummary[]>()
   readonly allowed = new Section<AllowedEmail[]>()
@@ -52,7 +62,7 @@ export class AdminAccountsComponent {
         this.toasts.show(
           err instanceof HttpErrorResponse && err.status === 403 && typeof reason === 'string'
             ? reason
-            : describe(err),
+            : describeError(err),
           6000
         )
       },
@@ -64,12 +74,21 @@ export class AdminAccountsComponent {
   readonly confirmingUser = signal<string | null>(null)
   readonly deletingUser = signal(false)
 
+  // Focus follows the buttons: to Cancel when the question appears, back to
+  // Delete when it is withdrawn, and to the table once the row is gone.
   askDeleteUser(username: string): void {
     this.confirmingUser.set(username)
+    this.focus('.confirm .btn-secondary')
   }
 
   cancelDeleteUser(): void {
+    const username = this.confirmingUser()
     this.confirmingUser.set(null)
+    if (username) this.focus(`[data-delete="${CSS.escape(username)}"]`)
+  }
+
+  private focus(selector: string): void {
+    focusAfterRender(this.host, selector, this.injector)
   }
 
   deleteUser(username: string): void {
@@ -84,11 +103,12 @@ export class AdminAccountsComponent {
           return rest
         })
         this.toasts.show(`Deleted ${username}.`)
+        this.focus('[data-users]')
         this.users.load(this.manage.users())
       },
       error: (err: unknown) => {
         this.deletingUser.set(false)
-        this.toasts.show(describe(err), 6000)
+        this.toasts.show(describeError(err), 6000)
       },
     })
   }
@@ -111,21 +131,21 @@ export class AdminAccountsComponent {
         this.toasts.show(`${email} can now register.`)
         this.allowed.load(this.manage.allowedEmails())
       },
-      error: (err: unknown) => this.toasts.show(describe(err), 6000),
+      error: (err: unknown) => this.toasts.show(describeError(err), 6000),
     })
   }
 
   removeEmail(email: string): void {
     this.manage.removeAllowedEmail(email).subscribe({
       next: () => this.allowed.load(this.manage.allowedEmails()),
-      error: (err: unknown) => this.toasts.show(describe(err), 6000),
+      error: (err: unknown) => this.toasts.show(describeError(err), 6000),
     })
   }
 
   unblock(ip: string): void {
     this.manage.unblock(ip).subscribe({
       next: () => this.attempts.load(this.manage.registrationAttempts()),
-      error: (err: unknown) => this.toasts.show(describe(err), 6000),
+      error: (err: unknown) => this.toasts.show(describeError(err), 6000),
     })
   }
 }

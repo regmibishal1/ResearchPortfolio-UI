@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { DecimalPipe } from '@angular/common'
 import { FormsModule } from '@angular/forms'
-import { WorldCupRunRow } from '../../../services/manage.service'
 import { SectionStatusComponent } from '../section-status/section-status.component'
-import { Snapshots } from '../snapshots'
+import { Snapshots, runLabel } from '../snapshots'
 
 /** How the World Cup odds moved between two snapshots. */
 @Component({
@@ -20,7 +19,5 @@ export class AdminDiffComponent {
     this.snapshots.openDiff()
   }
 
-  runLabel(run: WorldCupRunRow): string {
-    return run.as_of_date + (run.label ? ` (${run.label})` : '')
-  }
+  readonly runLabel = runLabel
 }

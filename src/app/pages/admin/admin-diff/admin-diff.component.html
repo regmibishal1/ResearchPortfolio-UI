@@ -25,7 +25,13 @@
         <option [ngValue]="run.id">{{ runLabel(run) }}</option>
       }
     </select>
-    <button type="submit" class="btn-primary btn-md">Compare</button>
+    <button
+      type="submit"
+      class="btn-primary btn-md"
+      [disabled]="snapshots.before() === null || snapshots.after() === null"
+    >
+      Compare
+    </button>
   </form>
 }
 <app-section-status [section]="snapshots.diff" />

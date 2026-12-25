@@ -24,15 +24,15 @@ export class Section<T> {
         if (id !== this.latest) return
         // Old data under an error line would read as current.
         this.data.set(null)
-        this.error.set(describe(err))
+        this.error.set(describeError(err))
         this.loading.set(false)
       },
     })
   }
 }
 
-/** What to tell the admin about a failed request, in the server's words where it gives any. */
-export function describe(err: unknown): string {
+/** A readable message for a failed request. Uses the server's own message when there is one, except for a 403. */
+export function describeError(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) return 'Could not reach the server.'
     if (err.status === 403) return 'This needs an admin account.'

@@ -36,8 +36,16 @@ export class AdminComponent {
   }
 
   open(tab: TabId): void {
+    if (tab !== this.activeTab()) this.rewind(this.activeTab())
     this.activeTab.set(tab)
     this.opened.update((tabs) => new Set(tabs).add(tab))
+  }
+
+  /** A tab comes back as it first opened, with its tables scrolled to the start. */
+  private rewind(tab: TabId): void {
+    document
+      .querySelectorAll('#admin-panel-' + tab + ' .table-scroll')
+      .forEach((table) => table.scrollTo({ left: 0, top: 0, behavior: 'instant' }))
   }
 
   // Arrow keys, Home and End move between tabs, as in a native tab list.
