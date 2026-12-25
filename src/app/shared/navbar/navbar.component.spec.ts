@@ -57,6 +57,26 @@ describe('NavbarComponent', () => {
     expect(document.activeElement).toBe(button)
   })
 
+  it('closes the menu when a link is tapped, even one that leads nowhere new', () => {
+    TestBed.inject(AuthService).setSession({ access_token: 'a' })
+    // No navigation happens, as when the link is for the page already open.
+    spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true)
+    fixture.detectChanges()
+    const el: HTMLElement = fixture.nativeElement
+    const button = el.querySelector<HTMLButtonElement>('.nav-menu-btn')!
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('#mobile-nav a')]
+    expect(links.length).toBe(6)
+
+    for (const link of links) {
+      button.click()
+      expect(component.menuOpen()).toBeTrue()
+      link.click()
+      expect(component.menuOpen()).withContext(link.textContent!.trim()).toBeFalse()
+      // The tapped link is hidden now, so focus goes back to the button.
+      expect(document.activeElement).toBe(button)
+    }
+  })
+
   it('lists the work first and ends with a contact link to the About page', () => {
     const el: HTMLElement = fixture.nativeElement
     const desktop = [...el.querySelectorAll<HTMLAnchorElement>('.desktop-nav a')]

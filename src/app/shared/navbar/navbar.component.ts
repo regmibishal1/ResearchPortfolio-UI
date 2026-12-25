@@ -71,6 +71,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.menuOpen.update((open) => !open)
   }
 
+  // The menu links close it themselves: a link to the page already open
+  // starts no navigation.
   closeMenu(returnFocus = false) {
     if (!this.menuOpen()) return
     this.menuOpen.set(false)
