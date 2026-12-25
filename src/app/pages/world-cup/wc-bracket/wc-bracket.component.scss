@@ -1,20 +1,15 @@
 @use 'breakpoints' as bp;
+@use '../wc-shared' as wc;
 
 :host {
   display: block;
 }
 
-.section-title {
-  margin: var(--space-7) 0 var(--space-4);
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: var(--fs-h3);
-  font-weight: 600;
-  line-height: var(--lh-h3);
+// The same headings as the other tabs.
+@include wc.section-heading;
 
-  &:first-of-type {
-    margin-top: var(--space-5);
-  }
+.wc-h2:first-of-type {
+  margin-top: var(--space-5);
 }
 
 .round-label {
