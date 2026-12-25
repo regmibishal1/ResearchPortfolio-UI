@@ -92,14 +92,13 @@
     >
       <p class="panel-caption">
         Test-set confusion matrix for {{ selectedModel.label }} across the four dementia classes.
+        Select the figure to enlarge it.
       </p>
-      <img
+      <app-zoomable-image
         class="panel-image"
         [src]="confusionImage"
         [alt]="confusionAlt"
-        width="785"
-        height="624"
-        loading="lazy"
+        [caption]="selectedModel.label + ', confusion matrix'"
       />
     </div>
   }
@@ -113,15 +112,14 @@
       aria-labelledby="mri-tab-training"
     >
       <p class="panel-caption">
-        Train and test loss/accuracy for {{ selectedModel.label }} over 30 epochs.
+        Train and test loss/accuracy for {{ selectedModel.label }} over 30 epochs. Select the figure
+        to enlarge it.
       </p>
-      <img
+      <app-zoomable-image
         class="panel-image"
         [src]="trainingImage"
         [alt]="trainingAlt"
-        width="1189"
-        height="490"
-        loading="lazy"
+        [caption]="selectedModel.label + ', training curves'"
       />
     </div>
   }

@@ -47,6 +47,25 @@ describe('MriExplorerComponent', () => {
     expect(maps[0].querySelector('button')!.getAttribute('aria-label')).toContain('Enlarge image')
   })
 
+  it('opens the confusion matrix and the training curves larger too', () => {
+    for (const [index, file] of [
+      [1, 'rn50-confusion-matrix.png'],
+      [2, 'rn50-training-curves.png'],
+    ] as const) {
+      tabs()[index].click()
+      fixture.detectChanges()
+      const button = el.querySelector<HTMLButtonElement>('[role="tabpanel"] button')!
+      expect(button.getAttribute('aria-label')).toContain('Enlarge image')
+      expect(button.querySelector('img')!.getAttribute('src')).toContain(file)
+
+      button.click()
+      fixture.detectChanges()
+      expect(el.querySelector('[role="dialog"]')).not.toBeNull()
+      el.querySelector<HTMLButtonElement>('.lightbox-close')!.click()
+      fixture.detectChanges()
+    }
+  })
+
   it('moves between tabs with the arrow keys', fakeAsync(() => {
     tabs()[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     fixture.detectChanges()
