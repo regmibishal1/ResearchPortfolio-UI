@@ -599,6 +599,7 @@ a:hover {
   // Titles can wrap, so they grow by padding, which does not move inline
   // text. The position keeps the lines after them from covering it.
   .archive-table .col-title a,
+  .paper-title a,
   .resume-page .entry-title a {
     position: relative;
     padding-block: var(--space-3);
