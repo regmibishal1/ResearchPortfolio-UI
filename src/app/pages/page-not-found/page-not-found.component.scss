@@ -1,7 +1,7 @@
 @use 'breakpoints' as bp;
 
 .not-found {
-  max-width: var(--container-prose);
+  max-width: calc(var(--container-prose) + 2 * var(--space-5));
   padding-top: var(--space-9);
   padding-bottom: var(--space-9);
 

@@ -324,8 +324,10 @@ a:hover {
   }
 }
 
+// The reading column is the text width; the side padding comes on top, so
+// these pages line up with the text of a case study.
 .container-prose {
-  max-width: var(--container-prose);
+  max-width: calc(var(--container-prose) + 2 * var(--space-5));
 }
 
 .container-wide {
