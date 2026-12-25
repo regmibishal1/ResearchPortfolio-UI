@@ -342,6 +342,65 @@ describe('WorldCupComponent page', () => {
 
     expect(el(fixture).querySelector('#standings-title')!.textContent!.trim()).toBe('Standings')
     expect(el(fixture).querySelector('.standings-table')!.textContent).not.toContain('Group stage')
+    // Nor is the page still the wrap-up of the finished tournament.
+    expect(el(fixture).querySelector('[role="tab"]')!.textContent!.trim()).toBe('Standings')
+    expect(el(fixture).querySelector('app-wc-wrap-up')).toBeNull()
+  })
+
+  // The answers for an earlier date that never come, so the last snapshot's are still held.
+  const pending = {
+    getReportCard: (opts: { as_of_date?: string } = {}) => (opts.as_of_date ? NEVER : of(null)),
+    getScenarios: (opts: { as_of_date?: string } = {}) =>
+      opts.as_of_date ? NEVER : of({ scenarios }),
+    getRetrospective: (opts: { as_of_date?: string } = {}) =>
+      opts.as_of_date
+        ? NEVER
+        : of({
+            retrospective: {
+              as_of_date: NEWEST,
+              complete: true,
+              podium: { champion: 'Spain', runner_up: 'France', third_place: null },
+            },
+          }),
+  }
+
+  async function pickEarlier(fixture: ComponentFixture<WorldCupComponent>): Promise<void> {
+    const picker = el(fixture).querySelector('#snapshot-date') as HTMLSelectElement
+    picker.value = EARLIER
+    picker.dispatchEvent(new Event('change'))
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  it('does not call the bracket complete while an earlier snapshot is still loading', async () => {
+    const fixture = await open({ tab: 'bracket' }, pending)
+    expect(el(fixture).querySelector('.panel-intro')!.textContent).toContain('completed bracket')
+
+    await pickEarlier(fixture)
+
+    const intro = el(fixture).querySelector('.panel-intro')!.textContent
+    expect(intro).not.toContain('completed bracket')
+    expect(intro).toContain('Showing the bracket as of')
+  })
+
+  it('holds back the grades of the last snapshot while an earlier one is still loading', async () => {
+    const fixture = await open({ tab: 'grades' }, pending)
+    expect(el(fixture).querySelector('app-wc-grades')).not.toBeNull()
+
+    await pickEarlier(fixture)
+
+    expect(el(fixture).querySelector('app-wc-grades')).toBeNull()
+    expect(
+      el(fixture).querySelector('mat-tab-body.mat-mdc-tab-body-active')!.textContent
+    ).toContain('Loading snapshot')
+  })
+
+  it('shows the grades again once the earlier snapshot has answered', async () => {
+    const fixture = await open({ tab: 'grades' })
+    await pickEarlier(fixture)
+    expect(el(fixture).querySelector('app-wc-grades')).not.toBeNull()
+    expect(fixture.componentInstance.analyticsLoading).toBeFalse()
   })
 
   it("reads the champion's odds before the final from the history", async () => {

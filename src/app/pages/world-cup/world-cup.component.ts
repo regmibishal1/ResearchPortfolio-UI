@@ -90,6 +90,12 @@ export class WorldCupComponent implements OnInit {
   reportCard: ReportCard | null = null
   scenarios: Scenarios | null = null
   retro: Retrospective | null = null
+  /**
+   * True from the moment an earlier snapshot is picked until its grades,
+   * what-if matches and wrap-up answer. The last snapshot's are still held
+   * then, and must not be shown under the new date.
+   */
+  analyticsLoading = false
   private latestReportCard: ReportCard | null = null
   private latestScenarios: Scenarios | null = null
   private latestRetro: Retrospective | null = null
@@ -252,6 +258,15 @@ export class WorldCupComponent implements OnInit {
     return locked >= 72
   }
 
+  /**
+   * Whether the picked snapshot is the finished tournament. Only the last one
+   * can be, so an earlier date never counts, even while the last snapshot's
+   * wrap-up is still held because its own has not answered yet.
+   */
+  get complete(): boolean {
+    return this.isLatestDate && !!this.retro?.complete
+  }
+
   get hasScenarios(): boolean {
     return (this.scenarios?.matches.length ?? 0) > 0
   }
@@ -261,11 +276,13 @@ export class WorldCupComponent implements OnInit {
     this.rebuildLockedMatchesForDate()
     if (this.isLatestDate) {
       this.bracketLoading = false
+      this.analyticsLoading = false
       if (this.latestBracket) {
         this.bracket = this.latestBracket
       }
       this.applyAnalytics(this.latestReportCard, this.latestScenarios, this.latestRetro)
     } else {
+      this.analyticsLoading = true
       this.fetchHistoricalBracket()
       this.fetchHistoricalAnalytics()
     }
@@ -316,6 +333,7 @@ export class WorldCupComponent implements OnInit {
       // A slow response for a date the user has already navigated away
       // from must not clobber the current view.
       if (this.selectedDate !== date) return
+      this.analyticsLoading = false
       this.applyAnalytics(
         report?.report_card ?? null,
         whatIf?.scenarios ?? null,
@@ -433,7 +451,7 @@ export class WorldCupComponent implements OnInit {
 
   /** The tabs shown for the selected snapshot, in order. */
   get tabs(): { slug: string; label: string }[] {
-    const complete = !!this.retro?.complete
+    const complete = this.complete
     const tabs = [
       complete ? { slug: 'wrap-up', label: 'Wrap-up' } : { slug: 'standings', label: 'Standings' },
       { slug: 'bracket', label: 'Bracket' },

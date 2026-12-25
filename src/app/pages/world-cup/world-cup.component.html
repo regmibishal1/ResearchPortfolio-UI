@@ -94,7 +94,7 @@
       (selectedIndexChange)="onTabIndexChange($event)"
     >
       <!-- Wrap-up when the tournament is complete, otherwise standings as of the snapshot -->
-      @if (retro?.complete) {
+      @if (complete) {
         <mat-tab label="Wrap-up">
           @if (retro; as r) {
             <section class="panel">
@@ -113,7 +113,7 @@
       <mat-tab label="Bracket">
         <section class="panel">
           <p class="panel-intro">
-            @if (retro?.complete) {
+            @if (complete) {
               The completed bracket: every result from the group stage to the final is locked in.
             } @else {
               Most-probable path through the tournament. Played matches feed locked results into
@@ -129,10 +129,7 @@
             [(open)]="showLockedMatches"
           />
           @if (bracketLoading) {
-            <div class="state-block">
-              <mat-spinner diameter="24"></mat-spinner>
-              <span>Loading snapshot...</span>
-            </div>
+            <ng-container [ngTemplateOutlet]="snapshotLoading" />
           }
           @if (bracket) {
             <app-wc-bracket
@@ -175,29 +172,45 @@
           </ng-template>
           <ng-template matTabContent>
             <section class="panel">
-              <app-wc-grades
-                [reportCard]="reportCard"
-                [(showReceipts)]="showReceipts"
-                [(tableOpen)]="gradesTableOpen"
-              />
+              @if (analyticsLoading) {
+                <ng-container [ngTemplateOutlet]="snapshotLoading" />
+              } @else {
+                <app-wc-grades
+                  [reportCard]="reportCard"
+                  [(showReceipts)]="showReceipts"
+                  [(tableOpen)]="gradesTableOpen"
+                />
+              }
             </section>
           </ng-template>
         </mat-tab>
       }
 
       <!-- What-if: only for snapshots taken before the tournament finished -->
-      @if (!retro?.complete && analyticsUnlocked && hasScenarios) {
+      @if (!complete && analyticsUnlocked && hasScenarios) {
         <mat-tab label="What-if">
           <section class="panel">
-            <app-wc-what-if
-              [scenarios]="scenarios"
-              [baseline]="leaderboard"
-              [(picks)]="scenarioPick"
-            />
+            @if (analyticsLoading) {
+              <ng-container [ngTemplateOutlet]="snapshotLoading" />
+            } @else {
+              <app-wc-what-if
+                [scenarios]="scenarios"
+                [baseline]="leaderboard"
+                [(picks)]="scenarioPick"
+              />
+            }
           </section>
         </mat-tab>
       }
     </mat-tab-group>
+
+    <!-- Shown in a tab while the picked snapshot's part of it is on its way -->
+    <ng-template #snapshotLoading>
+      <div class="state-block">
+        <mat-spinner diameter="24"></mat-spinner>
+        <span>Loading snapshot...</span>
+      </div>
+    </ng-template>
 
     <!-- Standings table, shared by the Wrap-up and Standings tabs -->
     <ng-template #standings>
@@ -205,7 +218,7 @@
         <app-wc-standings
           [rows]="leaderboard"
           [deltas]="deltaMap"
-          [complete]="isLatestDate && !!retro?.complete"
+          [complete]="complete"
           [latest]="isLatestDate"
           [asOf]="selectedDate"
           [lockedCount]="lockedCountForDate"
