@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core'
 import { DatePipe, DecimalPipe } from '@angular/common'
-import { TeamRow } from '../../../services/world-cup.service'
+import { TeamRow, stageReached } from '../../../services/world-cup.service'
 import { pct } from '../wc-format'
 
 /** Standings columns that can be sorted. 'delta' is the change since the
- *  previous snapshot, which only exists on earlier snapshots. */
+ *  previous snapshot, which only exists on earlier snapshots; 'reached' is
+ *  how far a team got, which only exists once the tournament is over. */
 export type StandingsSortKey =
   | 'team'
   | 'winner_pct'
   | 'delta'
+  | 'reached'
   | 'final_pct'
   | 'sf_pct'
   | 'qf_pct'
@@ -24,7 +26,10 @@ export interface StandingsSort {
 /** Only the team name reads better ascending; probabilities lead with the top. */
 const TEXT_COLUMNS: ReadonlySet<StandingsSortKey> = new Set<StandingsSortKey>(['team'])
 
-/** The standings table: every team's odds of reaching each stage, sortable by column. */
+/**
+ * The standings table, sortable by column: every team's odds of reaching each
+ * stage, or how far it got once the tournament is over.
+ */
 @Component({
   selector: 'app-wc-standings',
   imports: [DatePipe, DecimalPipe],
@@ -50,27 +55,44 @@ export class WcStandingsComponent {
   readonly preview = 8
 
   /** Columns in order; the change column shows for earlier snapshots only. */
-  readonly columns: { key: StandingsSortKey; label: string }[] = [
-    { key: 'team', label: 'Team' },
-    { key: 'winner_pct', label: 'Winner' },
-    { key: 'delta', label: 'Change' },
-    { key: 'final_pct', label: 'Final' },
-    { key: 'sf_pct', label: 'Semi' },
-    { key: 'qf_pct', label: 'QF' },
-    { key: 'r16_pct', label: 'R16' },
-    { key: 'r32_pct', label: 'R32' },
-    { key: 'elo', label: 'Elo' },
-  ]
+  readonly columns = computed((): { key: StandingsSortKey; label: string }[] =>
+    this.complete()
+      ? [
+          { key: 'team', label: 'Team' },
+          { key: 'reached', label: 'Reached' },
+          { key: 'elo', label: 'Elo' },
+        ]
+      : [
+          { key: 'team', label: 'Team' },
+          { key: 'winner_pct', label: 'Winner' },
+          ...(this.latest() ? [] : [{ key: 'delta' as const, label: 'Change' }]),
+          { key: 'final_pct', label: 'Final' },
+          { key: 'sf_pct', label: 'Semi' },
+          { key: 'qf_pct', label: 'QF' },
+          { key: 'r16_pct', label: 'R16' },
+          { key: 'r32_pct', label: 'R32' },
+          { key: 'elo', label: 'Elo' },
+        ]
+  )
 
   readonly pct = pct
+  readonly stageReached = stageReached
+
+  /** The picked order, or the default when its column is not in this table. */
+  private readonly order = computed((): StandingsSort => {
+    const sort = this.sort()
+    if (this.columns().some((c) => c.key === sort.key)) return sort
+    return { key: this.complete() ? 'reached' : 'winner_pct', asc: false }
+  })
 
   readonly sorted = computed(() => {
-    const { key, asc } = this.sort()
+    const { key, asc } = this.order()
     const deltas = this.deltas()
     const dir = asc ? 1 : -1
     const value = (row: TeamRow): number | string => {
       if (key === 'delta') return deltas.get(row.team) ?? 0
       if (key === 'team') return row.team
+      if (key === 'reached') return stageReached(row).rank
       return row[key]
     }
     return [...this.rows()].sort((a, b) => {
@@ -87,20 +109,20 @@ export class WcStandingsComponent {
 
   /** Click a column header to sort by it; click the active column to reverse. */
   sortBy(key: StandingsSortKey): void {
-    const current = this.sort()
+    const current = this.order()
     this.sort.set(
       current.key === key ? { key, asc: !current.asc } : { key, asc: TEXT_COLUMNS.has(key) }
     )
   }
 
   sortIcon(key: StandingsSortKey): string {
-    const { key: active, asc } = this.sort()
+    const { key: active, asc } = this.order()
     if (active !== key) return 'unfold_more'
     return asc ? 'arrow_upward' : 'arrow_downward'
   }
 
   ariaSort(key: StandingsSortKey): 'ascending' | 'descending' | 'none' {
-    const { key: active, asc } = this.sort()
+    const { key: active, asc } = this.order()
     if (active !== key) return 'none'
     return asc ? 'ascending' : 'descending'
   }

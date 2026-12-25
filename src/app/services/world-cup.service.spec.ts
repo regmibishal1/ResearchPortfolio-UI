@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { TeamRow, WorldCupService } from './world-cup.service'
+import { TeamRow, WorldCupService, stageReached } from './world-cup.service'
 
 function row(team: string, pct: Partial<TeamRow>): TeamRow {
   return {
@@ -36,6 +36,23 @@ const bundle = {
   scenarios: null,
   retrospective: { retrospective: {} },
 }
+
+describe('stageReached', () => {
+  it('names the furthest stage a team got to, ranked with the champion on top', () => {
+    const reached = [
+      row('Spain', { winner_pct: 100, final_pct: 100, sf_pct: 100, r32_pct: 100 }),
+      row('Argentina', { final_pct: 100, sf_pct: 100, r32_pct: 100 }),
+      row('Austria', { r32_pct: 100 }),
+      row('Haiti', {}),
+    ].map(stageReached)
+    expect(reached).toEqual([
+      { label: 'Champion', rank: 6 },
+      { label: 'Final', rank: 5 },
+      { label: 'Round of 32', rank: 1 },
+      { label: 'Group stage', rank: 0 },
+    ])
+  })
+})
 
 describe('WorldCupService', () => {
   let wc: WorldCupService
