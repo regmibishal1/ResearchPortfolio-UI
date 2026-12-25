@@ -403,6 +403,38 @@ describe('WorldCupComponent page', () => {
     expect(fixture.componentInstance.analyticsLoading).toBeFalse()
   })
 
+  it('lists only the matches a snapshot had locked, not all played by the end of its day', async () => {
+    const match = (match_date: string, home_team: string, away_team: string) => ({
+      match_date,
+      home_team,
+      away_team,
+      home_score: 1,
+      away_score: 0,
+      group_name: null,
+    })
+    const fixture = await open(
+      { date: EARLIER },
+      {
+        getPlayedMatches: () =>
+          of({
+            matches: [
+              ...Array.from({ length: 90 }, (_, i) =>
+                match('2026-07-01', `Home ${i}`, `Away ${i}`)
+              ),
+              match(EARLIER, 'Brazil', 'Norway'),
+              // Kicked off after the snapshot was made.
+              match(EARLIER, 'Mexico', 'England'),
+              match('2026-07-06', 'Portugal', 'Spain'),
+            ],
+          }),
+      }
+    )
+    const listed = fixture.componentInstance.lockedMatchesForDate
+    expect(fixture.componentInstance.lockedCountForDate).toBe(91)
+    expect(listed.length).toBe(91)
+    expect(listed.at(-1)!.home_team).toBe('Brazil')
+  })
+
   it("reads the champion's odds before the final from the history", async () => {
     const fixture = await open({})
     expect(fixture.componentInstance.finalEvePct).toBe(14)

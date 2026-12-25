@@ -401,9 +401,13 @@ export class WorldCupComponent implements OnInit {
   }
 
   private rebuildLockedMatchesForDate(): void {
-    this.lockedMatchesForDate = this.selectedDate
+    const dated = this.selectedDate
       ? this.enrichedMatches.filter((m) => m.match_date <= this.selectedDate)
       : this.enrichedMatches
+    // A snapshot made during a match day had not locked that day's later
+    // matches. The list runs oldest first, so the snapshot's own count ends it.
+    const locked = this.lockedCountForDate
+    this.lockedMatchesForDate = locked > 0 && locked < dated.length ? dated.slice(0, locked) : dated
   }
 
   // History index
