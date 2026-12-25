@@ -177,11 +177,11 @@ const PROJECT_DEFINITIONS: Project[] = [
     id: 'world-cup-prediction',
     title: 'World Cup 2026 Prediction Engine',
     shortDescription:
-      'Calibrated XGBoost + 2M-simulation Monte Carlo pipeline that forecast the 2026 FIFA World Cup, rerun daily through the tournament with every played match locked into each simulation.',
+      'Calibrated XGBoost + 2M-simulation Monte Carlo pipeline that forecast the 2026 FIFA World Cup in 34 dated snapshots, with every played match locked into each simulation.',
     seoDescription:
-      'Calibrated XGBoost and 2 million Monte Carlo runs forecast the 2026 World Cup daily, then were graded on all 104 matches: 67.3% of results called.',
+      'Calibrated XGBoost and 2 million Monte Carlo runs forecast the 2026 World Cup in 34 snapshots, graded on all 104 matches: 67.3% of results called.',
     description:
-      'End-to-end machine-learning system that forecasts the 2026 FIFA World Cup. Trained a calibrated XGBoost classifier on ~12,000 international matches since 2014 with positional FIFA-rating features, Elo ratings dating back to 1872, rolling form, and tournament-weighted sample weights. Probabilities are isotonically calibrated and fed into a Monte Carlo simulator that runs 2 million tournaments, bridging classification probabilities to score distributions via a Poisson xG solver.\n\nThe pipeline ran daily throughout the tournament: every completed match was locked into every subsequent simulation, sharpening predictions as the bracket unfolded. Each daily snapshot is versioned in Postgres, so the UI shows how the predictions evolved, and a post-tournament wrap-up grades the model against what actually happened.',
+      'End-to-end machine-learning system that forecast the 2026 FIFA World Cup. Built a calibrated XGBoost classifier from about 12,000 international matches since 2014 with positional FIFA-rating features, Elo ratings dating back to 1872, rolling form, and tournament-weighted sample weights. Probabilities are isotonically calibrated and fed into a Monte Carlo simulator that runs 2 million tournaments, bridging classification probabilities to score distributions via a Poisson xG solver.\n\nEach snapshot uses only the results known on its date: every completed match is locked into the simulation, so predictions sharpened as the bracket unfolded. Each snapshot is versioned in Postgres, so the UI shows how the predictions evolved, and a post-tournament wrap-up grades the model against what actually happened.',
     tags: ['Python', 'XGBoost', 'FastAPI', 'PostgreSQL', 'Angular', 'Chart.js'],
     skills: [
       'TypeScript',
@@ -197,7 +197,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2026',
     icon: 'sports_soccer',
-    image: 'assets/projects/world-cup-final.webp',
+    image: 'assets/projects/world-cup-results.webp',
     imageAlt:
       'The World Cup dashboard after the final: Spain champion, Argentina runner-up, England third',
     repoLinks: [
@@ -209,25 +209,25 @@ const PROJECT_DEFINITIONS: Project[] = [
     status: 'complete',
     highlights: [
       'Calibrated XGBoost multi-class model on win/draw/loss with isotonic probability calibration',
-      'Nine orthogonal features: Elo difference, positional squad strength (GK/DEF/MID/ATT), rolling form, neutral-venue flag',
-      '2M Monte Carlo simulations per snapshot, parallelised across CPU cores with optional CuPy GPU acceleration',
+      'Nine features, including Elo difference, squad strength by position, rolling form and a neutral-venue flag',
+      '2M Monte Carlo simulations per snapshot, parallelized across CPU cores with optional CuPy GPU acceleration',
       'Poisson xG solver maps 3-class probabilities to realistic scorelines for FIFA group-stage tiebreakers',
-      'Daily reruns through the tournament: completed matches override Poisson sampling, so predictions sharpened as the bracket unfolded',
+      'A snapshot for each of 34 dates: completed matches override Poisson sampling, so predictions sharpened as the bracket unfolded',
       'Per-snapshot versioning in Postgres with isolated read-only schema role for the public read endpoints',
     ],
     statusLabel: 'Final results',
     outcome:
-      'Forecast the tournament on 33 days from June 11 to the final, then graded against all 104 results.',
+      'Forecast the tournament in 34 dated snapshots from June 11 to the final, then graded against all 104 results.',
     results: [
-      { value: 'Spain', label: 'Favorite before kickoff (14.8%), and the champion' },
+      { value: 'Spain', label: 'Favorite in the June 11 snapshot (14.8%), and the champion' },
       { value: '67.3%', label: 'Match results called (Elo baseline 66.3%)' },
       { value: '0.868', label: 'Log loss, lower is better (Elo baseline 0.871)' },
       { value: '0.510', label: 'Brier score, lower is better (Elo baseline 0.510)' },
     ],
     resultsNote:
-      'The model edged the Elo baseline on accuracy and log loss and tied it on Brier score.',
+      'The model edged the Elo baseline on accuracy and log loss and tied it on Brier score. Spain led 12 of the 33 snapshots before the final.',
     modelCard: {
-      data: 'About 12,000 international matches since 2014, with Elo ratings going back to 1872, positional FIFA squad ratings, and rolling form.',
+      data: 'About 12,000 international matches since 2014 (trained on 2014 to 2021, calibrated on 2022, tested on 2023 onward), with Elo ratings going back to 1872, positional FIFA squad ratings, and rolling form.',
       model:
         'XGBoost win/draw/loss classifier with isotonic calibration, feeding a Poisson scoreline solver and 2 million Monte Carlo runs of the tournament per snapshot.',
       metric:
@@ -235,13 +235,13 @@ const PROJECT_DEFINITIONS: Project[] = [
       result:
         '67.3% of results called (Elo 66.3%), log loss 0.868 (Elo 0.871), Brier score 0.510 (Elo 0.510).',
       limits:
-        'The edge over plain Elo is small, and 104 matches is a small sample to grade a forecaster on.',
-      lastRun: 'Final snapshot on July 19, 2026, the day of the final.',
+        'The edge over plain Elo is small, and 104 matches is a small sample to grade a forecaster on. The model ran during the tournament, but the snapshots for June 11 to July 4 were rerun on July 5 with the finished pipeline, and five later ones were run one to three days after their date, each from the results known on its date. Squad ratings come from the FC 24 edition and stayed the same throughout.',
+      lastRun: 'July 21, 2026, for the July 19 snapshot.',
     },
     featured: true,
     resume: true,
     resumeLine:
-      'XGBoost and 2 million Monte Carlo runs, rerun daily for 33 days; called 67.3% of all 104 match results.',
+      'XGBoost and 2 million Monte Carlo runs for each of 34 snapshots; called 67.3% of all 104 match results.',
   },
   {
     id: 'showupmd',

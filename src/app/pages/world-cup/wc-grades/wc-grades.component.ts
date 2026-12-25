@@ -38,7 +38,7 @@ function calibrationView(card: ReportCard | null) {
   return { bins, labels, summary, table }
 }
 
-/** Every played match graded against the prediction made before kickoff. */
+/** Every played match graded against a prediction built from earlier matches only. */
 @Component({
   selector: 'app-wc-grades',
   imports: [DatePipe, DecimalPipe, KeyValuePipe, WcChartTableComponent],
