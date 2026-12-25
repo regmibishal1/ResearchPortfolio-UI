@@ -8,6 +8,7 @@ import {
   inject,
   viewChild,
 } from '@angular/core'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, Router } from '@angular/router'
 import { AuthService, RegisterModel, LoginModel, safeNext } from './auth.service'
 import { FormsModule, NgForm } from '@angular/forms'
@@ -88,7 +89,11 @@ export class AuthComponent {
   /** False, with the reason shown, while the Turnstile check is still unanswered. */
   private passedCheck(): boolean {
     if (!this.turnstileSiteKey || this.turnstileToken) return true
-    this.showError('Complete the security check first.')
+    this.showError(
+      this.turnstile()?.failed()
+        ? 'The security check could not load. Use its "Try again" button first.'
+        : 'Complete the security check first.'
+    )
     return false
   }
 
@@ -99,6 +104,7 @@ export class AuthComponent {
     if (url.startsWith('/reset')) {
       this.readResetToken()
       this.setMode('reset')
+      this.followPastedLinks()
     } else {
       const wantsRegister = url.startsWith('/register')
       this.setMode(this.registrationOpen && wantsRegister ? 'register' : 'login')
@@ -110,6 +116,20 @@ export class AuthComponent {
   private readResetToken() {
     captureResetToken()
     this.resetToken = takeResetToken()
+  }
+
+  // A reset link pasted into the address bar while this page is open changes
+  // only the fragment, so nothing loads and this component stays.
+  private followPastedLinks() {
+    this.route.fragment.pipe(takeUntilDestroyed()).subscribe((fragment) => {
+      if (!fragment || !location.hash) return
+      this.readResetToken()
+      this.resetDone = false
+      this.newPassword = ''
+      this.confirmPassword = ''
+      this.openPanel('reset')
+      this.cdr.markForCheck()
+    })
   }
 
   /**
