@@ -460,6 +460,37 @@ a:hover {
   text-transform: uppercase;
 }
 
+// Label and text rows, e.g. a skill category and its skills. The label goes
+// above the text on phones.
+.spec-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.spec-row {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+  line-height: var(--lh-small);
+
+  dt {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--text-body);
+  }
+
+  @include bp.down(bp.$sm) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
 // Solid card surface. Only the toolbar keeps a blurred, see-through
 // background.
 .surface {
@@ -583,6 +614,7 @@ a:hover {
   .sort-btn,
   .feed-link,
   .paper-case,
+  .skills-link,
   .archive-table .col-links a {
     position: relative;
 

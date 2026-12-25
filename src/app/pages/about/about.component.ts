@@ -57,7 +57,12 @@ I hold a B.S. in Computer Science (Summa Cum Laude) from UMBC and an M.P.S. in D
 
 My work spans large-scale .NET microservice platforms, ML-powered financial forecasting, event-driven AWS architectures, and full-stack React and Angular applications. The projects on this site are the same skills applied to problems I picked myself.`
 
-  skillCategories = SKILL_CATEGORIES
+  /** The first four skills of each row stand out; the rest follow in a quieter color. */
+  skillCategories = SKILL_CATEGORIES.map(({ name, skills }) => ({
+    name,
+    lead: skills.slice(0, 4).join(', '),
+    rest: skills.slice(4).join(', '),
+  }))
 
   certifications = CERTIFICATIONS
   education = EDUCATION

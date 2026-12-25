@@ -170,9 +170,9 @@
     <!-- ===== Skills ===== -->
     <section class="resume-section" aria-labelledby="skills-title">
       <h2 id="skills-title" class="resume-h2">Skills</h2>
-      <dl class="skills">
+      <dl class="spec-list">
         @for (category of skillCategories; track category.name) {
-          <div class="skill-row">
+          <div class="spec-row">
             <dt>{{ category.name }}</dt>
             <dd>{{ category.skills.join(', ') }}</dd>
           </div>

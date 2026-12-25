@@ -92,18 +92,19 @@
   <section class="about-section" id="skills" aria-labelledby="skills-title">
     <h2 id="skills-title" class="section-title">Skills and technologies</h2>
     <p class="section-intro">Tools and technologies I work with</p>
-    <div class="skills-grid">
+    <dl class="spec-list skills-panel surface">
       @for (category of skillCategories; track category.name) {
-        <div class="skill-group surface">
-          <h3 class="skill-group-name">{{ category.name }}</h3>
-          <ul class="chip-list">
-            @for (skill of category.skills; track skill) {
-              <li class="chip">{{ skill }}</li>
-            }
-          </ul>
+        <div class="spec-row">
+          <dt>{{ category.name }}</dt>
+          <dd>
+            {{ category.lead }}<span class="skill-rest">, {{ category.rest }}</span>
+          </dd>
         </div>
       }
-    </div>
+    </dl>
+    <a class="skills-link" [routerLink]="['/resume']" fragment="filter-title"
+      >Pick a skill on the r&eacute;sum&eacute; to see the work that used it</a
+    >
   </section>
 
   <!-- ===== Certifications ===== -->

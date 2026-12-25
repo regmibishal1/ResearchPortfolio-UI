@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router'
 
 import { AboutComponent } from './about.component'
 import { EDUCATION, EXPERIENCE } from '../../data/resume'
+import { SKILL_CATEGORIES } from '../../data/skills'
 
 describe('AboutComponent', () => {
   let fixture: ComponentFixture<AboutComponent>
@@ -68,6 +69,23 @@ describe('AboutComponent', () => {
     const link = el.querySelector<HTMLAnchorElement>('#experience a')!
     expect(link.textContent!.trim()).toBe('See the full r\u00e9sum\u00e9')
     expect(link.getAttribute('href')).toBe('/resume')
+  })
+
+  it('lists every skill in one row per category, with the first four standing out', () => {
+    const rows = [...el.querySelectorAll('#skills .spec-row')]
+    expect(rows.map((row) => row.querySelector('dt')!.textContent!.trim())).toEqual(
+      SKILL_CATEGORIES.map((category) => category.name)
+    )
+    rows.forEach((row, i) => {
+      const { skills } = SKILL_CATEGORIES[i]
+      expect(row.querySelector('dd')!.textContent!.trim()).toBe(skills.join(', '))
+      expect(row.querySelector('.skill-rest')!.textContent).toBe(`, ${skills.slice(4).join(', ')}`)
+    })
+  })
+
+  it('links the skills to the skill picker on the resume page', () => {
+    const link = el.querySelector('.skills-link')!
+    expect(link.getAttribute('href')).toBe('/resume#filter-title')
   })
 
   it('opens profile links in a new tab but not the email link', () => {
