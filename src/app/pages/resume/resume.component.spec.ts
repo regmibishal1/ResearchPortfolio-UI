@@ -64,6 +64,12 @@ describe('ResumeComponent', () => {
     expect(durpin.querySelector('.entry-text')!.textContent).toContain('App Store')
   })
 
+  it('lets a link to the skill picker move keyboard focus there', () => {
+    const title = el.querySelector<HTMLElement>('#filter-title')!
+    title.focus()
+    expect(document.activeElement).toBe(title)
+  })
+
   it('offers each skill once, and only when some work used it', () => {
     const offered = component.skillTabs.flatMap((tab) => tab.skills)
     expect(offered.length).toBeGreaterThan(0)
