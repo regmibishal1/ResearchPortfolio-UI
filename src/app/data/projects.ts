@@ -510,15 +510,15 @@ const PROJECT_DEFINITIONS: Project[] = [
     status: 'research',
     liveEmbed: 'mri-explorer',
     highlights: [
-      'Benchmarked all five ResNet variants (18/34/50/101/152) on the public Hugging Face Alzheimer MRI dataset across four dementia stages',
+      'Benchmarked all five ResNet variants (18/34/50/101/152) on the public Hugging Face Alzheimer MRI dataset across four classes',
       'ResNet-50 delivered the best result at 99.06% test accuracy, plus the most stable training of the five variants',
-      'Class-averaged saliency maps reveal which brain regions each model attends to per dementia stage',
+      'Class-averaged saliency maps show where each model looks for each class, and flagged ResNet-34 and ResNet-152 for looking outside the brain',
       'Deeper was not better: ResNet-101 and ResNet-152 underperformed, showing the limits of added capacity on constrained medical data',
     ],
     lessons: [
-      'Severe class imbalance: the Moderate Demented class had only ~15 test samples versus 632 Non-Demented, so weighted metrics compensate on paper, but the minority-class signal is too thin to trust the headline accuracy for that stage',
+      'Severe class imbalance: the Moderate Demented class had only 15 test samples versus 634 Non-Demented, so weighted metrics compensate on paper, but the minority-class signal is too thin to trust the headline accuracy for that class',
       "Discrete labels for a continuous disease: Alzheimer's progresses gradually, so forcing four buckets loses information, and a better design uses longitudinal scans from the same patients over time",
-      'Without clinical domain expertise, the saliency maps could only confirm the models look inside the brain. Whether they attend to diagnostically meaningful regions (e.g. atrophy) is unvalidated',
+      'Without clinical domain expertise, the saliency maps could only show whether a model looks inside the brain, and ResNet-34 and ResNet-152 often did not. Whether the others attend to diagnostically meaningful regions (e.g. atrophy) is unvalidated',
       'Classification reports were not generated for every model during training due to compute cost, so model selection leaned too heavily on test loss alone',
       'The preferred dataset (ADNI) was inaccessible, and the substitute ships no label provenance, so how the stage labels were assigned is unknown. The whole study is a feasibility proof on a limited dataset, not a clinical result',
     ],
@@ -526,12 +526,12 @@ const PROJECT_DEFINITIONS: Project[] = [
     results: [
       { value: '99.06%', label: 'Test accuracy, ResNet-50' },
       { value: '97.22%', label: 'Balanced accuracy, ResNet-50' },
-      { value: '1,280', label: 'Test scans across four dementia stages' },
+      { value: '1,280', label: 'Test scans across four classes' },
     ],
     resultsNote:
       'Small, imbalanced public dataset (15 of the 1,280 test scans are Moderate); not a clinical result.',
     modelCard: {
-      data: 'Public Hugging Face Alzheimer MRI dataset: 5,120 training and 1,280 test scans across four dementia stages, heavily imbalanced.',
+      data: 'Public Hugging Face Alzheimer MRI dataset: 5,120 training and 1,280 test scans across four classes, heavily imbalanced.',
       model:
         'ResNet-50 pre-trained on ImageNet and fine-tuned for 30 epochs, the best of five ResNet depths (18 to 152).',
       metric: 'Test accuracy, with balanced accuracy to account for the class imbalance.',
@@ -547,7 +547,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     shortDescription:
       'Developed a multimodal transformer model to classify empathy and emotional valence in conversational data for the WASSA 2023 NLP Shared Task.',
     description:
-      "Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (demographics, conversation context) through several fusion strategies: concatenation, MLP-on-categorical, gating, and attention.\n\nThe naive multimodal fusion consistently edged out the text-only baseline on Pearson correlation, the shared task's metric, while the error metrics revealed the trade-offs of simple feature combination, an honest negative result the report analyzes in depth. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.",
+      "Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (the conversation, speaker, article and essay ids) through several fusion strategies: concatenation, MLP-on-categorical, attention, gating, and a weighted sum.\n\nThe naive multimodal fusion consistently edged out the text-only baseline on Pearson correlation, the shared task's metric, while the error metrics revealed the trade-offs of simple feature combination, an honest negative result the report analyzes in depth. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.",
     tags: ['Python', 'NLP', 'Transformers', 'HuggingFace'],
     skills: ['Deep Learning', 'Regression'],
     category: 'Machine Learning',
@@ -566,7 +566,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     liveEmbed: 'empathy-explorer',
     highlights: [
       'Built for the WASSA 2023 Shared Task on empathy detection and emotion classification in news-driven conversation',
-      'Multimodal architecture fuses transformer text embeddings with demographic and conversational features via four combining strategies',
+      'Multimodal architecture fuses transformer text embeddings with conversation, speaker and article ids via five combining strategies',
       'Predicts continuous empathy, emotional intensity, and emotional polarity scores plus discrete emotion labels',
       'Multimodal fusion beat the text-only baseline on Pearson correlation across all three regression targets, with a rigorous error-metric trade-off analysis',
     ],

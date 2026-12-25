@@ -121,7 +121,7 @@ export class MriExplorerComponent implements AfterViewInit {
       layers: 152,
       accuracy: 97.42,
       balancedAccuracy: 96.18,
-      testLoss: 0.0748,
+      testLoss: 0.0899,
       note: 'Weakest of the five. With this dataset size, the deepest variant overfits the hardest.',
       correct: [625, 442, 166, 14],
       mainMistake: '11 Very Mild scans called Mild',

@@ -78,7 +78,7 @@ export class EmpathyExplorerComponent implements AfterViewInit, OnDestroy {
   readonly curveSummary =
     `Line chart of evaluation accuracy, macro F1 and loss over ${CLASSIFICATION_CURVE.length} ` +
     `epochs. Accuracy settles near ${Math.round(CLASSIFICATION_CURVE[CLASSIFICATION_CURVE.length - 1].acc * 100)}% ` +
-    `while macro F1 stays low, which is the class-imbalance problem described in the report.`
+    `while macro F1 stays low, peaking near ${Math.max(...CLASSIFICATION_CURVE.map((p) => p.macroF1)).toFixed(2)}.`
 
   private chart?: Chart
 

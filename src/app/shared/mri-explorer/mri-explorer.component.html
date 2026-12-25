@@ -64,8 +64,8 @@
       aria-labelledby="mri-tab-saliency"
     >
       <p class="panel-caption">
-        Class-averaged saliency maps showing which brain regions {{ selectedModel.label }} attends
-        to when predicting each dementia stage. Select a map to enlarge it.
+        Class-averaged saliency maps showing where {{ selectedModel.label }} looks when predicting
+        each class. Select a map to enlarge it.
       </p>
       <div class="saliency-grid">
         @for (cls of saliencyClasses; track cls.id) {
