@@ -1,7 +1,7 @@
 import { ChangeDetectorRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
-import { of } from 'rxjs'
+import { NEVER, of } from 'rxjs'
 import { WorldCupComponent } from './world-cup.component'
 import { SeoService } from '../../services/seo.service'
 import {
@@ -238,7 +238,10 @@ describe('WorldCupComponent page', () => {
     ],
   }
 
-  async function open(query: Record<string, string>): Promise<ComponentFixture<WorldCupComponent>> {
+  async function open(
+    query: Record<string, string>,
+    overrides: Record<string, unknown> = {}
+  ): Promise<ComponentFixture<WorldCupComponent>> {
     const wc = {
       getLatest: () =>
         of({
@@ -260,6 +263,7 @@ describe('WorldCupComponent page', () => {
           },
         }),
       getHistory: ({ stage }: { stage: string }) => of(history(stage)),
+      ...overrides,
     }
     TestBed.configureTestingModule({
       providers: [
@@ -281,6 +285,12 @@ describe('WorldCupComponent page', () => {
   }
 
   const el = (fixture: ComponentFixture<WorldCupComponent>) => fixture.nativeElement as HTMLElement
+
+  it('states the outcome without waiting for the data, as in the prerendered page', async () => {
+    const page = el(await open({}, { getLatest: () => NEVER }))
+    expect(page.textContent).toContain('Loading predictions')
+    expect(page.querySelector('.hero-result')?.textContent).toContain('Spain won')
+  })
 
   it('measures what-if changes against the odds of the picked snapshot', async () => {
     const fixture = await open({ date: EARLIER, tab: 'what-if' })

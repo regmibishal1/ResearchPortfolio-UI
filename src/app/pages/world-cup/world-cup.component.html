@@ -13,6 +13,12 @@
     <div class="hero-text">
       <p class="eyebrow">Final results, July 19, 2026</p>
       <h1>FIFA World Cup 2026</h1>
+      <!-- In the page itself, not loaded, so crawlers and site search see the outcome.
+           The figures match assets/data/world-cup/latest.json, which no longer changes. -->
+      <p class="hero-result">
+        Spain won, beating Argentina in the final, with England third. The model's most likely
+        outcome was the result in 67.3% of the 104 matches, against 66.3% for an Elo baseline.
+      </p>
       <p class="hero-sub">
         Calibrated XGBoost + 2M-simulation Monte Carlo, rerun daily across the whole tournament.
         Every result is locked in, every prediction is preserved, and the wrap-up grades the model's
