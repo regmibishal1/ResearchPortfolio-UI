@@ -343,7 +343,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     icon: 'language',
     image: 'assets/projects/research-portfolio-home.webp',
     imageAlt: 'The home page of this site',
-    architecture: 'assets/diagrams/portfolio-architecture.svg',
+    architecture: 'assets/diagrams/site-architecture.svg',
     repoLinks: [
       { label: 'FastAPI Server', url: 'https://github.com/regmibishal1/ResearchPortfolio-FastAPI' },
       { label: 'Angular UI', url: 'https://github.com/regmibishal1/ResearchPortfolio-UI' },

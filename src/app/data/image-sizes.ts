@@ -6,7 +6,7 @@ export const IMAGE_SIZES: Record<string, [number, number]> = {
   'assets/blog/global-warming.webp': [1808, 1281],
   'assets/blog/snow-amount.webp': [1415, 617],
   'assets/blog/snow-model.webp': [1545, 583],
-  'assets/diagrams/portfolio-architecture.svg': [960, 460],
+  'assets/diagrams/site-architecture.svg': [960, 460],
   'assets/projects/cifar10-representations.webp': [682, 514],
   'assets/projects/climate-snowfall.webp': [1626, 637],
   'assets/projects/deep-learning-notebooks.webp': [678, 659],
