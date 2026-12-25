@@ -45,12 +45,45 @@ describe('ProjectDetailComponent', () => {
     expect(el.querySelector('app-page-not-found')).not.toBeNull()
   })
 
-  it('leads with the breadcrumb, title, summary and results in that order', () => {
+  it('leads with the breadcrumb, title and results, and explains the project after them', () => {
     const el = render('mri-classification')
     const crumbs = [...el.querySelectorAll('.breadcrumb li')].map((li) => li.textContent!.trim())
     expect(crumbs).toEqual(['Projects', 'Classification of MRI Images'])
     expect(el.querySelector('h1')!.textContent!.trim()).toBe('Classification of MRI Images')
-    expect(headings(el).slice(0, 3)).toEqual(['Summary', 'Results', 'Explore the results'])
+    expect(headings(el).slice(0, 4)).toEqual([
+      'Results',
+      'Explore the results',
+      'Overview',
+      'What I built',
+    ])
+  })
+
+  it('opens with the outcome, or the short description when there is none', () => {
+    const durpin = PROJECTS.find((p) => p.id === 'durpin')!
+    expect(render('durpin').querySelector('.lede')!.textContent).toBe(durpin.outcome!)
+    const takeout = PROJECTS.find((p) => p.id === 'takeout-organizer')!
+    expect(takeout.outcome).toBeUndefined()
+    expect(render('takeout-organizer').querySelector('.lede')!.textContent).toBe(
+      takeout.shortDescription
+    )
+  })
+
+  it('puts the lede and the actions before the results and the image', () => {
+    const order = [
+      ...render('showupmd').querySelectorAll(
+        '.lede, .actions, .result-tiles, .screenshot, .overview'
+      ),
+    ].map((e) => e.classList[0])
+    expect(order).toEqual(['lede', 'actions', 'result-tiles', 'screenshot', 'overview'])
+  })
+
+  it('shows the whole description as paragraphs under Overview', () => {
+    const durpin = PROJECTS.find((p) => p.id === 'durpin')!
+    const paragraphs = [...render('durpin').querySelectorAll('.overview p')].map(
+      (p) => p.textContent!
+    )
+    expect(paragraphs.length).toBe(3)
+    expect(paragraphs.join('\n\n')).toBe(durpin.description)
   })
 
   it('puts the balanced accuracy and the caveat next to the headline accuracy', () => {

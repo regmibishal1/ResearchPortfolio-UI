@@ -117,6 +117,19 @@ describe('PROJECTS ordering', () => {
     }
   })
 
+  it('writes each description as one to three paragraphs', () => {
+    for (const p of PROJECTS) {
+      const paragraphs = p.description.split('\n\n')
+      expect(paragraphs.length).withContext(p.id).toBeLessThanOrEqual(3)
+      for (const text of paragraphs) {
+        expect(text).withContext(p.id).toBe(text.trim())
+        expect(text)
+          .withContext(p.id)
+          .toMatch(/^\S.*[.?]$/)
+      }
+    }
+  })
+
   it('keeps search descriptions to 155 characters', () => {
     for (const p of PROJECTS) {
       const description = p.seoDescription ?? p.shortDescription

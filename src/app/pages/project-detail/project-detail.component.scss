@@ -72,12 +72,23 @@
   line-height: var(--lh-h2);
 }
 
-.summary {
+.lede {
   max-width: 65ch;
-  margin: 0;
+  margin: var(--space-5) 0 0;
   color: var(--text-body);
   font-size: var(--fs-lead);
   line-height: var(--lh-body);
+}
+
+.overview p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+
+  + p {
+    margin-top: var(--space-4);
+  }
 }
 
 // ===== Model card =====
@@ -174,7 +185,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
 // ===== Explorer, screenshot, diagram =====

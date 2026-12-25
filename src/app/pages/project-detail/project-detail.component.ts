@@ -34,6 +34,10 @@ export class ProjectDetailComponent {
   readonly fileSize = fileSize
 
   project: Project | null = null
+  /** What the work achieved, or what it is, before anything else. */
+  lede = ''
+  /** The full description by paragraph; empty when it only repeats the lede. */
+  overview: string[] = []
   /** Neighbors in the Projects list order, for the links at the foot of the page. */
   previous: Project | null = null
   next: Project | null = null
@@ -61,6 +65,9 @@ export class ProjectDetailComponent {
     // An unknown slug shows the 404 page in place rather than redirecting,
     // so a broken link is visible instead of silently landing on the list.
     if (!this.project) return
+    const { outcome, shortDescription, description } = this.project
+    this.lede = outcome ?? shortDescription
+    this.overview = description === this.lede ? [] : description.split('\n\n')
     const path = `/project/${this.project.id}`
     this.seo.setPage({
       title: `${this.project.title} | Bishal Regmi`,
