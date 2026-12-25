@@ -100,6 +100,66 @@ describe('SiteSearchComponent', () => {
     expect(dialog().open).toBeFalse()
   }))
 
+  const press = (target: Element, key: string) =>
+    target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+
+  it('opens the first result on Enter', fakeAsync(() => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl')
+    component.open()
+    type('mri')
+    press(el.querySelector('input')!, 'Enter')
+    flushMicrotasks()
+
+    expect(navigate).toHaveBeenCalledOnceWith('/project/mri-classification')
+    expect(dialog().open).toBeFalse()
+  }))
+
+  it('searches for what is in the field when Enter comes before the results', fakeAsync(() => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl')
+    component.loadPagefind = async () => ({
+      search: async (query) => ({
+        results: [{ data: async () => ({ url: `/${query}`, meta: {}, excerpt: '' }) }],
+      }),
+    })
+    component.open()
+    type('old')
+    const input = el.querySelector('input')!
+    input.value = 'new'
+    input.dispatchEvent(new Event('input'))
+    press(input, 'Enter')
+    flushMicrotasks()
+    tick(150)
+
+    expect(navigate).toHaveBeenCalledOnceWith('/new')
+  }))
+
+  it('stays open on Enter when nothing matches', fakeAsync(() => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigateByUrl')
+    component.open()
+    type('zzz')
+    press(el.querySelector('input')!, 'Enter')
+    flushMicrotasks()
+    expect(navigate).not.toHaveBeenCalled()
+    expect(dialog().open).toBeTrue()
+  }))
+
+  it('moves between the field and the results with the arrow keys', fakeAsync(() => {
+    component.open()
+    type('mri')
+    const input = el.querySelector('input')!
+    const [first, last] = [...el.querySelectorAll('.search-result')]
+
+    press(input, 'ArrowDown')
+    expect(document.activeElement).toBe(first)
+    press(first, 'ArrowDown')
+    expect(document.activeElement).toBe(last)
+    press(last, 'ArrowDown')
+    expect(document.activeElement).toBe(last)
+    press(last, 'ArrowUp')
+    press(first, 'ArrowUp')
+    expect(document.activeElement).toBe(input)
+  }))
+
   it('closes on a click on the backdrop but not inside the panel', () => {
     component.open()
     el.querySelector<HTMLElement>('.search-panel')!.click()

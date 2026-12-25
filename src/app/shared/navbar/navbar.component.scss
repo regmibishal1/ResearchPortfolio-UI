@@ -2,6 +2,9 @@
 
 // The toolbar, the menu panel under it and the page offset all follow this.
 :host {
+  // Keeps the page offset below inside the window height; it would otherwise
+  // push the whole document down and make every short page scroll.
+  display: flow-root;
   --toolbar-height: 64px;
 
   @include bp.down(bp.$sm) {
@@ -69,6 +72,11 @@
 
   &:hover {
     color: var(--text-primary);
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
   }
 }
 
@@ -163,15 +171,23 @@
 }
 
 // ===== Page Layout =====
-// No fixed height; the window is the single scroll container.
+// No fixed height; the window is the single scroll container. The content
+// takes the spare height, so the footer of a short page sits at the bottom.
 .page-shell {
+  display: flex;
+  flex-direction: column;
   margin-top: var(--toolbar-height);
   min-height: calc(100vh - var(--toolbar-height));
   width: 100%;
+
+  @media print {
+    display: block;
+  }
 }
 
 .page-content {
   display: block;
+  flex: 1 0 auto;
   width: 100%;
 
   // Focus lands here (or on the page heading) after navigation; the page

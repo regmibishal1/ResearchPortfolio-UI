@@ -309,6 +309,24 @@ export class WorldCupService {
   }
 }
 
+// Furthest first, with the odds column that is 100 once a team got there.
+const STAGES: { key: Exclude<keyof TeamRow, 'team' | 'elo'>; label: string }[] = [
+  { key: 'winner_pct', label: 'Champion' },
+  { key: 'final_pct', label: 'Final' },
+  { key: 'sf_pct', label: 'Semi-final' },
+  { key: 'qf_pct', label: 'Quarter-final' },
+  { key: 'r16_pct', label: 'Round of 16' },
+  { key: 'r32_pct', label: 'Round of 32' },
+]
+
+/** How far a team got, read from the finished tournament's rows. Rank 0 is the group stage. */
+export function stageReached(row: TeamRow): { label: string; rank: number } {
+  const i = STAGES.findIndex(({ key }) => row[key] >= 100)
+  return i < 0
+    ? { label: 'Group stage', rank: 0 }
+    : { label: STAGES[i].label, rank: STAGES.length - i }
+}
+
 // Furthest stage reached first: after the final every team but the champion
 // sits at 0% to win, so ties fall through to the final, semifinal and so on,
 // then Elo. The API returned those ties in no particular order.

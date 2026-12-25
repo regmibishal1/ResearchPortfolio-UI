@@ -126,6 +126,38 @@ describe('WcStandingsComponent', () => {
     expect(showAll.getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('shows how far each team got, not odds, once the tournament is over', () => {
+    const none = { winner_pct: 0, final_pct: 0, sf_pct: 0, qf_pct: 0, r16_pct: 0, r32_pct: 0 }
+    const finished: TeamRow[] = [
+      { ...none, team: 'Haiti', elo: 1500 },
+      { ...none, team: 'Austria', r32_pct: 100, elo: 1800 },
+      { ...none, team: 'Argentina', final_pct: 100, sf_pct: 100, r32_pct: 100, elo: 2249 },
+      { ...none, team: 'Spain', winner_pct: 100, final_pct: 100, r32_pct: 100, elo: 2256 },
+    ]
+    create({ rows: finished, complete: true })
+    const cells = (n: number) =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll(`tbody td:nth-child(${n})`) as NodeListOf<Element>
+      ).map((td) => td.textContent?.trim())
+
+    expect(headers()).toEqual(['Team', 'Reached', 'Elo'])
+    expect(shownTeams()).toEqual(['Spain', 'Argentina', 'Austria', 'Haiti'])
+    expect(cells(3)).toEqual(['Champion', 'Final', 'Round of 32', 'Group stage'])
+    expect(fixture.nativeElement.querySelector('.bar')).toBeNull()
+    expect(fixture.nativeElement.textContent).not.toContain('%')
+    expect(cmp.ariaSort('reached')).toBe('descending')
+
+    cmp.sortBy('reached')
+    fixture.detectChanges()
+    expect(shownTeams()).toEqual(['Haiti', 'Austria', 'Argentina', 'Spain'])
+  })
+
+  it('goes back to championship odds when the sorted column is not in the table', () => {
+    create({ sort: { key: 'reached', asc: true } })
+    expect(order()).toEqual(['Brazil', 'Canada', 'Argentina'])
+    expect(cmp.ariaSort('winner_pct')).toBe('descending')
+  })
+
   it('titles the table for a finished tournament', () => {
     create({ complete: true })
     expect(fixture.nativeElement.querySelector('#standings-title').textContent.trim()).toBe(

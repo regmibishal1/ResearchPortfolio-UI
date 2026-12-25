@@ -43,13 +43,21 @@
 
 <nav id="mobile-nav" class="mobile-nav" aria-label="Primary" [hidden]="!menuOpen()">
   @for (link of navLinks; track link.path) {
-    <a [routerLink]="link.path" routerLinkActive="mobile-active" ariaCurrentWhenActive="page">{{
-      link.label
-    }}</a>
+    <a
+      [routerLink]="link.path"
+      routerLinkActive="mobile-active"
+      ariaCurrentWhenActive="page"
+      (click)="closeMenu(true)"
+      >{{ link.label }}</a
+    >
   }
-  <a [routerLink]="['/about']" fragment="contact">Contact</a>
+  <a [routerLink]="['/about']" fragment="contact" (click)="closeMenu(true)">Contact</a>
   @if (isAuthenticated()) {
-    <a [routerLink]="['/profile']" routerLinkActive="mobile-active" ariaCurrentWhenActive="page"
+    <a
+      [routerLink]="['/profile']"
+      routerLinkActive="mobile-active"
+      ariaCurrentWhenActive="page"
+      (click)="closeMenu(true)"
       >Profile</a
     >
     <button type="button" (click)="onLogout()">Sign out</button>

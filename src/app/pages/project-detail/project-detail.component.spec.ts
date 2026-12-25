@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { Title } from '@angular/platform-browser'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
@@ -39,18 +40,58 @@ describe('ProjectDetailComponent', () => {
     expect(el.querySelector('app-page-not-found')).toBeNull()
   })
 
+  it('titles the page with the project and the site', () => {
+    render('durpin')
+    expect(TestBed.inject(Title).getTitle()).toBe('Durpin | Bishal Regmi')
+  })
+
   it('shows the not-found page for an unknown project instead of redirecting', () => {
     const el = render('no-such-project')
     expect(el.querySelector('.detail-page')).toBeNull()
     expect(el.querySelector('app-page-not-found')).not.toBeNull()
   })
 
-  it('leads with the breadcrumb, title, summary and results in that order', () => {
+  it('leads with the breadcrumb, title and results, and explains the project after them', () => {
     const el = render('mri-classification')
     const crumbs = [...el.querySelectorAll('.breadcrumb li')].map((li) => li.textContent!.trim())
     expect(crumbs).toEqual(['Projects', 'Classification of MRI Images'])
     expect(el.querySelector('h1')!.textContent!.trim()).toBe('Classification of MRI Images')
-    expect(headings(el).slice(0, 3)).toEqual(['Summary', 'Results', 'Explore the results'])
+    expect(headings(el).slice(0, 4)).toEqual([
+      'Results',
+      'Explore the results',
+      'Overview',
+      'What I built',
+    ])
+  })
+
+  it('opens with what the project is, then what came of it when that is recorded', () => {
+    const durpin = PROJECTS.find((p) => p.id === 'durpin')!
+    const page = render('durpin')
+    expect(page.querySelector('.lede')!.textContent).toBe(durpin.shortDescription)
+    expect(page.querySelector('.lede + .outcome')!.textContent).toBe(durpin.outcome!)
+    const takeout = PROJECTS.find((p) => p.id === 'takeout-organizer')!
+    expect(takeout.outcome).toBeUndefined()
+    const plain = render('takeout-organizer')
+    expect(plain.querySelector('.lede')!.textContent).toBe(takeout.shortDescription)
+    expect(plain.querySelector('.outcome')).toBeNull()
+  })
+
+  it('puts the lede and the actions before the results and the image', () => {
+    const order = [
+      ...render('showupmd').querySelectorAll(
+        '.lede, .actions, .result-tiles, .screenshot, .overview'
+      ),
+    ].map((e) => e.classList[0])
+    expect(order).toEqual(['lede', 'actions', 'result-tiles', 'screenshot', 'overview'])
+  })
+
+  it('shows the whole description as paragraphs under Overview', () => {
+    const durpin = PROJECTS.find((p) => p.id === 'durpin')!
+    const paragraphs = [...render('durpin').querySelectorAll('.overview p')].map(
+      (p) => p.textContent!
+    )
+    expect(paragraphs.length).toBe(3)
+    expect(paragraphs.join('\n\n')).toBe(durpin.description)
   })
 
   it('puts the balanced accuracy and the caveat next to the headline accuracy', () => {
@@ -74,6 +115,33 @@ describe('ProjectDetailComponent', () => {
     expect(terms).toEqual(['Data', 'Model', 'Metric', 'Result', 'Known limits', 'Last run'])
 
     expect(headings(render('showupmd'))).not.toContain('Model card')
+  })
+
+  it('labels class notebooks once, as coursework, and never as research', () => {
+    const chips = (id: string) =>
+      [...render(id).querySelectorAll('.meta-row li')].map((li) => li.textContent!.trim())
+    expect(chips('first-semester-notebooks')).toEqual([
+      'Fall 2021',
+      'Graduate coursework, UMD (DATA 602)',
+    ])
+    expect(chips('climate-snowfall')).toEqual([
+      'Research',
+      'Fall 2021',
+      'Graduate coursework, UMD (DATA 602)',
+    ])
+  })
+
+  it('keeps notebook figures to the reading column and under a screen tall', () => {
+    const figure = (id: string) =>
+      render(id).querySelector<HTMLElement>('app-zoomable-image')!.style.maxWidth
+    // 1130 x 1101, held by its height.
+    expect(figure('first-semester-notebooks')).toBe('493px')
+    // 1626 x 637, held by the column.
+    expect(figure('climate-snowfall')).toBe('720px')
+    // 523 x 264, never wider than the file.
+    expect(figure('spacex-launch-analysis')).toBe('523px')
+    // Product screenshots keep the page width.
+    expect(figure('showupmd')).toBe('')
   })
 
   it('links to where the app can be installed, next to the live site', () => {
@@ -106,6 +174,33 @@ describe('ProjectDetailComponent', () => {
     const actions = [...el.querySelectorAll('.actions a')].map((a) => a.textContent!.trim())
     expect(actions[0]).toBe('Open the dashboard')
     expect(actions.slice(1).every((a) => a.startsWith('Code'))).toBeTrue()
+  })
+
+  it('links the posts written about the project, newest first', () => {
+    const el = render('climate-snowfall')
+    expect(headings(el)).toContain('Written about this project')
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('.post-links a')]
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/blog/will-it-snow-tomorrow',
+      '/blog/going-back-to-my-first-data-science-project',
+    ])
+    const dates = [...el.querySelectorAll('.post-links time')].map((d) => d.textContent)
+    expect(dates).toEqual(['Jul 25, 2026', 'Jul 11, 2026'])
+  })
+
+  it('leaves the posts section out when nothing was written about the project', () => {
+    expect(headings(render('showupmd'))).not.toContain('Written about this project')
+  })
+
+  it('ends the case study with how to get in touch, before the pager', () => {
+    const el = render('showupmd')
+    expect(headings(el).at(-1)).toBe("Let's connect")
+    const card = el.querySelector('app-contact-card')!
+    expect(card.hasAttribute('data-pagefind-ignore')).toBeTrue()
+    expect(
+      card.compareDocumentPosition(el.querySelector('.pager')!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(render('no-such-project').querySelector('app-contact-card')).toBeNull()
   })
 
   it('links the neighboring projects and follows the id when it changes', () => {

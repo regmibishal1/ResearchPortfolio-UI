@@ -72,12 +72,32 @@
   line-height: var(--lh-h2);
 }
 
-.summary {
+.lede {
   max-width: 65ch;
-  margin: 0;
+  margin: var(--space-5) 0 0;
   color: var(--text-body);
   font-size: var(--fs-lead);
   line-height: var(--lh-body);
+}
+
+.outcome {
+  max-width: 65ch;
+  margin: var(--space-3) 0 0;
+  color: var(--text-primary);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: var(--lh-body);
+}
+
+.overview p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+
+  + p {
+    margin-top: var(--space-4);
+  }
 }
 
 // ===== Model card =====
@@ -174,7 +194,35 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
+}
+
+// ===== Posts about the project =====
+.post-links {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--border-control);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--accent-gold);
+    }
+  }
+
+  time {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+    font-size: var(--fs-micro);
+  }
 }
 
 // ===== Explorer, screenshot, diagram =====

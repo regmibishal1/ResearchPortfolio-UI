@@ -48,7 +48,7 @@ export interface Project {
    * blurb still goes to link previews.
    */
   seoDescription?: string
-  /** Full paragraph shown on the detail page */
+  /** Full text shown under Overview on the detail page; a blank line starts a new paragraph. */
   description: string
   tags: string[]
   /**
@@ -97,7 +97,10 @@ export interface Project {
   status?: 'live' | 'complete' | 'in-progress' | 'research' | 'proposal'
   /** Overrides the default badge text for the status, e.g. "Final results". */
   statusLabel?: string
-  /** One line on what the work achieved, shown on Home cards. Real results only. */
+  /**
+   * One line on what the work achieved, shown on Home cards and under the
+   * opening line of the case study. Real results only.
+   */
   outcome?: string
   /** Two to four headline numbers for the case study, from the project's own results. */
   results?: { value: string; label: string }[]
@@ -117,7 +120,7 @@ export interface Project {
    */
   spotlight?: boolean
   /**
-   * Opt-in identifier for a live-data widget rendered above the About
+   * Opt-in identifier for a live-data widget rendered above the Overview
    * section on the detail page. The detail-page component switches on
    * this value to render the matching embed component.
    */
@@ -178,7 +181,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Calibrated XGBoost and 2 million Monte Carlo runs forecast the 2026 World Cup daily, then were graded on all 104 matches: 67.3% of results called.',
     description:
-      'End-to-end machine-learning system that forecasts the 2026 FIFA World Cup. Trained a calibrated XGBoost classifier on ~12,000 international matches since 2014 with positional FIFA-rating features, Elo ratings dating back to 1872, rolling form, and tournament-weighted sample weights. Probabilities are isotonically calibrated and fed into a Monte Carlo simulator that runs 2 million tournaments, bridging classification probabilities to score distributions via a Poisson xG solver. The pipeline ran daily throughout the tournament: every completed match was locked into every subsequent simulation, sharpening predictions as the bracket unfolded. Each daily snapshot is versioned in Postgres, so the UI shows how the predictions evolved, and a post-tournament wrap-up grades the model against what actually happened.',
+      'End-to-end machine-learning system that forecasts the 2026 FIFA World Cup. Trained a calibrated XGBoost classifier on ~12,000 international matches since 2014 with positional FIFA-rating features, Elo ratings dating back to 1872, rolling form, and tournament-weighted sample weights. Probabilities are isotonically calibrated and fed into a Monte Carlo simulator that runs 2 million tournaments, bridging classification probabilities to score distributions via a Poisson xG solver.\n\nThe pipeline ran daily throughout the tournament: every completed match was locked into every subsequent simulation, sharpening predictions as the bracket unfolded. Each daily snapshot is versioned in Postgres, so the UI shows how the predictions evolved, and a post-tournament wrap-up grades the model against what actually happened.',
     tags: ['Python', 'XGBoost', 'FastAPI', 'PostgreSQL', 'Angular', 'Chart.js'],
     skills: [
       'TypeScript',
@@ -194,7 +197,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2026',
     icon: 'sports_soccer',
-    image: 'assets/projects/world-cup-prediction.webp',
+    image: 'assets/projects/world-cup-final.webp',
+    imageAlt:
+      'The World Cup dashboard after the final: Spain champion, Argentina runner-up, England third',
     repoLinks: [
       { label: 'FastAPI Server', url: 'https://github.com/regmibishal1/ResearchPortfolio-FastAPI' },
       { label: 'Angular UI', url: 'https://github.com/regmibishal1/ResearchPortfolio-UI' },
@@ -246,7 +251,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Civic app for Maryland voters through the 2026 primary and general: district lookup, 964 November candidates, a ballot builder and an AI bill assistant.',
     description:
-      'Full-stack civic web app that carried Maryland voters through the 2026 election cycle, from the June 23 primary to the November 3 general. Enter an address to see your congressional and state legislative districts, your representatives and how they voted, every candidate on your ballot, and the bills that matter, all in one place. The Ballot Builder turns that into a printable personal ballot, 51 ballot question pages were checked word for word against the 24 certified county ballots, and since the polls closed the site shows results from its own State Board scraper, labeled unofficial until certification. "Civvy", the AI assistant, answers plain-English questions about Maryland bills with a RAG pipeline (BGE-M3 embeddings and pgvector) and an open-weight model running on a single self-hosted GPU. Data comes from 11 publishers, five of them government sources (the State Board of Elections, the General Assembly, the Census Bureau, Maryland iMAP and the FEC), refreshed by 27 scheduled jobs. There are no accounts and no cookies; the app counts usage with its own anonymous counters. Built from April to November 2026 across 559 merged pull requests.',
+      'Full-stack civic web app that carried Maryland voters through the 2026 election cycle, from the June 23 primary to the November 3 general. Enter an address to see your congressional and state legislative districts, your representatives and how they voted, every candidate on your ballot, and the bills that matter, all in one place.\n\nThe Ballot Builder turns that into a printable personal ballot, 51 ballot question pages were checked word for word against the 24 certified county ballots, and since the polls closed the site shows results from its own State Board scraper, labeled unofficial until certification. "Civvy", the AI assistant, answers plain-English questions about Maryland bills with a RAG pipeline (BGE-M3 embeddings and pgvector) and an open-weight model running on a single self-hosted GPU.\n\nData comes from 11 publishers, five of them government sources (the State Board of Elections, the General Assembly, the Census Bureau, Maryland iMAP and the FEC), refreshed by 27 scheduled jobs. There are no accounts and no cookies; the app counts usage with its own anonymous counters. Built from April to November 2026 across 559 merged pull requests.',
     tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'AI/RAG', 'Cloudflare'],
     skills: [
       'Python',
@@ -336,8 +341,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2023-present',
     icon: 'language',
-    image: 'assets/projects/research-portfolio.webp',
-    architecture: 'assets/diagrams/portfolio-architecture.svg',
+    image: 'assets/projects/research-portfolio-home.webp',
+    imageAlt: 'The home page of this site',
+    architecture: 'assets/diagrams/site-architecture.svg',
     repoLinks: [
       { label: 'FastAPI Server', url: 'https://github.com/regmibishal1/ResearchPortfolio-FastAPI' },
       { label: 'Angular UI', url: 'https://github.com/regmibishal1/ResearchPortfolio-UI' },
@@ -362,13 +368,13 @@ const PROJECT_DEFINITIONS: Project[] = [
     shortDescription:
       'Desktop app and command line that archive posts, videos and photos from eight platforms, recording where each file came from, when, and its SHA-256.',
     description:
-      "I built this to help me archive historical events, especially Nepal's 2025 anti-corruption protests, which affected me personally to some extent. Give it a list of links from YouTube, X, Instagram, TikTok, Facebook, Reddit, Google Drive or Bluesky and it saves the posts, videos and photos exactly as each platform served them, with no re-encoding. Every run records where each file came from, when it was saved and its SHA-256, and links saved before are never downloaded twice. Verify files re-hashes a run and checks its custody log, and Export package writes a BagIt (RFC 8493) package that archives and lawyers can check with standard tools. It runs as a desktop window, with a simple view for one link at a time, or from the command line for long lists, with yt-dlp, gallery-dl and Instaloader doing the downloading. It ships as a Windows app on the Releases page and as a pip install for Windows, macOS and Linux.",
+      "I built this to help me archive historical events, especially Nepal's 2025 anti-corruption protests, which affected me personally to some extent. Give it a list of links from YouTube, X, Instagram, TikTok, Facebook, Reddit, Google Drive or Bluesky and it saves the posts, videos and photos exactly as each platform served them, with no re-encoding.\n\nEvery run records where each file came from, when it was saved and its SHA-256, and links saved before are never downloaded twice. Verify files re-hashes a run and checks its custody log, and Export package writes a BagIt (RFC 8493) package that archives and lawyers can check with standard tools.\n\nIt runs as a desktop window, with a simple view for one link at a time, or from the command line for long lists, with yt-dlp, gallery-dl and Instaloader doing the downloading. It ships as a Windows app on the Releases page and as a pip install for Windows, macOS and Linux.",
     tags: ['Python', 'yt-dlp', 'Tkinter', 'BagIt', 'CLI'],
     category: 'Tools',
     type: 'product',
     period: '2025-present',
     icon: 'download',
-    github: 'https://github.com/regmibishal1/multisource_downloader',
+    github: 'https://github.com/regmibishal1/multisource-downloader',
     status: 'live',
     statusLabel: 'Released',
     highlights: [
@@ -393,7 +399,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'A disposable camera app for small groups of friends: 27 shots a day, each one face down until you turn it over. On the App Store, Android in testing.',
     description:
-      "Durpin is a disposable camera for a small group of friends. You get 27 shots a day with no preview, no retakes and no zoom. Each shot comes back face down in your Darkroom; turn it over to share it, keep it private, or toss it. There are no like counts, no strangers and no ads: friends send a heart or a vibe and nobody keeps score, comments stay between friends, and each friend's day is a single card that opens at the shots you have not seen yet. Invites are a favor rather than a toll: you hold five open invites at a time, and a slot frees up when one is used or expires after a week. The design keeps what made similar apps last, a reveal you cannot skip, and avoids what sank them, growth tricks and the cost of storing everyone's photos. The app is built with Expo and React Native in TypeScript, shoots through VisionCamera and renders its films on the phone, and it talks to a fully self-hosted Supabase backend behind Cloudflare, where Postgres row-level security and server-side checks keep the rules honest. Durpin 1.0 has been on the iPhone App Store since November 15, 2026, and the Android app is in a Google Play closed test on its way to a public release. It stays invite-only on both: you join through a friend who is already on it. New builds ship about once a week, and every server change is checked against the exact database calls each released build still makes, so an update never breaks an older copy of the app.",
+      "Durpin is a disposable camera for a small group of friends. You get 27 shots a day with no preview, no retakes and no zoom. Each shot comes back face down in your Darkroom; turn it over to share it, keep it private, or toss it. There are no like counts, no strangers and no ads: friends send a heart or a vibe and nobody keeps score, comments stay between friends, and each friend's day is a single card that opens at the shots you have not seen yet.\n\nInvites are a favor rather than a toll: you hold five open invites at a time, and a slot frees up when one is used or expires after a week. The design keeps what made similar apps last, a reveal you cannot skip, and avoids what sank them, growth tricks and the cost of storing everyone's photos. The app is built with Expo and React Native in TypeScript, shoots through VisionCamera and renders its films on the phone, and it talks to a fully self-hosted Supabase backend behind Cloudflare, where Postgres row-level security and server-side checks keep the rules honest.\n\nDurpin 1.0 has been on the iPhone App Store since November 15, 2026, and the Android app is in a Google Play closed test on its way to a public release. It stays invite-only on both: you join through a friend who is already on it. New builds ship about once a week, and every server change is checked against the exact database calls each released build still makes, so an update never breaks an older copy of the app.",
     tags: ['React Native', 'Expo', 'TypeScript', 'Supabase', 'PostgreSQL'],
     skills: [
       'JavaScript',
@@ -455,7 +461,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Python tool that repairs Google Photos Takeout exports: restores EXIF from JSON sidecars and drops duplicates by perceptual hash, never touching originals.',
     description:
-      'When you export a Google Photos library with Takeout, the photos arrive stripped of their metadata: capture dates and GPS coordinates are dumped into separate JSON sidecar files with famously inconsistent naming. Takeout Organizer matches each photo to its sidecar, writes the metadata back into the file itself with ExifTool, and rebuilds a clean date-organized library. A perceptual-hash de-duplication pass catches the same photo across re-compressions, which solves the overlap between a Takeout export and downloaded shared albums, and keeps the best copy of each. Every operation is copy-based and collision-safe: source files are never modified or deleted, which a dedicated source-integrity test enforces. Runs headless as a CLI or with a desktop GUI, resumes interrupted sessions, and has been exercised on a multi-terabyte library.',
+      'When you export a Google Photos library with Takeout, the photos arrive stripped of their metadata: capture dates and GPS coordinates are dumped into separate JSON sidecar files with famously inconsistent naming. Takeout Organizer matches each photo to its sidecar, writes the metadata back into the file itself with ExifTool, and rebuilds a clean date-organized library.\n\nA perceptual-hash de-duplication pass catches the same photo across re-compressions, which solves the overlap between a Takeout export and downloaded shared albums, and keeps the best copy of each. Every operation is copy-based and collision-safe: source files are never modified or deleted, which a dedicated source-integrity test enforces. Runs headless as a CLI or with a desktop GUI, resumes interrupted sessions, and has been exercised on a multi-terabyte library.',
     tags: ['Python', 'ExifTool', 'Pillow', 'CLI', 'GitHub Actions'],
     category: 'Tools',
     type: 'product',
@@ -541,7 +547,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     shortDescription:
       'Developed a multimodal transformer model to classify empathy and emotional valence in conversational data for the WASSA 2023 NLP Shared Task.',
     description:
-      "Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (demographics, conversation context) through several fusion strategies: concatenation, MLP-on-categorical, gating, and attention. The naive multimodal fusion consistently edged out the text-only baseline on Pearson correlation, the shared task's metric, while the error metrics revealed the trade-offs of simple feature combination, an honest negative result the report analyzes in depth. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.",
+      "Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (demographics, conversation context) through several fusion strategies: concatenation, MLP-on-categorical, gating, and attention.\n\nThe naive multimodal fusion consistently edged out the text-only baseline on Pearson correlation, the shared task's metric, while the error metrics revealed the trade-offs of simple feature combination, an honest negative result the report analyzes in depth. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.",
     tags: ['Python', 'NLP', 'Transformers', 'HuggingFace'],
     skills: ['Deep Learning', 'Regression'],
     category: 'Machine Learning',
@@ -600,7 +606,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Capstone study design measuring how autism awareness events shift Twitter sentiment, from data and methods to ethics, communication and a costed plan.',
     description:
-      'My graduate capstone (UMD DATA 698, Research Methods and Study Designs) produced a complete formal study design for a question the autism community actually has: which awareness events improve public sentiment toward autism, and which do not? The design pairs autism-related tweets collected around past awareness events with event timelines and CDC ADDM prevalence data, and specifies the full pipeline: preprocessing, sentiment scoring, a human-labeled validation set to check the sentiment model before trusting it, and the comparative analysis across events. It goes beyond the modeling to the parts research proposals usually skip: an ethics, legal, and privacy assessment of social media data, a communication plan for autism organizations and researchers, and a costed resource plan (two data scientists, two data labelers, a graphic designer, and a manager). An earlier course proposal for a Dask + NLTK processing pipeline grew into this design. The study was designed end to end but deliberately not executed.',
+      'My graduate capstone (UMD DATA 698, Research Methods and Study Designs) produced a complete formal study design for a question the autism community actually has: which awareness events improve public sentiment toward autism, and which do not?\n\nThe design pairs autism-related tweets collected around past awareness events with event timelines and CDC ADDM prevalence data, and specifies the full pipeline: preprocessing, sentiment scoring, a human-labeled validation set to check the sentiment model before trusting it, and the comparative analysis across events.\n\nIt goes beyond the modeling to the parts research proposals usually skip: an ethics, legal, and privacy assessment of social media data, a communication plan for autism organizations and researchers, and a costed resource plan (two data scientists, two data labelers, a graphic designer, and a manager). An earlier course proposal for a Dask + NLTK processing pipeline grew into this design. The study was designed end to end but deliberately not executed.',
     tags: ['Python', 'Dask', 'NLTK', 'Scikit-Learn', 'Research Design'],
     category: 'Data Science',
     type: 'research',
@@ -636,7 +642,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Booster landings were predictable (random forest f1 0.95 on successes); launch failures, with four examples, were not. Trees, kNN and SVM compared.',
     description:
-      'Final project for a graduate machine learning course (UMD DATA 603) asking what factors drive the success of SpaceX launches and booster recoveries. Using the launch data SpaceX publishes through its API (204 launches, with rocket, payload, core, and landing details), the project trains and grid-search-tunes four classifiers: decision tree, k-nearest neighbors, support vector machine, and random forest. Landing prediction worked: the random forest reached an f1 of 0.95 on successes and 0.86 on failures, and its feature importances made physical sense (whether a landing was attempted, payload mass, flight number of the core, landing legs, core reuse). Launch-failure prediction did not work, and the report says so: only four launches in the dataset carried a payload that failed, and no amount of tuning fixes four positive examples.',
+      'Final project for a graduate machine learning course (UMD DATA 603) asking what factors drive the success of SpaceX launches and booster recoveries. Using the launch data SpaceX publishes through its API (204 launches, with rocket, payload, core, and landing details), the project trains and grid-search-tunes four classifiers: decision tree, k-nearest neighbors, support vector machine, and random forest.\n\nLanding prediction worked: the random forest reached an f1 of 0.95 on successes and 0.86 on failures, and its feature importances made physical sense (whether a landing was attempted, payload mass, flight number of the core, landing legs, core reuse). Launch-failure prediction did not work, and the report says so: only four launches in the dataset carried a payload that failed, and no amount of tuning fixes four positive examples.',
     tags: ['Python', 'scikit-learn', 'Pandas', 'GridSearchCV'],
     skills: ['Classification'],
     category: 'Machine Learning',
@@ -675,7 +681,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Raw pixels, PCA, kernel PCA and t-SNE as kNN inputs on grayscale CIFAR10, in MATLAB: PCA wins on consistency, but none rescues the wrong classifier.',
     description:
-      'Final project for a graduate data representation course (UMD DATA 604), built entirely in MATLAB: a controlled comparison of what representation you hand a classifier. Grayscale CIFAR10 images are fed to a k-nearest-neighbors classifier four ways: raw pixels, principal component analysis, kernel PCA, and t-SNE embeddings, with the k and training-size choices tuned first on the raw baseline. PCA finished with the best global accuracy (31.7%), kernel PCA just behind (31.6%), t-SNE at 25.8%, and raw pixels last. The per-class picture was messier: t-SNE won five of the ten classes outright while losing the average, because PCA never had the lowest lows. A companion midterm applied the same PCA-plus-kNN machinery to Fashion MNIST.',
+      'Final project for a graduate data representation course (UMD DATA 604), built entirely in MATLAB: a controlled comparison of what representation you hand a classifier. Grayscale CIFAR10 images are fed to a k-nearest-neighbors classifier four ways: raw pixels, principal component analysis, kernel PCA, and t-SNE embeddings, with the k and training-size choices tuned first on the raw baseline.\n\nPCA finished with the best global accuracy (31.7%), kernel PCA just behind (31.6%), t-SNE at 25.8%, and raw pixels last. The per-class picture was messier: t-SNE won five of the ten classes outright while losing the average, because PCA never had the lowest lows. A companion midterm applied the same PCA-plus-kNN machinery to Fashion MNIST.',
     tags: ['MATLAB', 'PCA', 'Kernel PCA', 't-SNE', 'kNN'],
     skills: ['Classification'],
     category: 'Data Science',
@@ -712,7 +718,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'My first data science project: a three-person study of NOAA temperature and snowfall trends, from raw API exploration to a decision-tree snow model.',
     description:
-      'My first real data science project, built with two classmates in an introductory graduate course (UMD DATA 602). The team worked directly against the NOAA Climate Data API, first mapping its stations, datasets, and data-category endpoints to find stations with long, usable records, then pulling decades of daily temperature and precipitation data for the Baltimore-Washington region. The analysis looks for climate-change signals in average, maximum, and minimum temperature trends and in snowfall specifically, and finishes with a decision-tree model of snowfall that only became workable after reframing the target from snowfall amount to a binary snow or no-snow day. Most of the project, honestly, was learning to get real data into a usable state.',
+      'My first real data science project, built with two classmates in an introductory graduate course (UMD DATA 602). The team worked directly against the NOAA Climate Data API, first mapping its stations, datasets, and data-category endpoints to find stations with long, usable records, then pulling decades of daily temperature and precipitation data for the Baltimore-Washington region.\n\nThe analysis looks for climate-change signals in average, maximum, and minimum temperature trends and in snowfall specifically, and finishes with a decision-tree model of snowfall that only became workable after reframing the target from snowfall amount to a binary snow or no-snow day. Most of the project, honestly, was learning to get real data into a usable state.',
     tags: ['Python', 'Pandas', 'NOAA API', 'Jupyter'],
     skills: ['Classification'],
     category: 'Data Science',
@@ -743,7 +749,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Notebooks behind the SpaceX project: Bayesian classifiers, logistic regression, PCA eigenfaces, decision trees and regression, worked from the math down.',
     description:
-      'The working notebooks from a graduate machine learning course (UMD DATA 603), kept because they are where the fundamentals actually sank in. The series walks through Bayesian classifiers from their decision-theory notation, binary and multiclass logistic regression with confusion matrices, precision, recall, and ROC analysis, decision-tree exercises, and regression on housing data. The largest notebook applies PCA to the Labeled Faces in the Wild dataset, building eigenfaces, projecting the faces into the reduced basis, and classifying with kNN, which is the assignment that made dimensionality reduction concrete rather than abstract. These notebooks are coursework, not products, and that is the point: they are the reps that the later projects stand on.',
+      'The working notebooks from a graduate machine learning course (UMD DATA 603), kept because they are where the fundamentals actually sank in. The series walks through Bayesian classifiers from their decision-theory notation, binary and multiclass logistic regression with confusion matrices, precision, recall, and ROC analysis, decision-tree exercises, and regression on housing data.\n\nThe largest notebook applies PCA to the Labeled Faces in the Wild dataset, building eigenfaces, projecting the faces into the reduced basis, and classifying with kNN, which is the assignment that made dimensionality reduction concrete rather than abstract. These notebooks are coursework, not products, and that is the point: they are the reps that the later projects stand on.',
     tags: ['Python', 'scikit-learn', 'NumPy', 'Jupyter'],
     skills: ['Classification', 'Regression'],
     category: 'Machine Learning',
@@ -752,7 +758,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 603)',
     icon: 'functions',
     image: 'assets/projects/ml-fundamentals-notebooks.webp',
-    status: 'research',
     highlights: [
       'Bayesian classifiers implemented from the notation up, then compared against library versions',
       'Logistic regression notebook covers the full evaluation loop: confusion matrix heatmaps, precision, recall, and ROC curves',
@@ -774,7 +779,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Sampling from first principles: inverse-transform and rejection sampling, then MCMC posterior estimation, built and plotted before using a library.',
     description:
-      'Notebooks from a graduate computational statistics course (UMD DATA 606) covering how random sampling actually works. The core notebook builds up from probability mass and density functions to inverse-transform sampling, then rejection sampling with an explicit envelope function, deriving and plotting each step. The homework applies Markov chain Monte Carlo to posterior estimation, running multiple chains and comparing their traces and densities to check convergence by eye. This is the probabilistic footing under the later calibrated-model work: isotonic calibration and Brier scores in the World Cup project trace straight back to these exercises.',
+      'Notebooks from a graduate computational statistics course (UMD DATA 606) covering how random sampling actually works. The core notebook builds up from probability mass and density functions to inverse-transform sampling, then rejection sampling with an explicit envelope function, deriving and plotting each step.\n\nThe homework applies Markov chain Monte Carlo to posterior estimation, running multiple chains and comparing their traces and densities to check convergence by eye. This is the probabilistic footing under the later calibrated-model work: isotonic calibration and Brier scores in the World Cup project trace straight back to these exercises.',
     tags: ['Python', 'NumPy', 'Matplotlib', 'Bayesian Statistics'],
     skills: ['Statistics'],
     category: 'Data Science',
@@ -783,7 +788,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 606)',
     icon: 'casino',
     image: 'assets/projects/monte-carlo-notebooks.webp',
-    status: 'research',
     highlights: [
       'Inverse-transform sampling derived from the quantile function and verified against known distributions',
       'Rejection sampling with an explicit envelope, plotted so the acceptance region is visible rather than implied',
@@ -805,7 +809,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'First steps with distributed tools: Dask clients, partitioned dataframes of Tesla market and fundamentals data, Spark comparisons, in-notebook tests.',
     description:
-      'A working notebook from a graduate big data systems course (UMD DATA 605) that was less about the model and entirely about the plumbing. It stands up a local Dask cluster with explicit worker, thread, and memory limits, wraps the connection handling in helper functions, and then, unusually for a notebook, unit-tests those helpers with unittest right between the cells. Tesla price history and fundamentals load through dask.dataframe with lazy evaluation and type conversion, mirroring the same flow discussed for Spark, and a small decision tree at the end closes the train-test loop. The model itself trained on five rows of fundamentals data, which was never the point.',
+      'A working notebook from a graduate big data systems course (UMD DATA 605) that was less about the model and entirely about the plumbing. It stands up a local Dask cluster with explicit worker, thread, and memory limits, wraps the connection handling in helper functions, and then, unusually for a notebook, unit-tests those helpers with unittest right between the cells.\n\nTesla price history and fundamentals load through dask.dataframe with lazy evaluation and type conversion, mirroring the same flow discussed for Spark, and a small decision tree at the end closes the train-test loop. The model itself trained on five rows of fundamentals data, which was never the point.',
     tags: ['Python', 'Dask', 'Spark', 'unittest'],
     category: 'Data Science',
     type: 'coursework',
@@ -813,7 +817,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 605)',
     icon: 'hub',
     image: 'assets/projects/distributed-data-notebooks.webp',
-    status: 'research',
     highlights: [
       'Local Dask cluster configured with explicit workers, threads per worker, and memory limits rather than defaults',
       'Connection-handling helpers wrapped and unit-tested with unittest inside the notebook itself',
@@ -835,7 +838,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'PyTorch notebooks behind the Alzheimer MRI project: CNNs on MNIST, a frozen ResNet50 as a CIFAR10 feature extractor, and t-SNE views of what it learns.',
     description:
-      'The PyTorch homework notebooks from a graduate deep learning course (UMD DATA 612), the direct on-ramp to the Alzheimer MRI final project. The MNIST notebooks build the training loop from scratch (data loaders, network definition, optimization, evaluation) and then reload the trained network to visualize its learned embeddings with t-SNE, where the ten digits separate into clean, nearly disjoint clusters. The feature-extraction homework freezes a pretrained ResNet50, upsamples CIFAR10 images to fit it, harvests penultimate-layer features for train and test sets, and shows via t-SNE how much structure a network trained on ImageNet already imposes on images it has never seen.',
+      'The PyTorch homework notebooks from a graduate deep learning course (UMD DATA 612), the direct on-ramp to the Alzheimer MRI final project. The MNIST notebooks build the training loop from scratch (data loaders, network definition, optimization, evaluation) and then reload the trained network to visualize its learned embeddings with t-SNE, where the ten digits separate into clean, nearly disjoint clusters.\n\nThe feature-extraction homework freezes a pretrained ResNet50, upsamples CIFAR10 images to fit it, harvests penultimate-layer features for train and test sets, and shows via t-SNE how much structure a network trained on ImageNet already imposes on images it has never seen.',
     tags: ['Python', 'PyTorch', 'ResNet', 't-SNE'],
     skills: ['Deep Learning', 'Classification'],
     category: 'Machine Learning',
@@ -844,7 +847,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 612)',
     icon: 'device_hub',
     image: 'assets/projects/deep-learning-notebooks.webp',
-    status: 'research',
     highlights: [
       'MNIST training loop written out in full: loaders, model, loss, optimizer, and evaluation, with hyperparameters surfaced at the top',
       'Trained-model embeddings visualized with t-SNE, showing the ten digits as cleanly separated clusters',
@@ -866,7 +868,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'The first notebooks of my degree: a class-survey analysis and a Celtics box-score win-loss tree, kept as an honest record of where the learning started.',
     description:
-      "The earliest notebooks of the graduate program (UMD DATA 602, first semester), kept unpolished on purpose. The first analyzes a survey of the cohort's interests: reading the CSV, handling missing values, joining tables, and growing a decision tree over interest columns that, in hindsight, mostly memorized 35 classmates. The second pulls Boston Celtics box scores and hits real-world data cleaning immediately, non-breaking space characters hiding in both the values and the column names, before fitting a win-loss decision tree on a season of games and reading it against basketball intuition. Neither is a project so much as a record of first contact with pandas, scikit-learn, and messy data.",
+      "The earliest notebooks of the graduate program (UMD DATA 602, first semester), kept unpolished on purpose. The first analyzes a survey of the cohort's interests: reading the CSV, handling missing values, joining tables, and growing a decision tree over interest columns that, in hindsight, mostly memorized 35 classmates.\n\nThe second pulls Boston Celtics box scores and hits real-world data cleaning immediately, non-breaking space characters hiding in both the values and the column names, before fitting a win-loss decision tree on a season of games and reading it against basketball intuition. Neither is a project so much as a record of first contact with pandas, scikit-learn, and messy data.",
     tags: ['Python', 'Pandas', 'scikit-learn', 'Jupyter'],
     category: 'Data Science',
     type: 'coursework',
@@ -874,7 +876,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 602)',
     icon: 'school',
     image: 'assets/projects/first-semester-notebooks.webp',
-    status: 'research',
     highlights: [
       'First real pandas work: CSV loading, missing-value handling, joins, and grouped aggregation on the class survey',
       'Celtics box-score cleaning surfaced non-breaking space characters in values and column names, a classic messy-data initiation',

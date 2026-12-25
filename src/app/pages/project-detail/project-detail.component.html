@@ -18,8 +18,11 @@
         @if (project.period) {
           <li class="chip">{{ project.period }}</li>
         }
-        <!-- The type, unless the status badge already says it ("Research"). -->
-        @if (typeLabel[project.type] !== statusLabel(project)) {
+        <!-- The type, unless the status badge or the course chip already says it. -->
+        @if (
+          typeLabel[project.type] !== statusLabel(project) &&
+          !(project.type === 'coursework' && project.coursework)
+        ) {
           <li class="chip">{{ typeLabel[project.type] }}</li>
         }
         @if (project.coursework) {
@@ -27,35 +30,10 @@
         }
       </ul>
 
-      <!-- ===== Summary ===== -->
-      <section class="detail-section" aria-labelledby="summary-title">
-        <h2 id="summary-title" class="section-heading">Summary</h2>
-        <p class="summary">{{ project.description }}</p>
-      </section>
-
-      <!-- ===== Results ===== -->
-      @if (project.results?.length) {
-        <section class="detail-section" aria-labelledby="results-title">
-          <h2 id="results-title" class="section-heading">Results</h2>
-          <dl class="result-tiles">
-            @for (result of project.results; track result.label) {
-              <div class="result-tile">
-                <dt>{{ result.label }}</dt>
-                <dd>{{ result.value }}</dd>
-              </div>
-            }
-          </dl>
-          @if (project.resultsNote) {
-            <p class="results-note">
-              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
-                <path
-                  d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
-                />
-              </svg>
-              <span>{{ project.resultsNote }}</span>
-            </p>
-          }
-        </section>
+      <!-- ===== What it is, then what came of it ===== -->
+      <p class="lede">{{ project.shortDescription }}</p>
+      @if (project.outcome) {
+        <p class="outcome">{{ project.outcome }}</p>
       }
 
       <!-- ===== Actions: live site, report, code ===== -->
@@ -129,13 +107,53 @@
           }
         </div>
       }
+
+      <!-- ===== Posts about the project ===== -->
+      @if (posts.length) {
+        <section class="detail-section" aria-labelledby="posts-title">
+          <h2 id="posts-title" class="section-heading">Written about this project</h2>
+          <ul class="post-links">
+            @for (post of posts; track post.slug) {
+              <li>
+                <a [routerLink]="['/blog', post.slug]">{{ post.title }}</a>
+                <time [attr.datetime]="post.date">{{ post.date | date: 'MMM d, y' }}</time>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <!-- ===== Results ===== -->
+      @if (project.results?.length) {
+        <section class="detail-section" aria-labelledby="results-title">
+          <h2 id="results-title" class="section-heading">Results</h2>
+          <dl class="result-tiles">
+            @for (result of project.results; track result.label) {
+              <div class="result-tile">
+                <dt>{{ result.label }}</dt>
+                <dd>{{ result.value }}</dd>
+              </div>
+            }
+          </dl>
+          @if (project.resultsNote) {
+            <p class="results-note">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <path
+                  d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
+                />
+              </svg>
+              <span>{{ project.resultsNote }}</span>
+            </p>
+          }
+        </section>
+      }
     </div>
 
     <!-- ===== Live explorer or screenshot (wider than the text) ===== -->
     @if (project.liveEmbed) {
       <section class="detail-section wide" aria-labelledby="explorer-title">
         <h2 id="explorer-title" class="section-heading">
-          {{ project.liveEmbed === 'world-cup-summary' ? 'Final snapshot' : 'Explore the results' }}
+          {{ project.liveEmbed === 'world-cup-summary' ? 'Forecast and result' : 'Explore the results' }}
         </h2>
         <!-- Loaded when scrolled into view, so the charts stay out of the first load. -->
         @defer (on viewport) {
@@ -165,6 +183,7 @@
       <section class="detail-section wide">
         <div class="screenshot">
           <app-zoomable-image
+            [style.max-width.px]="figureWidth"
             [src]="project.image"
             [alt]="project.imageAlt ?? project.title + ' screenshot'"
           />
@@ -173,6 +192,18 @@
     }
 
     <div class="prose">
+      <!-- ===== Overview ===== -->
+      @if (overview.length) {
+        <section class="detail-section" aria-labelledby="overview-title">
+          <h2 id="overview-title" class="section-heading">Overview</h2>
+          <div class="overview">
+            @for (paragraph of overview; track $index) {
+              <p>{{ paragraph }}</p>
+            }
+          </div>
+        </section>
+      }
+
       <!-- ===== What I built ===== -->
       @if (project.highlights?.length) {
         <section class="detail-section" aria-labelledby="built-title">
@@ -254,6 +285,10 @@
           }
         </ul>
       </section>
+
+      <!-- ===== Contact ===== -->
+      <!-- Left out of the search index, or every case study would match "email". -->
+      <app-contact-card class="detail-section" data-pagefind-ignore />
 
       <!-- ===== Previous and next ===== -->
       @if (previous || next) {

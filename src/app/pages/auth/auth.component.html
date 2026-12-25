@@ -12,7 +12,7 @@
       <!-- Sign in -->
       @if (mode === 'login') {
         <div class="form-section">
-          <h1 class="auth-title">Sign in</h1>
+          <h1 class="auth-title" tabindex="-1">Sign in</h1>
           <p class="auth-subtitle">Accounts are by invitation.</p>
           @if (formError || (submitted && loginForm.invalid)) {
             <div #errorSummary class="error-summary" role="alert" tabindex="-1">
@@ -85,7 +85,7 @@
           </form>
           @if (resetByEmail) {
             <p class="auth-toggle-text">
-              <button type="button" class="link-button" (click)="setMode('forgot')">
+              <button type="button" class="link-button" (click)="openPanel('forgot')">
                 Forgot your password?
               </button>
             </p>
@@ -93,7 +93,7 @@
           @if (registrationOpen) {
             <p class="auth-toggle-text">
               Have an invitation?
-              <button type="button" class="link-button" (click)="setMode('register')">
+              <button type="button" class="link-button" (click)="openPanel('register')">
                 Create your account
               </button>
             </p>
@@ -104,7 +104,7 @@
       <!-- Create account (only while registration is open) -->
       @if (mode === 'register') {
         <div class="form-section">
-          <h1 class="auth-title">Create your account</h1>
+          <h1 class="auth-title" tabindex="-1">Create your account</h1>
           <p class="auth-subtitle">Use the email address your invitation was sent to.</p>
           @if (formError || (submitted && registerForm.invalid)) {
             <div #errorSummary class="error-summary" role="alert" tabindex="-1">
@@ -244,7 +244,7 @@
           </form>
           <p class="auth-toggle-text">
             Already have an account?
-            <button type="button" class="link-button" (click)="setMode('login')">Sign in</button>
+            <button type="button" class="link-button" (click)="openPanel('login')">Sign in</button>
           </p>
         </div>
       }
@@ -252,9 +252,9 @@
       <!-- Ask for a reset link by email -->
       @if (mode === 'forgot') {
         <div class="form-section">
-          <h1 class="auth-title">Reset your password</h1>
+          <h1 class="auth-title" tabindex="-1">Reset your password</h1>
           @if (forgotSent) {
-            <p class="auth-subtitle" role="status">
+            <p class="auth-subtitle" role="status" tabindex="-1">
               If that address has an account, a reset link is on its way. It works once, for 30
               minutes.
             </p>
@@ -300,7 +300,7 @@
             </form>
           }
           <p class="auth-toggle-text">
-            <button type="button" class="link-button" (click)="setMode('login')">
+            <button type="button" class="link-button" (click)="openPanel('login')">
               Back to sign in
             </button>
           </p>
@@ -310,17 +310,27 @@
       <!-- Choose a new password, from a reset link -->
       @if (mode === 'reset') {
         <div class="form-section">
-          <h1 class="auth-title">Choose a new password</h1>
+          <h1 class="auth-title" tabindex="-1">Choose a new password</h1>
           @if (resetDone) {
-            <p class="auth-subtitle" role="status">
+            <p class="auth-subtitle" role="status" tabindex="-1">
               Password changed. Every device was signed out; sign in with the new password.
             </p>
-            <button type="button" class="btn-primary auth-submit" (click)="setMode('login')">
+            <button type="button" class="btn-primary auth-submit" (click)="openPanel('login')">
               Sign in
             </button>
           } @else if (!resetToken) {
             <p class="auth-subtitle">
               This reset link is incomplete. Copy the whole link, or ask for a new one.
+            </p>
+            @if (resetByEmail) {
+              <button type="button" class="btn-primary auth-submit" (click)="openPanel('forgot')">
+                Ask for a new link
+              </button>
+            }
+            <p class="auth-toggle-text">
+              <button type="button" class="link-button" (click)="openPanel('login')">
+                Back to sign in
+              </button>
             </p>
           } @else {
             <p class="auth-subtitle">

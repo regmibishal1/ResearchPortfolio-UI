@@ -90,6 +90,12 @@ export class WorldCupComponent implements OnInit {
   reportCard: ReportCard | null = null
   scenarios: Scenarios | null = null
   retro: Retrospective | null = null
+  /**
+   * True from the moment an earlier snapshot is picked until its grades,
+   * what-if matches and wrap-up answer. The last snapshot's are still held
+   * then, and must not be shown under the new date.
+   */
+  analyticsLoading = false
   private latestReportCard: ReportCard | null = null
   private latestScenarios: Scenarios | null = null
   private latestRetro: Retrospective | null = null
@@ -252,6 +258,15 @@ export class WorldCupComponent implements OnInit {
     return locked >= 72
   }
 
+  /**
+   * Whether the picked snapshot is the finished tournament. Only the last one
+   * can be, so an earlier date never counts, even while the last snapshot's
+   * wrap-up is still held because its own has not answered yet.
+   */
+  get complete(): boolean {
+    return this.isLatestDate && !!this.retro?.complete
+  }
+
   get hasScenarios(): boolean {
     return (this.scenarios?.matches.length ?? 0) > 0
   }
@@ -261,21 +276,25 @@ export class WorldCupComponent implements OnInit {
     this.rebuildLockedMatchesForDate()
     if (this.isLatestDate) {
       this.bracketLoading = false
+      this.analyticsLoading = false
       if (this.latestBracket) {
         this.bracket = this.latestBracket
       }
       this.applyAnalytics(this.latestReportCard, this.latestScenarios, this.latestRetro)
     } else {
+      this.analyticsLoading = true
       this.fetchHistoricalBracket()
       this.fetchHistoricalAnalytics()
     }
     this.writeUrl()
   }
 
+  /** The button that calls this goes away with it, so focus moves to the picker. */
   resetToLatest(): void {
     if (this.availableDates.length > 0) {
       this.selectedDate = this.availableDates[0]
       this.onDateChange()
+      document.getElementById('snapshot-date')?.focus()
     }
   }
 
@@ -314,6 +333,7 @@ export class WorldCupComponent implements OnInit {
       // A slow response for a date the user has already navigated away
       // from must not clobber the current view.
       if (this.selectedDate !== date) return
+      this.analyticsLoading = false
       this.applyAnalytics(
         report?.report_card ?? null,
         whatIf?.scenarios ?? null,
@@ -381,9 +401,13 @@ export class WorldCupComponent implements OnInit {
   }
 
   private rebuildLockedMatchesForDate(): void {
-    this.lockedMatchesForDate = this.selectedDate
+    const dated = this.selectedDate
       ? this.enrichedMatches.filter((m) => m.match_date <= this.selectedDate)
       : this.enrichedMatches
+    // A snapshot made during a match day had not locked that day's later
+    // matches. The list runs oldest first, so the snapshot's own count ends it.
+    const locked = this.lockedCountForDate
+    this.lockedMatchesForDate = locked > 0 && locked < dated.length ? dated.slice(0, locked) : dated
   }
 
   // History index
@@ -431,7 +455,7 @@ export class WorldCupComponent implements OnInit {
 
   /** The tabs shown for the selected snapshot, in order. */
   get tabs(): { slug: string; label: string }[] {
-    const complete = !!this.retro?.complete
+    const complete = this.complete
     const tabs = [
       complete ? { slug: 'wrap-up', label: 'Wrap-up' } : { slug: 'standings', label: 'Standings' },
       { slug: 'bracket', label: 'Bracket' },
@@ -464,6 +488,21 @@ export class WorldCupComponent implements OnInit {
     return v?.pre_tournament_favorite && v.pre_tournament_favorite_pct != null
       ? { team: v.pre_tournament_favorite, pct: v.pre_tournament_favorite_pct }
       : null
+  }
+
+  /** The champion's title odds in the last snapshot before the final. */
+  get finalEvePct(): number | null {
+    const champion = this.retro?.podium?.champion
+    if (!champion) return null
+    return this.historyIndex.get(this.availableDates[1])?.get(champion)?.winner ?? null
+  }
+
+  /** The team with the highest title odds in the snapshot the bracket is from. */
+  get topOdds(): { team: string; pct: number } | null {
+    // While a newly picked snapshot loads, the bracket is still the last one's.
+    if (!this.leaderboard.length || this.bracket?.as_of_date !== this.selectedDate) return null
+    const top = this.leaderboard.reduce((a, b) => (b.winner_pct > a.winner_pct ? b : a))
+    return { team: top.team, pct: top.winner_pct }
   }
 
   onRoundChange(round: BracketRound): void {

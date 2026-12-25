@@ -68,6 +68,12 @@ describe('PROJECTS ordering', () => {
     expect(statusText(worldCup)).toBe('Final results')
   })
 
+  it('never badges class notebooks as research', () => {
+    const coursework = PROJECTS.filter((p) => p.type === 'coursework')
+    expect(coursework.length).toBe(5)
+    for (const p of coursework) expect(p.status).withContext(p.id).not.toBe('research')
+  })
+
   it('excludes hidden entries from the exported list', () => {
     for (const p of PROJECTS) {
       expect(p.hidden).withContext(`'${p.id}' is hidden and should not export`).toBeFalsy()
@@ -113,6 +119,19 @@ describe('PROJECTS ordering', () => {
     for (const p of PROJECTS) {
       for (const src of [p.image, p.architecture].filter((x): x is string => !!x)) {
         expect(IMAGE_SIZES[src]).withContext(`${p.id}: ${src}`).toBeDefined()
+      }
+    }
+  })
+
+  it('writes each description as one to three paragraphs', () => {
+    for (const p of PROJECTS) {
+      const paragraphs = p.description.split('\n\n')
+      expect(paragraphs.length).withContext(p.id).toBeLessThanOrEqual(3)
+      for (const text of paragraphs) {
+        expect(text).withContext(p.id).toBe(text.trim())
+        expect(text)
+          .withContext(p.id)
+          .toMatch(/^\S.*[.?]$/)
       }
     }
   })

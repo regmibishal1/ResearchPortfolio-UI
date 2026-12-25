@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnChanges, input, model } from '@angular/core'
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnChanges,
+  SimpleChanges,
+  input,
+  model,
+} from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { BracketResponse, MatchDetail } from '../../../services/world-cup.service'
 
@@ -11,6 +18,24 @@ export interface BracketSlot {
   teams: string[]
   detail: MatchDetail | null
   winner: string | null
+}
+
+/** One line of a match's "Why?" panel. */
+interface FactorRow {
+  label: string
+  value: string
+  favors: string
+}
+
+/** Names too long for the nine narrow columns of the wide bracket. */
+const SHORT_NAMES: Record<string, string> = {
+  'Bosnia and Herzegovina': 'Bosnia',
+  'Czech Republic': 'Czechia',
+  'New Zealand': 'N. Zealand',
+  'Saudi Arabia': 'S. Arabia',
+  'South Africa': 'S. Africa',
+  'South Korea': 'S. Korea',
+  'United States': 'USA',
 }
 
 interface BracketColumn {
@@ -45,10 +70,16 @@ export class WcBracketComponent implements OnChanges {
     team: string
     pct: number
   } | null>(null)
+  /** The team with the highest title odds in this snapshot, which the bracket's one path may not follow. */
+  readonly topOdds = input<{
+    team: string
+    pct: number
+  } | null>(null)
   /** Two-way: the parent keeps it in the URL. */
   readonly round = model<BracketRound>('final')
 
   readonly rounds = BRACKET_ROUNDS
+  readonly shortNames = SHORT_NAMES
 
   left: BracketColumn[] = []
   right: BracketColumn[] = []
@@ -59,8 +90,8 @@ export class WcBracketComponent implements OnChanges {
 
   private openFactors = new Set<string>()
 
-  ngOnChanges(): void {
-    this.build(this.bracket())
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['bracket']) this.build(this.bracket())
   }
 
   get roundLabel(): string {
@@ -88,13 +119,28 @@ export class WcBracketComponent implements OnChanges {
     else this.openFactors.add(slot.key)
   }
 
-  formatFactorValue(feature: string, value: number): string {
-    if (feature === 'is_neutral') return value >= 0.5 ? 'neutral site' : 'host advantage'
-    const sign = value > 0 ? '+' : ''
-    if (feature === 'form_diff') return `${sign}${(value * 100).toFixed(0)}%`
-    if (feature === 'goals_form_diff') return `${sign}${value.toFixed(2)}`
-    if (Math.abs(value) >= 10) return `${sign}${value.toFixed(0)}`
-    return `${sign}${value.toFixed(1)}`
+  factorRows(detail: MatchDetail): FactorRow[] {
+    return (detail.top_factors ?? []).map((f) => {
+      const favors = f.favors ? `favors ${f.favors}` : 'even'
+      if (f.feature === 'is_neutral') {
+        // A neutral site helps neither side, whatever way it moved the odds.
+        return f.value >= 0.5
+          ? { label: 'No home advantage', value: '', favors: '' }
+          : { label: 'Home advantage', value: '', favors }
+      }
+      // Every other input is the first team's figure minus the second's, so
+      // the gap is shown next to the team that has it.
+      const ahead = f.value > 0 ? detail.teams[0] : detail.teams[1]
+      const gap = this.formatGap(f.feature, Math.abs(f.value))
+      return { label: f.label, value: f.value ? `${ahead} ${gap}` : 'level', favors }
+    })
+  }
+
+  private formatGap(feature: string, gap: number): string {
+    if (feature === 'elo_diff') return `+${gap.toFixed(gap >= 10 ? 0 : 1)} Elo`
+    if (feature === 'form_diff') return `+${(gap * 100).toFixed(0)}%`
+    if (feature === 'goals_form_diff') return `+${gap.toFixed(2)}`
+    return `+${gap.toFixed(gap >= 10 ? 0 : 1)}`
   }
 
   private build(b: BracketResponse): void {

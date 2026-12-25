@@ -45,7 +45,7 @@
 
   <rect x="520" y="300" width="180" height="66" rx="10" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1.5"/>
   <text x="610" y="327" fill="#f0f0f5" font-size="14" font-weight="600" text-anchor="middle">Prediction pipeline</text>
-  <text x="610" y="347" fill="#8b8ba5" font-size="11" text-anchor="middle">daily Monte Carlo run</text>
+  <text x="610" y="347" fill="#8b8ba5" font-size="11" text-anchor="middle">Monte Carlo runs, 2026</text>
 
   <!-- Flows -->
   <line x1="160" y1="200" x2="238" y2="142" stroke="#8b8ba5" stroke-width="1.5" marker-end="url(#arrow)"/>

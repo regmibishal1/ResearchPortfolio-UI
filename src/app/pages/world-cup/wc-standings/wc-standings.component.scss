@@ -51,6 +51,12 @@
   }
 }
 
+// Three short columns: no sideways scroll, and no wide gaps between them.
+.table-scroll .standings-final {
+  min-width: 0;
+  max-width: 640px;
+}
+
 .winner-cell {
   position: relative;
   min-width: 7rem;

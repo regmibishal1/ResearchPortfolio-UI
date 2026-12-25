@@ -1,10 +1,15 @@
 import { ChangeDetectorRef } from '@angular/core'
-import { TestBed } from '@angular/core/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
-import { of } from 'rxjs'
+import { NEVER, of } from 'rxjs'
 import { WorldCupComponent } from './world-cup.component'
 import { SeoService } from '../../services/seo.service'
-import { HistoryStage, TeamRow, WorldCupService } from '../../services/world-cup.service'
+import {
+  BracketResponse,
+  HistoryStage,
+  TeamRow,
+  WorldCupService,
+} from '../../services/world-cup.service'
 
 // The constructor only sets page metadata, so the component can be built
 // directly (inside an injection context, with stub services) to exercise its
@@ -181,5 +186,287 @@ describe('WorldCupComponent standings for a snapshot', () => {
     ;(cmp as unknown as Internals).rebuildLeaderboard()
 
     expect(cmp.standingsSort).toEqual({ key: 'winner_pct', asc: true })
+  })
+})
+
+describe('WorldCupComponent page', () => {
+  const NEWEST = '2026-07-19'
+  const EARLIER = '2026-07-05'
+
+  const history = (stage: string) => ({
+    tournament_key: '2026',
+    stage,
+    series: [
+      { team: 'Spain', values: [14, 100] },
+      { team: 'France', values: [27, 0] },
+    ].map(({ team: name, values }) => ({
+      team: name,
+      points: [EARLIER, NEWEST].map((as_of_date, i) => ({
+        as_of_date,
+        label: null,
+        n_played_matches_locked: [91, 104][i],
+        value: values[i],
+      })),
+    })),
+  })
+
+  const bracket = (as_of_date: string, champion: string): BracketResponse => ({
+    run_id: 1,
+    as_of_date,
+    tournament_key: '2026',
+    group_winners: {},
+    best_thirds: [],
+    r32: [],
+    r16: [],
+    qf: [],
+    sf: [],
+    final_pair: ['Spain', 'France'],
+    champion,
+    match_details: null,
+  })
+
+  const scenarios = {
+    as_of_date: EARLIER,
+    matches: [
+      {
+        round: 'Final',
+        teams: ['Spain', 'France'],
+        p_win: [40, 60],
+        n_sims: 1000,
+        if_wins: { Spain: [{ team: 'Spain', winner_pct: 20 }], France: [] },
+      },
+    ],
+  }
+
+  async function open(
+    query: Record<string, string>,
+    overrides: Record<string, unknown> = {}
+  ): Promise<ComponentFixture<WorldCupComponent>> {
+    const wc = {
+      getLatest: () =>
+        of({
+          run: { as_of_date: NEWEST, n_simulations: 2000000, n_played_matches_locked: 104 },
+          leaderboard: [team('Spain', 100, 2150), team('France', 0, 2100)],
+        }),
+      getBracket: (opts: { as_of_date?: string } = {}) =>
+        of(opts.as_of_date ? bracket(opts.as_of_date, 'Spain') : bracket(NEWEST, 'Spain')),
+      getPlayedMatches: () => of({ matches: [] }),
+      getReportCard: () => of(null),
+      getScenarios: (opts: { as_of_date?: string } = {}) =>
+        of(opts.as_of_date ? { scenarios } : null),
+      getRetrospective: (opts: { as_of_date?: string } = {}) =>
+        of({
+          retrospective: {
+            as_of_date: NEWEST,
+            complete: !opts.as_of_date,
+            podium: { champion: 'Spain', runner_up: 'France', third_place: null },
+          },
+        }),
+      getHistory: ({ stage }: { stage: string }) => of(history(stage)),
+      ...overrides,
+    }
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: SeoService, useValue: { setPage: () => {} } },
+        { provide: WorldCupService, useValue: wc },
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },
+        },
+      ],
+    })
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    const fixture = TestBed.createComponent(WorldCupComponent)
+
+    fixture.detectChanges()
+    await fixture.whenStable()
+    return fixture
+  }
+
+  const el = (fixture: ComponentFixture<WorldCupComponent>) => fixture.nativeElement as HTMLElement
+
+  it('states the outcome without waiting for the data, as in the prerendered page', async () => {
+    const page = el(await open({}, { getLatest: () => NEVER }))
+    expect(page.textContent).toContain('Loading predictions')
+    expect(page.querySelector('.hero-result')?.textContent).toContain('Spain won')
+  })
+
+  it('measures what-if changes against the odds of the picked snapshot', async () => {
+    const fixture = await open({ date: EARLIER, tab: 'what-if' })
+    const cells = el(fixture).querySelectorAll('.scenario-table tbody td')
+    expect(Array.from(cells).map((c) => c.textContent?.trim())).toEqual([
+      '1',
+      'Spain',
+      '20.0%',
+      '+6.0',
+    ])
+  })
+
+  it('shows the date and match count of the picked snapshot in the header', async () => {
+    const pills = (fixture: ComponentFixture<WorldCupComponent>) =>
+      Array.from(el(fixture).querySelectorAll('.hero-meta dd')).map((d) => d.textContent?.trim())
+
+    const fixture = await open({ date: EARLIER })
+    expect(pills(fixture)).toEqual(['July 5, 2026', '91'])
+
+    ;(el(fixture).querySelector('.snapshot-bar button') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(pills(fixture)).toEqual(['July 19, 2026', '2,000,000', '104'])
+  })
+
+  it('never lists how far teams got while an earlier snapshot is still loading', async () => {
+    // The wrap-up for the earlier date has not answered, so the final one is still held.
+    const fixture = await open(
+      {},
+      {
+        getRetrospective: (opts: { as_of_date?: string } = {}) =>
+          opts.as_of_date
+            ? NEVER
+            : of({
+                retrospective: {
+                  as_of_date: NEWEST,
+                  complete: true,
+                  podium: { champion: 'Spain', runner_up: 'France', third_place: null },
+                },
+              }),
+      }
+    )
+    expect(el(fixture).querySelector('#standings-title')!.textContent).toContain('Final standings')
+
+    const picker = el(fixture).querySelector('#snapshot-date') as HTMLSelectElement
+    picker.value = EARLIER
+    picker.dispatchEvent(new Event('change'))
+    fixture.detectChanges()
+
+    expect(el(fixture).querySelector('#standings-title')!.textContent!.trim()).toBe('Standings')
+    expect(el(fixture).querySelector('.standings-table')!.textContent).not.toContain('Group stage')
+    // Nor is the page still the wrap-up of the finished tournament.
+    expect(el(fixture).querySelector('[role="tab"]')!.textContent!.trim()).toBe('Standings')
+    expect(el(fixture).querySelector('app-wc-wrap-up')).toBeNull()
+  })
+
+  // The answers for an earlier date that never come, so the last snapshot's are still held.
+  const pending = {
+    getReportCard: (opts: { as_of_date?: string } = {}) => (opts.as_of_date ? NEVER : of(null)),
+    getScenarios: (opts: { as_of_date?: string } = {}) =>
+      opts.as_of_date ? NEVER : of({ scenarios }),
+    getRetrospective: (opts: { as_of_date?: string } = {}) =>
+      opts.as_of_date
+        ? NEVER
+        : of({
+            retrospective: {
+              as_of_date: NEWEST,
+              complete: true,
+              podium: { champion: 'Spain', runner_up: 'France', third_place: null },
+            },
+          }),
+  }
+
+  async function pickEarlier(fixture: ComponentFixture<WorldCupComponent>): Promise<void> {
+    const picker = el(fixture).querySelector('#snapshot-date') as HTMLSelectElement
+    picker.value = EARLIER
+    picker.dispatchEvent(new Event('change'))
+    fixture.detectChanges()
+    await fixture.whenStable()
+    fixture.detectChanges()
+  }
+
+  it('does not call the bracket complete while an earlier snapshot is still loading', async () => {
+    const fixture = await open({ tab: 'bracket' }, pending)
+    expect(el(fixture).querySelector('.panel-intro')!.textContent).toContain('completed bracket')
+
+    await pickEarlier(fixture)
+
+    const intro = el(fixture).querySelector('.panel-intro')!.textContent
+    expect(intro).not.toContain('completed bracket')
+    expect(intro).toContain('Showing the bracket as of')
+  })
+
+  it('holds back the grades of the last snapshot while an earlier one is still loading', async () => {
+    const fixture = await open({ tab: 'grades' }, pending)
+    expect(el(fixture).querySelector('app-wc-grades')).not.toBeNull()
+
+    await pickEarlier(fixture)
+
+    expect(el(fixture).querySelector('app-wc-grades')).toBeNull()
+    expect(
+      el(fixture).querySelector('mat-tab-body.mat-mdc-tab-body-active')!.textContent
+    ).toContain('Loading snapshot')
+  })
+
+  it('shows the grades again once the earlier snapshot has answered', async () => {
+    const fixture = await open({ tab: 'grades' })
+    await pickEarlier(fixture)
+    expect(el(fixture).querySelector('app-wc-grades')).not.toBeNull()
+    expect(fixture.componentInstance.analyticsLoading).toBeFalse()
+  })
+
+  it('lists only the matches a snapshot had locked, not all played by the end of its day', async () => {
+    const match = (match_date: string, home_team: string, away_team: string) => ({
+      match_date,
+      home_team,
+      away_team,
+      home_score: 1,
+      away_score: 0,
+      group_name: null,
+    })
+    const fixture = await open(
+      { date: EARLIER },
+      {
+        getPlayedMatches: () =>
+          of({
+            matches: [
+              ...Array.from({ length: 90 }, (_, i) =>
+                match('2026-07-01', `Home ${i}`, `Away ${i}`)
+              ),
+              match(EARLIER, 'Brazil', 'Norway'),
+              // Kicked off after the snapshot was made.
+              match(EARLIER, 'Mexico', 'England'),
+              match('2026-07-06', 'Portugal', 'Spain'),
+            ],
+          }),
+      }
+    )
+    const listed = fixture.componentInstance.lockedMatchesForDate
+    expect(fixture.componentInstance.lockedCountForDate).toBe(91)
+    expect(listed.length).toBe(91)
+    expect(listed.at(-1)!.home_team).toBe('Brazil')
+  })
+
+  it("reads the champion's odds before the final from the history", async () => {
+    const fixture = await open({})
+    expect(fixture.componentInstance.finalEvePct).toBe(14)
+  })
+
+  it('hands the bracket the team with the highest title odds in the picked snapshot', async () => {
+    // The bracket stub has Spain winning; France leads the odds on this date.
+    const fixture = await open({ date: EARLIER, tab: 'bracket' })
+    expect(fixture.componentInstance.topOdds).toEqual({ team: 'France', pct: 27 })
+    expect(el(fixture).querySelector('.path-note')?.textContent).toContain('France (27.0%)')
+
+    // Until the new snapshot's bracket arrives, the one on screen is the old one.
+    fixture.componentInstance.bracket = bracket(NEWEST, 'Spain')
+    expect(fixture.componentInstance.topOdds).toBeNull()
+  })
+
+  it('says the odds chart is the same for every snapshot when an earlier one is picked', async () => {
+    const note = 'covers every snapshot to the final'
+    expect(el(await open({ date: EARLIER, tab: 'odds' })).textContent).toContain(note)
+    TestBed.resetTestingModule()
+    expect(el(await open({ tab: 'odds' })).textContent).not.toContain(note)
+  })
+
+  it('moves focus to the snapshot picker when the button back to the final goes away', async () => {
+    const fixture = await open({ date: EARLIER })
+    const button = el(fixture).querySelector('.snapshot-bar button') as HTMLButtonElement
+    button.focus()
+    button.click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+
+    expect(el(fixture).querySelector('.snapshot-bar button')).toBeNull()
+    expect(document.activeElement?.id).toBe('snapshot-date')
   })
 })

@@ -40,7 +40,7 @@ describe('WcWhatIfComponent', () => {
     fixture.detectChanges()
   })
 
-  it('starts each match on its first team and measures the change against the current odds', () => {
+  it('starts each match on its first team and measures the change against the snapshot odds', () => {
     const [view] = cmp.views()
     expect(view.pick).toBe('Spain')
     expect(view.rows).toEqual([
@@ -49,7 +49,7 @@ describe('WcWhatIfComponent', () => {
     ])
   })
 
-  it('counts a team with no current odds as starting from zero', () => {
+  it('counts a team with no odds in the snapshot as starting from zero', () => {
     cmp.pickSide(0, 'France')
     expect(cmp.views()[0].rows[0]).toEqual({ team: 'France', winner_pct: 35, delta: 35 })
   })

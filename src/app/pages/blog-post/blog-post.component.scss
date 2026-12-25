@@ -184,12 +184,15 @@
   }
 }
 
-// Figures may break out of the text column to 900px on wide screens.
+// On wide screens figures may break out of the text column to 900px, but
+// only in a post without a contents rail: the gap beside the rail is narrower.
 .body-figure {
   margin: var(--space-6) 0;
 
-  @include bp.up(bp.$lg) {
-    margin-inline: -90px;
+  .post-page:not(.has-toc) & {
+    @include bp.up(bp.$lg) {
+      margin-inline: -90px;
+    }
   }
 
   app-zoomable-image {

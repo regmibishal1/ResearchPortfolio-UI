@@ -64,6 +64,7 @@ export class AuthComponent {
 
   private cdr = inject(ChangeDetectorRef)
   private injector = inject(Injector)
+  private host = inject<ElementRef<HTMLElement>>(ElementRef)
   // Runs after each request's next/error handler, so one call re-renders
   // whatever they changed.
   private settle = () => {
@@ -109,6 +110,25 @@ export class AuthComponent {
   private readResetToken() {
     captureResetToken()
     this.resetToken = takeResetToken()
+  }
+
+  /**
+   * Shows another panel at the visitor's request. The control they pressed
+   * goes away with the old panel, so focus moves to the new panel's heading.
+   */
+  openPanel(mode: Mode) {
+    this.setMode(mode)
+    this.focusAfterRender('.auth-title')
+  }
+
+  /**
+   * Moves focus to what replaced the control that had it. Without this the
+   * focus falls back to the page body, and a screen reader says nothing.
+   */
+  private focusAfterRender(selector: string) {
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus(), {
+      injector: this.injector,
+    })
   }
 
   setMode(mode: Mode) {
@@ -163,7 +183,11 @@ export class AuthComponent {
       .forgotPassword(this.forgotEmail.trim(), this.turnstileToken || undefined)
       .pipe(finalize(this.settle))
       .subscribe({
-        next: () => (this.forgotSent = true),
+        next: () => {
+          this.forgotSent = true
+          // The form is replaced by the outcome, which is what should be read out.
+          this.focusAfterRender('[role="status"]')
+        },
         error: (error: Error) => this.showError(error.message),
       })
   }
@@ -183,6 +207,7 @@ export class AuthComponent {
           this.resetDone = true
           this.newPassword = ''
           this.confirmPassword = ''
+          this.focusAfterRender('[role="status"]')
         },
         error: (error: Error) => this.showError(error.message),
       })

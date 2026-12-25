@@ -127,6 +127,28 @@ describe('ResumeComponent', () => {
     expect(el.querySelector('.picked-dot, .filter-clear, .match')).toBeNull()
   })
 
+  it('jumps to the first match on request, and only when the page has one', () => {
+    const button = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('.filter-result button')].find((b) =>
+        b.textContent!.includes('Show first match')
+      )
+    expect(button()).toBeUndefined()
+
+    findChip('Python').click()
+    fixture.detectChanges()
+    const first = el.querySelector<HTMLElement>('.match')!
+    const scroll = spyOn(first, 'scrollIntoView')
+    expect(scroll).not.toHaveBeenCalled()
+    button()!.click()
+    expect(scroll).toHaveBeenCalled()
+    expect(document.activeElement).toBe(first)
+    // The status is read out on every change; the button is not part of it.
+    expect(button()!.closest('[aria-live]')).toBeNull()
+
+    component.selected = 'a skill nobody used'
+    expect(component.hasMatch).toBeFalse()
+  })
+
   it('moves between tabs with the arrow keys', () => {
     const first = el.querySelector<HTMLButtonElement>('.skill-tab')!
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }))

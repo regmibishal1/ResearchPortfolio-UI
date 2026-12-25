@@ -376,35 +376,3 @@
   font-size: var(--fs-micro);
   font-weight: 600;
 }
-
-// ===== Contact =====
-.contact-card {
-  padding: var(--space-7) var(--space-6);
-  border-radius: var(--radius-lg);
-  text-align: center;
-
-  @include bp.down(bp.$sm) {
-    padding: var(--space-6) var(--space-4);
-  }
-}
-
-.contact-title {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-h2);
-  line-height: var(--lh-h2);
-}
-
-.contact-intro {
-  margin: 0 0 var(--space-5);
-  color: var(--text-secondary);
-}
-
-.contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}

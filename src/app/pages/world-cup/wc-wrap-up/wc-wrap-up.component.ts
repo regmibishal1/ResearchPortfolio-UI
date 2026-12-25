@@ -13,6 +13,12 @@ import { accuracyPct, pct } from '../wc-format'
 })
 export class WcWrapUpComponent {
   readonly retro = input.required<Retrospective>()
+  /**
+   * The champion's odds in the last snapshot before the final, from the
+   * history. The wrap-up's own figure is already rounded to two places
+   * (60.949 arrives as 60.95) and would round up a second time.
+   */
+  readonly finalEvePct = input<number | null>(null)
 
   readonly pct = pct
   readonly accuracyPct = accuracyPct

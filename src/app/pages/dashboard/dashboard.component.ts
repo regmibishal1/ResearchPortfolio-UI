@@ -8,11 +8,12 @@ import { experienceLabel } from '../../data/experience'
 import { SUMMARY } from '../../data/resume'
 import { NOW, NowNote } from '../../data/now'
 import { WorkCardComponent } from '../../shared/work-card/work-card.component'
+import { ContactCardComponent } from '../../shared/contact-card/contact-card.component'
 import { projectSrcset } from '../../shared/project-srcset'
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterModule, DatePipe, WorkCardComponent],
+  imports: [RouterModule, DatePipe, WorkCardComponent, ContactCardComponent],
   templateUrl: './dashboard.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './dashboard.component.scss',

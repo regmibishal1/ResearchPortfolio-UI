@@ -50,6 +50,15 @@
     margin-right: var(--space-2);
   }
 
+  // On phones the list wraps, and a dot would start the second line.
+  @include bp.down(bp.$sm) {
+    column-gap: var(--space-4);
+
+    li + li::before {
+      content: none;
+    }
+  }
+
   a {
     color: var(--text-primary);
     text-decoration: underline;
@@ -154,15 +163,16 @@
 
 .filter-result {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   column-gap: var(--space-3);
   min-height: 36px;
   margin-top: var(--space-2);
 }
 
-.filter-clear {
+.filter-action {
   min-height: 36px;
-  padding: 0 var(--space-1);
+  padding: 0;
   border: 0;
   background: none;
   color: var(--accent-gold);
@@ -172,6 +182,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 .filter-status {

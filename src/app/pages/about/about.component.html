@@ -143,26 +143,5 @@
   </section>
 
   <!-- ===== Contact ===== -->
-  <section class="about-section contact" id="contact" aria-labelledby="contact-title">
-    <div class="contact-card surface">
-      <h2 id="contact-title" class="contact-title">Let's connect</h2>
-      <p class="contact-intro">Open to new opportunities and interesting problems.</p>
-      <ul class="contact-links">
-        @for (link of contactLinks; track link.label) {
-          <li>
-            <a
-              class="btn-secondary btn-md"
-              [href]="link.url"
-              [attr.target]="link.external ? '_blank' : null"
-              [attr.rel]="link.external ? 'noopener noreferrer' : null"
-            >
-              <app-icon [name]="link.icon" />
-              {{ link.label }}
-            </a>
-          </li>
-        }
-        <li><app-copy-email /></li>
-      </ul>
-    </div>
-  </section>
+  <app-contact-card class="about-section" />
 </div>

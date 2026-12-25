@@ -23,8 +23,11 @@
         aria-controls="search-results"
         autocomplete="off"
         spellcheck="false"
+        enterkeyhint="go"
         [value]="query"
         (input)="onInput(input.value)"
+        (keydown.enter)="followFirst($event)"
+        (keydown.arrowdown)="moveFocus($event, 0)"
       />
       <button type="button" class="search-close" aria-label="Close search" (click)="close()">
         <app-icon name="close" />
@@ -33,8 +36,8 @@
 
     <p class="search-status" role="status">{{ status }}</p>
 
-    <ul id="search-results" class="search-results">
-      @for (result of results; track result.url) {
+    <ul #list id="search-results" class="search-results">
+      @for (result of results; track result.url; let i = $index) {
         <li>
           <a
             class="search-result"
@@ -42,6 +45,8 @@
             [attr.target]="isFile(result.url) ? '_blank' : null"
             [attr.rel]="isFile(result.url) ? 'noopener' : null"
             (click)="follow($event, result.url)"
+            (keydown.arrowdown)="moveFocus($event, i + 1)"
+            (keydown.arrowup)="moveFocus($event, i - 1)"
           >
             <span class="result-title">{{ result.title }}</span>
             <span class="result-excerpt" [innerHTML]="result.excerpt"></span>

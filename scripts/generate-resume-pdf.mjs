@@ -41,14 +41,23 @@ function section(title) {
   doc.moveDown(0.3)
 }
 
-// A bold heading on the left with a date flush right on the same line.
+// A bold heading on the left with a date flush right on the same line. The
+// heading is written first, so a program that reads the file as text (a
+// resume parser, a screen reader) gets each title before its dates.
 function heading(text, date) {
   const y = doc.y
-  doc.font('Helvetica').fontSize(9).fillColor(GREY)
+  doc.font('Helvetica').fontSize(9)
   const dateWidth = date ? doc.widthOfString(date) : 0
-  if (date) doc.text(date, left + width - dateWidth, y, { lineBreak: false })
   doc.font('Helvetica-Bold').fontSize(10).fillColor('#000')
   doc.text(text, left, y, { width: width - dateWidth - 12 })
+  if (!date) return
+  const below = doc.y
+  doc.font('Helvetica').fontSize(9).fillColor(GREY)
+  doc.text(date, left + width - dateWidth, y, { lineBreak: false })
+  // Leave the position and the font as the heading left them.
+  doc.x = left
+  doc.y = below
+  doc.font('Helvetica-Bold').fontSize(10).fillColor('#000')
 }
 
 function bullets(lines) {

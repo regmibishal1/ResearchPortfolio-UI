@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { Title } from '@angular/platform-browser'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 
@@ -26,6 +27,17 @@ describe('BlogPostComponent', () => {
     fixture = TestBed.createComponent(BlogPostComponent)
   })
 
+  it('names the site in the page title only when the whole title still fits', () => {
+    const title = () => TestBed.inject(Title).getTitle()
+    const long = POSTS.find((p) => p.slug === 'will-it-snow-tomorrow')!
+    render(long.slug)
+    expect(title()).toBe(long.title)
+
+    const short = POSTS.find((p) => `${p.title} | Bishal Regmi`.length <= 65)!
+    render(short.slug)
+    expect(title()).toBe(`${short.title} | Bishal Regmi`)
+  })
+
   it('shows the byline with the reading time', () => {
     const post = POSTS[0]
     const el = render(post.slug)
@@ -40,6 +52,16 @@ describe('BlogPostComponent', () => {
     expect(links.length).toBeGreaterThanOrEqual(4)
     const id = links[0].getAttribute('href')!.split('#')[1]
     expect(el.querySelector(`h2[id="${id}"]`)).not.toBeNull()
+  })
+
+  it('keeps the byline and the contents lists out of the search index, but not the tags', () => {
+    const el = render(POSTS[0].slug)
+    for (const part of ['.byline', '.toc-inline', '.toc-rail']) {
+      expect(el.querySelector(part)!.hasAttribute('data-pagefind-ignore'))
+        .withContext(part)
+        .toBeTrue()
+    }
+    expect(el.querySelector('.chip-list')!.closest('[data-pagefind-ignore]')).toBeNull()
   })
 
   it('ends with a reply link, the related project and the neighboring post', () => {

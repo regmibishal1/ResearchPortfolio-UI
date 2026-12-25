@@ -7,6 +7,14 @@ export function pct(value: number | null | undefined): string {
   return `${value.toFixed(1)}%`
 }
 
+/** A snapshot date (2026-06-11) as "Jun 11". */
+export function shortDay(date: string): string {
+  return new Date(`${date}T00:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
+}
+
 /**
  * Accuracy as a percentage, from the count of correct calls. The API rounds
  * accuracy to four places, so 69 of 104 (66.346%) arrives as 0.6635 and would

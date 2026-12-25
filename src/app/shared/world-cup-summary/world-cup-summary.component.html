@@ -1,6 +1,12 @@
 <section class="wc-summary">
   <header class="summary-header">
-    <h3 class="summary-title">Top 5 by championship probability</h3>
+    <h3 class="summary-title">
+      @if (data(); as d) {
+        Top five in the {{ d.date | date: 'MMMM d' }} snapshot and how they finished
+      } @else {
+        Title odds and how the teams finished
+      }
+    </h3>
     <a [routerLink]="['/world-cup']" class="btn-secondary btn-md">
       Open the dashboard
       <app-icon name="arrow_forward" />
@@ -10,7 +16,7 @@
   @if (loading()) {
     <div class="state">
       <mat-spinner diameter="22"></mat-spinner>
-      <span>Loading the final standings...</span>
+      <span>Loading the snapshot...</span>
     </div>
   }
 
@@ -22,22 +28,32 @@
   }
 
   @if (!loading() && !error() && data(); as d) {
-    <ul class="meta-line" aria-label="About this run">
-      <li>As of {{ d.run.as_of_date | date: 'mediumDate' }}</li>
-      <li>{{ d.run.n_simulations | number }} simulations</li>
-      <li>{{ d.run.n_played_matches_locked }} matches locked</li>
-    </ul>
-    <ol class="top-list">
-      @for (row of d.leaderboard; track row.team; let i = $index) {
-        <li>
-          <span class="pos">{{ i + 1 }}</span>
-          <span class="team">{{ row.team }}</span>
-          <span class="bar-wrap" aria-hidden="true">
-            <span class="bar" [style.width.%]="row.winner_pct"></span>
-          </span>
-          <span class="pct">{{ row.winner_pct | number: '1.1-1' }}%</span>
-        </li>
-      }
-    </ol>
+    <p class="note">
+      Championship odds in that snapshot, with {{ d.played }} of {{ d.total }} matches played.
+    </p>
+    <table class="data-table top-table">
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          <th scope="col" class="num odds">Title odds</th>
+          <th scope="col">Finish</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of d.rows; track row.team) {
+          <tr>
+            <th scope="row" class="team">{{ row.team }}</th>
+            <td class="num odds">
+              <!-- Drawn against the top row, so the gaps between teams show. -->
+              <span class="bar-wrap" aria-hidden="true">
+                <span class="bar" [style.width.%]="(100 * row.pct) / d.rows[0].pct"></span>
+              </span>
+              <span class="pct">{{ row.pct | number: '1.1-1' }}%</span>
+            </td>
+            <td [class.champion]="row.finish === 'Champion'">{{ row.finish }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
   }
 </section>
