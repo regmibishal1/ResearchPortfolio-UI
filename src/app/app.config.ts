@@ -1,4 +1,4 @@
-import { ApplicationConfig, provideZonelessChangeDetection } from '@angular/core'
+import { ApplicationConfig, provideZonelessChangeDetection, inject } from '@angular/core'
 import {
   provideRouter,
   withInMemoryScrolling,
@@ -12,6 +12,7 @@ import { authInterceptor } from './auth.interceptor'
 import { prerenderInterceptor } from './prerender.interceptor'
 import { SelectivePreloadingStrategy } from './preload-strategy'
 import { reloadOnMissingChunk } from './navigation-error'
+import { ToastService } from './shared/toast/toast.service'
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -24,7 +25,7 @@ export const appConfig: ApplicationConfig = {
       // Keep the initial bundle small, and fetch only the small, likely-next
       // pages in the background (see SelectivePreloadingStrategy).
       withPreloading(SelectivePreloadingStrategy),
-      withNavigationErrorHandler((error) => reloadOnMissingChunk(error))
+      withNavigationErrorHandler((error) => reloadOnMissingChunk(error, inject(ToastService)))
     ),
     provideHttpClient(withXhr(), withInterceptors([prerenderInterceptor, authInterceptor])),
     provideClientHydration(withNoIncrementalHydration()),
