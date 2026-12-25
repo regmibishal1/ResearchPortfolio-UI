@@ -142,10 +142,10 @@ export class WorldCupComponent implements OnInit {
       path: '/world-cup',
       image: '/assets/og/world-cup.jpg',
       description:
-        "Final results of a 2026 World Cup forecast rerun daily: Spain, the pre-kickoff favorite, won. The model's report card and every daily snapshot.",
+        "Final results of a 2026 World Cup forecast: Spain, the favorite in the June 11 snapshot, won. The model's report card and all 34 snapshots.",
       socialDescription:
-        'Calibrated XGBoost + Monte Carlo forecasts for the 2026 FIFA World Cup, rerun daily ' +
-        "through the tournament: final results, the model's report card, and every daily snapshot.",
+        'Calibrated XGBoost + Monte Carlo forecasts for the 2026 FIFA World Cup: ' +
+        "final results, the model's report card, and all 34 snapshots.",
       breadcrumbs: [
         { name: 'Projects', path: '/project' },
         { name: 'World Cup 2026 Prediction Engine', path: '/project/world-cup-prediction' },
@@ -493,7 +493,7 @@ export class WorldCupComponent implements OnInit {
     this.writeUrl()
   }
 
-  /** The model's favorite before kickoff, shown with the champion. */
+  /** The model's favorite in the first snapshot, shown with the champion. */
   get favoritePick(): { team: string; pct: number } | null {
     const v = this.retro?.verdict
     return v?.pre_tournament_favorite && v.pre_tournament_favorite_pct != null

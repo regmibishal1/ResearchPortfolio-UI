@@ -1,8 +1,8 @@
 @let card = reportCard();
 <p class="panel-intro">
-  Every played match graded against the prediction the model made before kickoff. Team stats are
-  rebuilt per match date, so no result leaks into its own prediction. Knockout matches are scored on
-  the 90-minute result.
+  Every played match graded against a prediction built only from matches played before it. Team
+  stats are rebuilt per match date, so no result leaks into its own prediction. Knockout matches are
+  scored on the 90-minute result.
 </p>
 @if (!card || card.n_matches === 0) {
   <div class="state-block">No graded matches yet for this snapshot.</div>

@@ -8,8 +8,8 @@
 </div>
 <p class="panel-intro">
   {{ stageLabels[stage()] }} probability over time for the six teams highest at the end, with ties
-  going to the higher average over all snapshots. Each point is one daily prediction run; played
-  matches accrue from left to right as they are locked in.
+  going to the higher average over all snapshots. Each point is one snapshot; played matches accrue
+  from left to right as they are locked in.
 </p>
 <ul class="legend" aria-label="Teams in the chart">
   @for (d of view()?.datasets ?? []; track d.label) {

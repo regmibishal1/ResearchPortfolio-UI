@@ -90,7 +90,7 @@ function historyView(history: HistoryResponse | undefined, stageLabel: string) {
   return { labels, datasets, stageLabel, summary, table }
 }
 
-/** How the leading teams' odds of reaching a stage moved across the daily runs. */
+/** How the leading teams' odds of reaching a stage moved across the snapshots. */
 @Component({
   selector: 'app-wc-odds',
   imports: [FormsModule, WcChartTableComponent],

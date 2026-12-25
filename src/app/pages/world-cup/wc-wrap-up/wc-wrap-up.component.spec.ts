@@ -47,7 +47,7 @@ describe('WcWrapUpComponent', () => {
 
   it('says whether the day-one favorite went on to win', () => {
     const verdict = el().querySelector('.tile-grid')?.textContent ?? ''
-    expect(verdict).toContain('Called the champion on day one')
+    expect(verdict).toContain('The eventual champion')
     expect(verdict).toContain('30 of 34')
     expect(verdict).toContain('58.0%')
   })
@@ -77,8 +77,8 @@ describe('WcWrapUpComponent', () => {
     expect(grades).toContain('Elo baseline 62.5%')
   })
 
-  it('signs each daily swing and skips sections with no data', () => {
-    expect(text('.wc-h2')).toEqual(["The model's verdict", 'Final grades', 'Biggest daily swings'])
+  it('signs each swing and skips sections with no data', () => {
+    expect(text('.wc-h2')).toEqual(["The model's verdict", 'Final grades', 'Biggest swings'])
     expect(text('tbody td:last-child')).toEqual(['+18.0', '-12.0'])
     expect(el().querySelector('.delta-up')?.textContent?.trim()).toBe('+18.0')
     expect(el().querySelector('.delta-down')?.textContent?.trim()).toBe('-12.0')

@@ -1,7 +1,8 @@
 @let r = retro();
 <p class="panel-intro">
-  The tournament is done. Here is how the model's calls held up from the first simulation to the
-  final whistle.
+  The tournament is done. Here is how the model's calls held up. Each snapshot uses only the results
+  known on its date; those through July 4 were rerun on July 5 with the finished pipeline, and five
+  later ones were run one to three days after their date.
 </p>
 @if (r.podium; as p) {
   <dl class="podium">
@@ -25,23 +26,21 @@
   <h2 class="wc-h2">The model's verdict</h2>
   <dl class="tile-grid">
     <div class="tile">
-      <dt>Pre-tournament favorite</dt>
+      <dt>Favorite on June 11</dt>
       <dd>{{ v.pre_tournament_favorite }}</dd>
       <dd class="tile-note">
         {{
-          v.called_champion_pre_tournament
-            ? 'Called the champion on day one'
-            : 'Not the eventual champion'
+          v.called_champion_pre_tournament ? 'The eventual champion' : 'Not the eventual champion'
         }}
       </dd>
     </div>
     <div class="tile">
-      <dt>Champion odds, day one</dt>
+      <dt>Champion odds, June 11</dt>
       <dd>{{ pct(v.champion_pre_tournament_pct) }}</dd>
       <dd class="tile-note">of a 48-team field</dd>
     </div>
     <div class="tile">
-      <dt>Days as favorite</dt>
+      <dt>Snapshots as favorite</dt>
       <dd>{{ v.champion_days_as_favorite }} of {{ v.snapshot_days }}</dd>
       @if (v.champion_first_favorite_on) {
         <dd class="tile-note">first led on {{ v.champion_first_favorite_on | date: 'MMM d' }}</dd>
@@ -116,12 +115,12 @@
   </div>
 }
 @if (r.biggest_swings?.length) {
-  <h2 class="wc-h2">Biggest daily swings</h2>
-  <p class="panel-intro">Largest one-day moves in championship odds.</p>
+  <h2 class="wc-h2">Biggest swings</h2>
+  <p class="panel-intro">Largest moves in championship odds from one snapshot to the next.</p>
   <div
     class="table-scroll"
     role="region"
-    aria-label="Biggest daily swings, scrolls sideways"
+    aria-label="Biggest swings, scrolls sideways"
     tabindex="0"
   >
     <table class="data-table fit-table">

@@ -65,7 +65,7 @@ export const BRACKET_ROUNDS: { key: BracketRound; short: string; label: string }
 })
 export class WcBracketComponent implements OnChanges {
   readonly bracket = input.required<BracketResponse>()
-  /** The model's favorite before kickoff, shown under the champion once the final is played. */
+  /** The model's favorite in the first snapshot, shown under the champion once the final is played. */
   readonly favorite = input<{
     team: string
     pct: number
