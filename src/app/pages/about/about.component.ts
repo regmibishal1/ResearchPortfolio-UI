@@ -61,7 +61,7 @@ My work spans large-scale .NET microservice platforms, ML-powered financial fore
 
   certifications = CERTIFICATIONS
   education = EDUCATION
-  experience = EXPERIENCE.map((job) => ({ ...job, description: job.points.map((p) => p.text) }))
+  experience = EXPERIENCE
   papers = PAPERS
   readonly fileSize = fileSize
 }

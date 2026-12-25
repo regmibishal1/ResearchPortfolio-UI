@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { provideRouter } from '@angular/router'
 
 import { AboutComponent } from './about.component'
+import { EDUCATION, EXPERIENCE } from '../../data/resume'
 
 describe('AboutComponent', () => {
   let fixture: ComponentFixture<AboutComponent>
@@ -48,6 +49,25 @@ describe('AboutComponent', () => {
     const first = el.querySelector('.stats .stat')!
     expect(first.querySelector('dt')!.textContent!.trim()).toBe('Experience')
     expect(first.querySelector('dd')!.textContent).toContain('years')
+  })
+
+  it('gives each job and degree one line, and leaves the detail to the resume page', () => {
+    const lines = (id: string) =>
+      [...el.querySelectorAll(`#${id} .record`)].map((row) => [
+        row.querySelector('h3')!.textContent!.trim(),
+        row.querySelector('.record-date')!.textContent!.trim(),
+      ])
+    expect(lines('experience')).toEqual(
+      EXPERIENCE.map((job) => [`${job.title}, ${job.subtitle}`, job.date])
+    )
+    expect(lines('education')).toEqual(
+      EDUCATION.map((school) => [`${school.title}, ${school.subtitle}`, school.date])
+    )
+    expect(el.querySelector('#experience')!.textContent).not.toContain(EXPERIENCE[0].points[0].text)
+
+    const link = el.querySelector<HTMLAnchorElement>('#experience a')!
+    expect(link.textContent!.trim()).toBe('See the full r\u00e9sum\u00e9')
+    expect(link.getAttribute('href')).toBe('/resume')
   })
 
   it('opens profile links in a new tab but not the email link', () => {

@@ -128,90 +128,51 @@
   color: var(--text-secondary);
 }
 
-// ===== Timeline =====
-.timeline {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0 0 0 var(--space-5);
+// ===== Experience and education =====
+// One line per job or degree; the resume page has the detail.
+.records {
+  margin: var(--space-4) 0 0;
+  padding: 0;
   list-style: none;
-  border-left: 2px solid var(--border-subtle);
 }
 
-.timeline-item {
-  position: relative;
+.record {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-5);
+  padding: var(--space-3) 0;
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: var(--space-5);
-    left: calc(-1 * var(--space-5) - 7px);
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--accent-gold);
-    border-radius: var(--radius-round);
-    background: var(--bg-primary);
+  & + & {
+    border-top: 1px solid var(--border-subtle);
   }
-}
-
-.timeline-card {
-  padding: var(--space-5);
-  border-radius: var(--radius-lg);
 
   @include bp.down(bp.$sm) {
-    padding: var(--space-4);
+    flex-direction: column;
   }
 }
 
-.timeline-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin-bottom: var(--space-3);
-}
-
-.timeline-title {
+.record-title {
   margin: 0;
-  font-size: var(--fs-h3);
+  font-size: var(--fs-body);
   font-weight: 600;
-  line-height: var(--lh-h3);
+  line-height: var(--lh-small);
 }
 
-.timeline-org {
-  margin: var(--space-1) 0 0;
-  color: var(--accent-gold);
-  font-size: var(--fs-small);
-  font-weight: 600;
-}
-
-.timeline-date {
-  padding: 2px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--bg-subtle);
+.record-org {
   color: var(--text-secondary);
-  font-size: var(--fs-micro);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  font-weight: 500;
 }
 
-.timeline-details {
-  margin: 0;
-  padding-left: 1.25em;
-  color: var(--text-body);
+.record-date {
+  flex: none;
+  color: var(--text-secondary);
   font-size: var(--fs-small);
-  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+}
 
-  li + li {
-    margin-top: var(--space-2);
-  }
-
-  li::marker {
-    color: var(--accent-gold);
-  }
+.resume-link {
+  margin-top: var(--space-4);
 }
 
 // ===== Skills =====

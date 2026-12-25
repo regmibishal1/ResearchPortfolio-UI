@@ -8,7 +8,7 @@
       width="160"
       height="160"
     />
-    <div class="profile-head">
+    <div>
       <h1 class="page-title">About</h1>
       <h2 class="profile-name">Bishal Regmi</h2>
       <p class="profile-role">Senior Software Engineer & Data Scientist</p>
@@ -26,44 +26,38 @@
     </div>
   </header>
 
-  <!-- ===== Experience and education ===== -->
-  @for (
-    block of [
-      {
-        id: 'experience',
-        title: 'Experience',
-        intro: 'Where I have worked and what I built there',
-        items: experience,
-      },
-      { id: 'education', title: 'Education', intro: 'Academic background', items: education },
-    ];
-    track block.id
-  ) {
-    <section class="about-section" [id]="block.id" [attr.aria-labelledby]="block.id + '-title'">
-      <h2 [id]="block.id + '-title'" class="section-title">{{ block.title }}</h2>
-      <p class="section-intro">{{ block.intro }}</p>
-      <ol class="timeline">
-        @for (item of block.items; track item.title) {
-          <li class="timeline-item">
-            <div class="timeline-card surface">
-              <div class="timeline-head">
-                <div>
-                  <h3 class="timeline-title">{{ item.title }}</h3>
-                  <p class="timeline-org">{{ item.subtitle }}</p>
-                </div>
-                <span class="timeline-date">{{ item.date }}</span>
-              </div>
-              <ul class="timeline-details">
-                @for (detail of item.description; track $index) {
-                  <li>{{ detail }}</li>
-                }
-              </ul>
-            </div>
-          </li>
-        }
-      </ol>
-    </section>
-  }
+  <!-- ===== Experience ===== -->
+  <section class="about-section" id="experience" aria-labelledby="experience-title">
+    <h2 id="experience-title" class="section-title">Experience</h2>
+    <ul class="records">
+      @for (job of experience; track job.title) {
+        <li class="record">
+          <h3 class="record-title">
+            {{ job.title }}<span class="record-org">, {{ job.subtitle }}</span>
+          </h3>
+          <span class="record-date">{{ job.date }}</span>
+        </li>
+      }
+    </ul>
+    <a class="btn-secondary btn-md resume-link" [routerLink]="['/resume']"
+      >See the full r&eacute;sum&eacute;</a
+    >
+  </section>
+
+  <!-- ===== Education ===== -->
+  <section class="about-section" id="education" aria-labelledby="education-title">
+    <h2 id="education-title" class="section-title">Education</h2>
+    <ul class="records">
+      @for (school of education; track school.title) {
+        <li class="record">
+          <h3 class="record-title">
+            {{ school.title }}<span class="record-org">, {{ school.subtitle }}</span>
+          </h3>
+          <span class="record-date">{{ school.date }}</span>
+        </li>
+      }
+    </ul>
+  </section>
 
   <!-- ===== Papers ===== -->
   <section class="about-section" id="papers" aria-labelledby="papers-title">
