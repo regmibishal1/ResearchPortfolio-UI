@@ -153,7 +153,7 @@
     @if (project.liveEmbed) {
       <section class="detail-section wide" aria-labelledby="explorer-title">
         <h2 id="explorer-title" class="section-heading">
-          {{ project.liveEmbed === 'world-cup-summary' ? 'Final snapshot' : 'Explore the results' }}
+          {{ project.liveEmbed === 'world-cup-summary' ? 'Forecast and result' : 'Explore the results' }}
         </h2>
         <!-- Loaded when scrolled into view, so the charts stay out of the first load. -->
         @defer (on viewport) {
