@@ -371,7 +371,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2025-present',
     icon: 'download',
-    github: 'https://github.com/regmibishal1/multisource_downloader',
+    github: 'https://github.com/regmibishal1/multisource-downloader',
     status: 'live',
     statusLabel: 'Released',
     highlights: [
