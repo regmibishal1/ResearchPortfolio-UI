@@ -64,6 +64,7 @@ export class AuthComponent {
 
   private cdr = inject(ChangeDetectorRef)
   private injector = inject(Injector)
+  private host = inject<ElementRef<HTMLElement>>(ElementRef)
   // Runs after each request's next/error handler, so one call re-renders
   // whatever they changed.
   private settle = () => {
@@ -109,6 +110,18 @@ export class AuthComponent {
   private readResetToken() {
     captureResetToken()
     this.resetToken = takeResetToken()
+  }
+
+  /**
+   * Shows another panel at the visitor's request. The control they pressed
+   * goes away with the old panel, so focus moves to the new panel's heading.
+   */
+  openPanel(mode: Mode) {
+    this.setMode(mode)
+    afterNextRender(
+      () => this.host.nativeElement.querySelector<HTMLElement>('.auth-title')?.focus(),
+      { injector: this.injector }
+    )
   }
 
   setMode(mode: Mode) {

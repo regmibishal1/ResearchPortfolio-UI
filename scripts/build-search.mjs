@@ -72,7 +72,7 @@ const PLACES = [
   {
     url: '/world-cup',
     title: dashboardTitle,
-    content: `${dashboardTitle}. ${dashboardIntro} Dashboard: Bracket, Odds over time, Model grades, What-if.`,
+    content: `${dashboardTitle}. ${dashboardIntro} Dashboard: Wrap-up, Bracket, Odds over time, Model grades.`,
   },
   { url: '/about#contact', title: 'Contact', content: `Contact. ${contactText}` },
 ]

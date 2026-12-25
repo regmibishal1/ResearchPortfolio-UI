@@ -251,6 +251,10 @@ describe('AuthComponent on a reset link', () => {
     fixture.detectChanges()
     expect(component.mode).toBe('forgot')
     expect(el.querySelector('#forgot-email')).not.toBeNull()
+    // The button went away with its panel, so focus is on the new heading.
+    await fixture.whenStable()
+    expect(document.activeElement).toBe(el.querySelector('.auth-title'))
+    expect(document.activeElement!.textContent).toContain('Reset your password')
 
     component.setMode('reset')
     fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
