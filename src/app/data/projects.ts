@@ -752,7 +752,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 603)',
     icon: 'functions',
     image: 'assets/projects/ml-fundamentals-notebooks.webp',
-    status: 'research',
     highlights: [
       'Bayesian classifiers implemented from the notation up, then compared against library versions',
       'Logistic regression notebook covers the full evaluation loop: confusion matrix heatmaps, precision, recall, and ROC curves',
@@ -783,7 +782,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 606)',
     icon: 'casino',
     image: 'assets/projects/monte-carlo-notebooks.webp',
-    status: 'research',
     highlights: [
       'Inverse-transform sampling derived from the quantile function and verified against known distributions',
       'Rejection sampling with an explicit envelope, plotted so the acceptance region is visible rather than implied',
@@ -813,7 +811,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 605)',
     icon: 'hub',
     image: 'assets/projects/distributed-data-notebooks.webp',
-    status: 'research',
     highlights: [
       'Local Dask cluster configured with explicit workers, threads per worker, and memory limits rather than defaults',
       'Connection-handling helpers wrapped and unit-tested with unittest inside the notebook itself',
@@ -844,7 +841,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 612)',
     icon: 'device_hub',
     image: 'assets/projects/deep-learning-notebooks.webp',
-    status: 'research',
     highlights: [
       'MNIST training loop written out in full: loaders, model, loss, optimizer, and evaluation, with hyperparameters surfaced at the top',
       'Trained-model embeddings visualized with t-SNE, showing the ten digits as cleanly separated clusters',
@@ -874,7 +870,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     coursework: 'Graduate coursework, UMD (DATA 602)',
     icon: 'school',
     image: 'assets/projects/first-semester-notebooks.webp',
-    status: 'research',
     highlights: [
       'First real pandas work: CSV loading, missing-value handling, joins, and grouped aggregation on the class survey',
       'Celtics box-score cleaning surfaced non-breaking space characters in values and column names, a classic messy-data initiation',

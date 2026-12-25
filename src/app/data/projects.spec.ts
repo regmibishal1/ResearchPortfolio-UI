@@ -68,6 +68,12 @@ describe('PROJECTS ordering', () => {
     expect(statusText(worldCup)).toBe('Final results')
   })
 
+  it('never badges class notebooks as research', () => {
+    const coursework = PROJECTS.filter((p) => p.type === 'coursework')
+    expect(coursework.length).toBe(5)
+    for (const p of coursework) expect(p.status).withContext(p.id).not.toBe('research')
+  })
+
   it('excludes hidden entries from the exported list', () => {
     for (const p of PROJECTS) {
       expect(p.hidden).withContext(`'${p.id}' is hidden and should not export`).toBeFalsy()

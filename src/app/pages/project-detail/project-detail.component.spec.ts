@@ -109,6 +109,20 @@ describe('ProjectDetailComponent', () => {
     expect(headings(render('showupmd'))).not.toContain('Model card')
   })
 
+  it('labels class notebooks once, as coursework, and never as research', () => {
+    const chips = (id: string) =>
+      [...render(id).querySelectorAll('.meta-row li')].map((li) => li.textContent!.trim())
+    expect(chips('first-semester-notebooks')).toEqual([
+      'Fall 2021',
+      'Graduate coursework, UMD (DATA 602)',
+    ])
+    expect(chips('climate-snowfall')).toEqual([
+      'Research',
+      'Fall 2021',
+      'Graduate coursework, UMD (DATA 602)',
+    ])
+  })
+
   it('links to where the app can be installed, next to the live site', () => {
     const links = Array.from(render('durpin').querySelectorAll<HTMLAnchorElement>('.actions a'))
     expect(links.map((a) => a.getAttribute('href'))).toEqual([

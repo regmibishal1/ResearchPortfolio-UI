@@ -18,8 +18,11 @@
         @if (project.period) {
           <li class="chip">{{ project.period }}</li>
         }
-        <!-- The type, unless the status badge already says it ("Research"). -->
-        @if (typeLabel[project.type] !== statusLabel(project)) {
+        <!-- The type, unless the status badge or the course chip already says it. -->
+        @if (
+          typeLabel[project.type] !== statusLabel(project) &&
+          !(project.type === 'coursework' && project.coursework)
+        ) {
           <li class="chip">{{ typeLabel[project.type] }}</li>
         }
         @if (project.coursework) {
