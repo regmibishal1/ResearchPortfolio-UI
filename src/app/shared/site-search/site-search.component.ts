@@ -48,6 +48,7 @@ const MAX_RESULTS = 8
 export class SiteSearchComponent implements OnInit, OnDestroy {
   readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog')
   readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input')
+  readonly list = viewChild.required<ElementRef<HTMLUListElement>>('list')
 
   private cdr = inject(ChangeDetectorRef)
   private router = inject(Router)
@@ -56,6 +57,8 @@ export class SiteSearchComponent implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setTimeout>
   /** Ignores answers to queries that have since been replaced. */
   private latest = 0
+  /** The query the listed results answer. */
+  private answered = ''
 
   query = ''
   results: SearchResult[] = []
@@ -116,10 +119,38 @@ export class SiteSearchComponent implements OnInit, OnDestroy {
     this.router.navigateByUrl(url)
   }
 
+  /**
+   * Enter in the field opens the first result. It can come before the typed
+   * query has been searched, so it never acts on the results of an older one.
+   */
+  async followFirst(event: Event): Promise<void> {
+    if ((event as KeyboardEvent).isComposing) return
+    event.preventDefault()
+    clearTimeout(this.timer)
+    const query = this.query.trim()
+    if (query !== this.answered) await this.search(query)
+    const current = query === this.answered && query === this.query.trim()
+    if (!current || !this.dialog().nativeElement.open) return
+    this.cdr.detectChanges()
+    this.links()[0]?.click()
+  }
+
+  /** The arrow keys move through the results, and up from the first one to the field. */
+  moveFocus(event: Event, index: number): void {
+    event.preventDefault()
+    const target = index < 0 ? this.input().nativeElement : this.links()[index]
+    target?.focus()
+  }
+
+  private links(): HTMLAnchorElement[] {
+    return [...this.list().nativeElement.querySelectorAll('a')]
+  }
+
   async search(query: string): Promise<void> {
     const id = ++this.latest
     if (!query) {
       this.results = []
+      this.answered = ''
       this.status = ''
       this.cdr.markForCheck()
       return
@@ -135,12 +166,14 @@ export class SiteSearchComponent implements OnInit, OnDestroy {
         title: d.meta.title ?? d.url,
         excerpt: d.excerpt,
       }))
+      this.answered = query
       const n = found.results.length
       this.status = n === 0 ? `No results for "${query}"` : `${n} result${n === 1 ? '' : 's'}`
     } catch {
       // There is no index outside production builds, or the script was blocked.
       this.pagefind = undefined
       this.results = []
+      this.answered = ''
       this.status = 'Search is not available right now.'
     }
     this.cdr.markForCheck()
