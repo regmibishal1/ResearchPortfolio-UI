@@ -1,5 +1,12 @@
-<h2 class="panel-title">How the World Cup odds moved</h2>
+<div class="panel-head">
+  <h2 class="panel-title">How the World Cup odds moved</h2>
+  <button type="button" class="btn-secondary btn-md" (click)="snapshots.load(true)">Refresh</button>
+</div>
+<app-section-status [section]="snapshots.worldCup" />
 @if (snapshots.worldCup.data(); as data) {
+  @if (data.runs.length < 2) {
+    <p class="panel-caption">Comparing needs two snapshots, and there are not that many yet.</p>
+  }
   <form class="inline-form" (ngSubmit)="snapshots.compare()">
     <label class="field-label" for="diff-before">From</label>
     <select

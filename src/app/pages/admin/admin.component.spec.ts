@@ -1,12 +1,16 @@
+import { provideZonelessChangeDetection } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { HttpErrorResponse } from '@angular/common/http'
-import { of, throwError } from 'rxjs'
+import { Subject, of, throwError } from 'rxjs'
 
 import { AdminComponent } from './admin.component'
 import { AdminAccountsComponent } from './admin-accounts/admin-accounts.component'
-import { ApiHealth, ManageService } from '../../services/manage.service'
+import { ApiHealth, ManageService, ResetLink } from '../../services/manage.service'
+import { describeError } from './section'
 import { ToastService } from '../../shared/toast/toast.service'
+
+const inHalfAnHour = () => new Date(Date.now() + 30 * 60_000).toISOString()
 
 const health: ApiHealth = {
   counting_since: 1_791_600_000,
@@ -76,12 +80,12 @@ describe('AdminComponent', () => {
     manage.registrationAttempts.and.returnValue(of([]))
     manage.health.and.returnValue(of(health))
     manage.resetLink.and.returnValue(
-      of({ url: 'https://example.test/reset#token=x', expiresAt: '2026-10-11T19:00:00Z' })
+      of({ url: 'https://example.test/reset#token=x', expiresAt: inHalfAnHour() })
     )
 
     TestBed.configureTestingModule({
       imports: [AdminComponent],
-      providers: [{ provide: ManageService, useValue: manage }],
+      providers: [provideZonelessChangeDetection(), { provide: ManageService, useValue: manage }],
     })
     fixture = TestBed.createComponent(AdminComponent)
     fixture.detectChanges()
@@ -92,6 +96,11 @@ describe('AdminComponent', () => {
     [...el.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find(
       (t) => t.textContent!.trim() === name
     )!
+
+  const refreshPanel = (panel: string) => {
+    el.querySelector<HTMLButtonElement>(panel + ' .panel-head button')!.click()
+    fixture.detectChanges()
+  }
 
   const accounts = (): AdminAccountsComponent =>
     fixture.debugElement.query(By.directive(AdminAccountsComponent)).componentInstance
@@ -105,9 +114,7 @@ describe('AdminComponent', () => {
   })
 
   it('says the link was emailed instead of showing it', async () => {
-    manage.resetLink.and.returnValue(
-      of({ url: null, expiresAt: '2026-10-11T19:00:00Z', emailed: true })
-    )
+    manage.resetLink.and.returnValue(of({ url: null, expiresAt: inHalfAnHour(), emailed: true }))
     ;[...el.querySelectorAll<HTMLButtonElement>('tbody button')]
       .find((b) => b.textContent!.includes('Create link'))!
       .click()
@@ -127,6 +134,80 @@ describe('AdminComponent', () => {
     const field = el.querySelector<HTMLInputElement>('.link-field')!
     expect(field.value).toBe('https://example.test/reset#token=x')
     expect(manage.resetLink).toHaveBeenCalledWith('guest')
+  })
+
+  describe('a reset link', () => {
+    const linkButton = () =>
+      [...el.querySelectorAll<HTMLButtonElement>('.reset-link button')].find((b) =>
+        /for guest$/.test(b.textContent!.trim())
+      )!
+    const label = () => linkButton().textContent!.replace(/\s+/g, ' ').trim()
+
+    it('is asked for once, however often the button is pressed', () => {
+      const answer = new Subject<ResetLink>()
+      manage.resetLink.and.returnValue(answer)
+      linkButton().focus()
+      linkButton().click()
+      fixture.detectChanges()
+      expect(label()).toBe('Creating... for guest')
+      expect(linkButton().getAttribute('aria-disabled')).toBe('true')
+      linkButton().click()
+      expect(manage.resetLink).toHaveBeenCalledTimes(1)
+
+      answer.next({ url: null, expiresAt: inHalfAnHour(), emailed: true })
+      answer.complete()
+      fixture.detectChanges()
+      expect(label()).toBe('New link for guest')
+      expect(document.activeElement).toBe(linkButton())
+      linkButton().click()
+      expect(manage.resetLink).toHaveBeenCalledTimes(2)
+    })
+
+    it('goes away when it expires', () => {
+      jasmine.clock().install().mockDate(new Date())
+      try {
+        manage.resetLink.and.returnValue(
+          of({ url: 'https://example.test/reset#token=x', expiresAt: inHalfAnHour() })
+        )
+        linkButton().click()
+        jasmine.clock().tick(29 * 60_000)
+        fixture.detectChanges()
+        expect(el.querySelector('.link-field')).not.toBeNull()
+        jasmine.clock().tick(60_000)
+        fixture.detectChanges()
+        expect(el.querySelector('.link-field')).toBeNull()
+        expect(label()).toBe('Create link for guest')
+      } finally {
+        jasmine.clock().uninstall()
+      }
+    })
+
+    it('goes away on Refresh, as it may have been used', () => {
+      linkButton().click()
+      fixture.detectChanges()
+      expect(el.querySelector('.link-field')).not.toBeNull()
+      el.querySelector<HTMLButtonElement>('.panel-head button')!.click()
+      fixture.detectChanges()
+      expect(el.querySelector('.link-field')).toBeNull()
+    })
+
+    it('can be asked for again after a failure', () => {
+      manage.resetLink.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })))
+      linkButton().click()
+      fixture.detectChanges()
+      expect(label()).toBe('Create link for guest')
+      linkButton().click()
+      expect(manage.resetLink).toHaveBeenCalledTimes(2)
+    })
+
+    it('shows for no user whose name is also a built-in property', () => {
+      const guest = { firstname: 'A', lastname: 'B', email: 'a@example.test', role: 'USER' }
+      manage.users.and.returnValue(of([{ ...guest, username: 'constructor', openSessions: 0 }]))
+      accounts().refresh()
+      fixture.detectChanges()
+      expect(el.querySelector('.reset-link')!.textContent).toContain('Create link')
+      expect(el.querySelector('.link-field')).toBeNull()
+    })
   })
 
   it('offers no reset link for admin accounts', () => {
@@ -327,7 +408,10 @@ describe('AdminComponent', () => {
     manage.worldCupRuns.and.returnValue(of({ runs }))
     manage.stocksRuns.and.returnValue(of({ runs: [] }))
     manage.worldCupDiff.and.returnValue(of({ before: runs[1], after: runs[0], teams: [] }))
-    manage.deleteRun.and.returnValue(of(undefined))
+    manage.deleteRun.and.callFake(() => {
+      manage.worldCupRuns.and.returnValue(of({ runs: [runs[1]] }))
+      return of(undefined)
+    })
     tab('Snapshot diff').click()
     await fixture.whenStable()
     fixture.detectChanges()
@@ -347,6 +431,54 @@ describe('AdminComponent', () => {
     expect(manage.worldCupDiff).toHaveBeenCalledTimes(1)
     expect(el.querySelector('[aria-label="Changes by team"]')).toBeNull()
     expect(compare().disabled).toBeTrue()
+    expect(el.querySelector('#admin-panel-diff')!.textContent).toContain('needs two snapshots')
+  })
+
+  it('loads the snapshots again from the diff tab after a failure', async () => {
+    const run = (id: number, date: string) => ({
+      id,
+      as_of_date: date,
+      label: null,
+      n_simulations: 2000000,
+      n_played_matches_locked: 0,
+      run_timestamp_utc: date + 'T12:00:00Z',
+      teams: 48,
+    })
+    const runs = [run(3, '2026-07-19'), run(2, '2026-07-18'), run(1, '2026-07-17')]
+    manage.worldCupRuns.and.returnValue(throwError(() => new HttpErrorResponse({ status: 0 })))
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    manage.worldCupDiff.and.returnValue(of({ before: runs[1], after: runs[0], teams: [] }))
+    tab('Snapshot diff').click()
+    fixture.detectChanges()
+    const panel = () => el.querySelector('#admin-panel-diff')!
+    expect(panel().querySelector('[role="alert"]')!.textContent).toContain('Could not reach')
+
+    manage.worldCupRuns.and.returnValue(of({ runs }))
+    refreshPanel('#admin-panel-diff')
+    expect(panel().querySelector('[role="alert"]')).toBeNull()
+    expect(manage.worldCupDiff.calls.allArgs()).toEqual([[2, 3]])
+
+    // The newest one was deleted from another tab: compare what is left.
+    manage.worldCupRuns.and.returnValue(of({ runs: runs.slice(1) }))
+    manage.worldCupDiff.calls.reset()
+    refreshPanel('#admin-panel-diff')
+    expect(manage.worldCupDiff.calls.mostRecent().args).toEqual([1, 2])
+  })
+
+  it('still picks two snapshots when the runs tab asks for the list again meanwhile', () => {
+    const answers = [new Subject<{ runs: never[] }>(), new Subject<{ runs: never[] }>()]
+    manage.worldCupRuns.and.returnValues(...answers)
+    manage.stocksRuns.and.returnValue(of({ runs: [] }))
+    manage.worldCupDiff.and.returnValue(new Subject())
+    tab('Snapshot diff').click()
+    fixture.detectChanges()
+    tab('Data runs').click()
+    fixture.detectChanges()
+    const runs = [{ id: 2 }, { id: 1 }] as never[]
+    answers[0].next({ runs })
+    expect(manage.worldCupDiff).not.toHaveBeenCalled()
+    answers[1].next({ runs })
+    expect(manage.worldCupDiff).toHaveBeenCalledOnceWith(1, 2)
   })
 
   it('drops the error line once the snapshot list loads on a second try', async () => {
@@ -505,6 +637,13 @@ describe('AdminComponent', () => {
     expect(el.querySelector('[role="alert"]')!.textContent).toContain(
       'This needs an admin account.'
     )
+  })
+
+  it('names an outdated API key as the reason, not the account', () => {
+    const refused = (error: unknown) => describeError(new HttpErrorResponse({ status: 403, error }))
+    expect(refused({ detail: 'Invalid API key' })).toBe('Invalid API key')
+    expect(refused(null)).toBe('This needs an admin account.')
+    expect(refused({ detail: [{ msg: 'x' }] })).toBe('This needs an admin account.')
   })
 
   it('shows the server reason when a run delete is switched off', async () => {
