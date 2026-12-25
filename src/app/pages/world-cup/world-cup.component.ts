@@ -267,6 +267,17 @@ export class WorldCupComponent implements OnInit {
     return this.isLatestDate && !!this.retro?.complete
   }
 
+  /**
+   * The bracket to draw: the one held, unless it belongs to another snapshot.
+   * After an earlier date is picked the last bracket is still held until the
+   * new one answers, or for good if it never does.
+   */
+  get bracketForDate(): BracketResponse | null {
+    const held = this.bracket
+    if (!held) return null
+    return this.isLatestDate || held.as_of_date === this.selectedDate ? held : null
+  }
+
   get hasScenarios(): boolean {
     return (this.scenarios?.matches.length ?? 0) > 0
   }

@@ -1,7 +1,7 @@
 import { ChangeDetectorRef } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router'
-import { NEVER, of } from 'rxjs'
+import { NEVER, of, throwError } from 'rxjs'
 import { WorldCupComponent } from './world-cup.component'
 import { SeoService } from '../../services/seo.service'
 import {
@@ -382,6 +382,42 @@ describe('WorldCupComponent page', () => {
     const intro = el(fixture).querySelector('.panel-intro')!.textContent
     expect(intro).not.toContain('completed bracket')
     expect(intro).toContain('Showing the bracket as of')
+  })
+
+  it('draws no bracket until the one for the picked snapshot has arrived', async () => {
+    const fixture = await open(
+      { tab: 'bracket' },
+      {
+        ...pending,
+        getBracket: (opts: { as_of_date?: string } = {}) =>
+          opts.as_of_date ? NEVER : of(bracket(NEWEST, 'Spain')),
+      }
+    )
+    expect(el(fixture).querySelector('app-wc-bracket')).not.toBeNull()
+
+    await pickEarlier(fixture)
+
+    // The finished bracket is still held, and must not sit under the earlier date.
+    expect(fixture.componentInstance.bracket?.as_of_date).toBe(NEWEST)
+    expect(el(fixture).querySelector('app-wc-bracket')).toBeNull()
+    expect(
+      el(fixture).querySelector('mat-tab-body.mat-mdc-tab-body-active')!.textContent
+    ).toContain('Loading snapshot')
+  })
+
+  it('says so when the bracket of the picked snapshot cannot be loaded', async () => {
+    const fixture = await open(
+      { tab: 'bracket' },
+      {
+        getBracket: (opts: { as_of_date?: string } = {}) =>
+          opts.as_of_date ? throwError(() => new Error('gone')) : of(bracket(NEWEST, 'Spain')),
+      }
+    )
+    await pickEarlier(fixture)
+    expect(el(fixture).querySelector('app-wc-bracket')).toBeNull()
+    expect(
+      el(fixture).querySelector('mat-tab-body.mat-mdc-tab-body-active')!.textContent
+    ).toContain('could not be loaded')
   })
 
   it('holds back the grades of the last snapshot while an earlier one is still loading', async () => {

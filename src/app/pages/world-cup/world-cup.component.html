@@ -131,9 +131,12 @@
           @if (bracketLoading) {
             <ng-container [ngTemplateOutlet]="snapshotLoading" />
           }
-          @if (bracket) {
+          @if (!bracketLoading && !bracketForDate) {
+            <div class="state-block">The bracket for this snapshot could not be loaded.</div>
+          }
+          @if (bracketForDate; as shown) {
             <app-wc-bracket
-              [bracket]="bracket"
+              [bracket]="shown"
               [favorite]="favoritePick"
               [topOdds]="topOdds"
               [round]="bracketRound"
