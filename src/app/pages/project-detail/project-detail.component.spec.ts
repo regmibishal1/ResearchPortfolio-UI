@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { Title } from '@angular/platform-browser'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
@@ -37,6 +38,11 @@ describe('ProjectDetailComponent', () => {
     const el = render('showupmd')
     expect(el.querySelector('.detail-page')).not.toBeNull()
     expect(el.querySelector('app-page-not-found')).toBeNull()
+  })
+
+  it('titles the page with the project and the site', () => {
+    render('durpin')
+    expect(TestBed.inject(Title).getTitle()).toBe('Durpin | Bishal Regmi')
   })
 
   it('shows the not-found page for an unknown project instead of redirecting', () => {

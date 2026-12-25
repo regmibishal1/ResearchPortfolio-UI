@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { Title } from '@angular/platform-browser'
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router'
 import { BehaviorSubject } from 'rxjs'
 
@@ -24,6 +25,17 @@ describe('BlogPostComponent', () => {
       ],
     })
     fixture = TestBed.createComponent(BlogPostComponent)
+  })
+
+  it('names the site in the page title only when the whole title still fits', () => {
+    const title = () => TestBed.inject(Title).getTitle()
+    const long = POSTS.find((p) => p.slug === 'will-it-snow-tomorrow')!
+    render(long.slug)
+    expect(title()).toBe(long.title)
+
+    const short = POSTS.find((p) => `${p.title} | Bishal Regmi`.length <= 65)!
+    render(short.slug)
+    expect(title()).toBe(`${short.title} | Bishal Regmi`)
   })
 
   it('shows the byline with the reading time', () => {
