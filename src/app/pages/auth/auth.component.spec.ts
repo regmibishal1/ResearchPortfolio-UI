@@ -151,10 +151,14 @@ describe('AuthComponent forgot password', () => {
     const link = [...el.querySelectorAll<HTMLButtonElement>('.link-button')].find((b) =>
       b.textContent!.includes('Forgot your password?')
     )!
+    // Nothing takes focus until the visitor asks for another panel.
+    expect(document.activeElement).not.toBe(el.querySelector('.auth-title'))
     link.click()
     fixture.detectChanges()
+    tick()
     expect(component.mode).toBe('forgot')
     expect(el.querySelector('#forgot-email')?.getAttribute('autocomplete')).toBe('email')
+    expect(document.activeElement).toBe(el.querySelector('.auth-title'))
 
     const forgot = spyOn(TestBed.inject(AuthService), 'forgotPassword').and.returnValue(
       of(undefined)
@@ -170,6 +174,18 @@ describe('AuthComponent forgot password', () => {
     expect(el.querySelector('[role="status"]')?.textContent).toContain(
       'If that address has an account'
     )
+    // The form went away, so focus is on the outcome that replaced it.
+    expect(document.activeElement).toBe(el.querySelector('[role="status"]'))
+
+    const back = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent!.trim() === 'Back to sign in'
+    )!
+    back.click()
+    fixture.detectChanges()
+    tick()
+    expect(component.mode).toBe('login')
+    expect(document.activeElement).toBe(el.querySelector('.auth-title'))
+    expect(document.activeElement!.textContent).toContain('Sign in')
   }))
 })
 
@@ -261,6 +277,9 @@ describe('AuthComponent on a reset link', () => {
     fixture.detectChanges()
     button('Back to sign in')!.click()
     expect(component.mode).toBe('login')
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(document.activeElement).toBe(el.querySelector('.auth-title'))
   })
 
   it('says the link is incomplete when its token is mangled', async () => {
@@ -296,5 +315,6 @@ describe('AuthComponent on a reset link', () => {
     tick()
     expect(reset).toHaveBeenCalledWith('abc123', 'a-new-password')
     expect(el.querySelector('[role="status"]')?.textContent).toContain('Password changed')
+    expect(document.activeElement).toBe(el.querySelector('[role="status"]'))
   }))
 })

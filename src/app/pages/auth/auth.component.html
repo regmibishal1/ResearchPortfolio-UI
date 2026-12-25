@@ -254,7 +254,7 @@
         <div class="form-section">
           <h1 class="auth-title" tabindex="-1">Reset your password</h1>
           @if (forgotSent) {
-            <p class="auth-subtitle" role="status">
+            <p class="auth-subtitle" role="status" tabindex="-1">
               If that address has an account, a reset link is on its way. It works once, for 30
               minutes.
             </p>
@@ -312,7 +312,7 @@
         <div class="form-section">
           <h1 class="auth-title" tabindex="-1">Choose a new password</h1>
           @if (resetDone) {
-            <p class="auth-subtitle" role="status">
+            <p class="auth-subtitle" role="status" tabindex="-1">
               Password changed. Every device was signed out; sign in with the new password.
             </p>
             <button type="button" class="btn-primary auth-submit" (click)="openPanel('login')">
