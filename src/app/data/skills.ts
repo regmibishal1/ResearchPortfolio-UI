@@ -85,7 +85,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
       'Git',
       'Apigee',
     ],
-    highlight: 'AWS Solutions Architect Certified',
+    highlight: 'AWS Solutions Architect - Associate',
   },
   {
     name: 'Databases & Data Platforms',

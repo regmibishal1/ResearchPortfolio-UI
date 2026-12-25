@@ -46,16 +46,16 @@ export class AboutComponent {
   /** Read as label and value pairs, e.g. "Experience: 5+ years". */
   stats: Stat[] = [
     { label: 'Experience', value: `${experienceLabel()} years` },
-    { label: 'Certification', value: 'AWS Solutions Architect' },
+    { label: 'Certification', value: 'AWS Solutions Architect, Associate' },
     { label: 'Domain', value: 'Fintech' },
     { label: 'Education', value: "Master's & B.S." },
   ]
 
-  bio = `Senior Software Engineer and Data Scientist with ${experienceLabel()} years of experience at T. Rowe Price, building systems that process billions of dollars in daily cash flows and serve thousands of traders. I hold an AWS Solutions Architect certification.
+  bio = `I am a senior software engineer and data scientist with ${experienceLabel()} years at T. Rowe Price, where I build order and trading systems with C# and .NET, Python, React and AWS.
 
-I hold a B.S. in Computer Science (Summa Cum Laude) from UMBC and an M.P.S. in Data Science & Analytics from the University of Maryland, College Park.
+I led an order modeling refactor across 7 .NET microservices with no trading disruptions, drove the platform's move to a gRPC reference data service, and built a cash forecasting tool with Prophet for hundreds of accounts with billions in cash flows.
 
-My work spans large-scale .NET microservice platforms, ML-powered financial forecasting, event-driven AWS architectures, and full-stack React and Angular applications. The projects on this site are the same skills applied to problems I picked myself.`
+I have a B.S. in Computer Science from UMBC and an M.P.S. in Data Science & Analytics from the University of Maryland, College Park. The projects on this site are the same skills applied to problems I picked myself.`
 
   skillCategories = SKILL_CATEGORIES.map(({ name, skills }) => ({
     name,
