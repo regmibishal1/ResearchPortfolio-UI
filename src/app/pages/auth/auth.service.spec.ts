@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http'
 import { Router, provideRouter } from '@angular/router'
-import { Subject, TimeoutError, firstValueFrom, of } from 'rxjs'
+import { Observable, Subject, TimeoutError, firstValueFrom, of } from 'rxjs'
 import { AuthService, REFRESH_LOCK, SignedOutError, safeNext, tokenRole } from './auth.service'
 import { fakeJwt } from '../../testing/fake-jwt'
 import { unlockedRefresh } from '../../testing/refresh-lock'
@@ -332,6 +332,44 @@ describe('AuthService', () => {
       // Nothing to wait for the next time.
       service.login({ username: 'me', password: 'pw' }).subscribe()
       httpMock.expectOne(loginUrl)
+    })
+
+    describe('behind a refresh that is stuck', () => {
+      // Hands out the lock only when the test says so.
+      function stuck() {
+        const waiting: (() => void)[] = []
+        TestBed.overrideProvider(REFRESH_LOCK, {
+          useValue: (work: () => Observable<unknown>) =>
+            new Observable((out) => {
+              waiting.push(() => out.add(work().subscribe(out)))
+            }),
+        })
+        const service = create()
+        service.setSession({ access_token: 'old' })
+        service.logout()
+        return { service, waiting, httpMock: TestBed.inject(HttpTestingController) }
+      }
+
+      beforeEach(() => jasmine.clock().install())
+      afterEach(() => jasmine.clock().uninstall())
+
+      it('still tells the server once it can', () => {
+        const { waiting, httpMock } = stuck()
+        jasmine.clock().tick(60000)
+        httpMock.expectNone(logoutUrl)
+        waiting[0]()
+        httpMock.expectOne(logoutUrl)
+      })
+
+      it('leaves a sign-in made meanwhile alone', () => {
+        const { service, waiting, httpMock } = stuck()
+        service.login({ username: 'me', password: 'pw' }).subscribe()
+        jasmine.clock().tick(15001)
+        httpMock.expectOne(loginUrl).flush({ access_token: 'new' })
+        waiting[0]()
+        httpMock.expectNone(logoutUrl)
+        expect(service.getAuthTokenValue()).toBe('new')
+      })
     })
 
     it('stops waiting for a server that does not answer, and says so', () => {

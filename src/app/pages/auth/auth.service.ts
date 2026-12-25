@@ -224,7 +224,10 @@ export class AuthService {
   // The server signs out whichever session the cookie belongs to when the
   // request arrives, so a sign-in waits for a sign-out that is still going.
   private afterSignOut<T>(work: () => Observable<T>): Observable<T> {
-    return defer(() => this.signingOut ?? of(null)).pipe(switchMap(work))
+    return defer(() => this.signingOut ?? of(null)).pipe(
+      timeout({ each: ANSWER_TIMEOUT_MS, with: () => of(null) }),
+      switchMap(work)
+    )
   }
 
   /**
@@ -301,10 +304,13 @@ export class AuthService {
     const token = this.authToken.value
     const headers: Record<string, string> = token ? { Authorization: 'Bearer ' + token } : {}
     this.clearSession()
+    const session = this.sessionId
     const request = this.refreshLock(() =>
-      this.http.post(`${this.apiURL}/logout`, {}, { headers })
+      // After a long wait the cookie may already belong to a new sign-in.
+      session === this.sessionId
+        ? this.http.post(`${this.apiURL}/logout`, {}, { headers }).pipe(timeout(ANSWER_TIMEOUT_MS))
+        : of(null)
     ).pipe(
-      timeout(ANSWER_TIMEOUT_MS),
       catchError(() => {
         this.toasts.show(
           'Signed out on this device, but the sign-in service could not be reached.',
