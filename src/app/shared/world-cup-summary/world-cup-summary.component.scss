@@ -44,77 +44,53 @@
   color: var(--color-negative);
 }
 
-.meta-line {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-2);
+.note {
   margin: 0 0 var(--space-3);
-  padding: 0;
-  list-style: none;
   color: var(--text-secondary);
-  font-size: var(--fs-micro);
-  font-variant-numeric: tabular-nums;
-
-  li + li::before {
-    content: '\00B7' / '';
-    margin-right: var(--space-2);
-  }
+  font-size: var(--fs-small);
 }
 
-.top-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 8rem) 1fr 4rem;
-    align-items: center;
-    gap: var(--space-3);
-    min-height: 40px;
-    border-bottom: 1px solid var(--border-subtle);
-
-    &:last-child {
-      border-bottom: 0;
-    }
-  }
-
-  .pos {
-    color: var(--text-secondary);
-    font-size: var(--fs-small);
-    font-variant-numeric: tabular-nums;
-  }
-
+.top-table {
   .team {
-    overflow: hidden;
     color: var(--text-primary);
-    font-weight: 600;
-    text-overflow: ellipsis;
+    font-size: var(--fs-ui);
+    white-space: normal;
+  }
+
+  .odds {
+    color: var(--text-primary);
     white-space: nowrap;
   }
 
+  td.odds {
+    font-weight: 600;
+  }
+
+  .champion {
+    color: var(--accent-gold);
+    font-weight: 600;
+  }
+
+  // The bar only repeats the number, so phones do without it.
   .bar-wrap {
-    position: relative;
+    display: inline-block;
+    width: 45%;
     height: 6px;
-    overflow: hidden;
+    margin-right: var(--space-3);
     border-radius: var(--radius-pill);
     background: var(--bg-hover);
+    text-align: left;
+    vertical-align: middle;
+
+    @include bp.down(bp.$sm) {
+      display: none;
+    }
   }
 
   .bar {
     display: block;
     height: 100%;
-    max-width: 100%;
     border-radius: var(--radius-pill);
     background: var(--accent-gold);
-  }
-
-  .pct {
-    color: var(--text-primary);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
   }
 }
