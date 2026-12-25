@@ -92,7 +92,7 @@
         <mat-tab label="Wrap-up">
           @if (retro; as r) {
             <section class="panel">
-              <app-wc-wrap-up [retro]="r" />
+              <app-wc-wrap-up [retro]="r" [finalEvePct]="finalEvePct" />
             </section>
           }
           <ng-container [ngTemplateOutlet]="standings" />

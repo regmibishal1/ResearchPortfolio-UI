@@ -34,3 +34,56 @@
 .podium-champion {
   border-color: var(--accent-gold);
 }
+
+// On phones the podium is one card with a row per place.
+@include bp.down(bp.$sm) {
+  .podium {
+    gap: 0;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--accent-gold);
+    border-radius: var(--radius-md);
+    background: var(--bg-secondary);
+  }
+
+  .podium-card {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: var(--space-2) 0;
+    border: 0;
+    border-radius: 0;
+
+    & + .podium-card {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    dt {
+      order: 1;
+    }
+
+    dd {
+      order: 2;
+      font-size: var(--fs-lead);
+    }
+  }
+
+  // The two tables fit without scrolling: the last column is the point of
+  // each, so the ones that only add detail give way.
+  .table-scroll .fit-table {
+    min-width: 0;
+
+    .wide-only {
+      display: none;
+    }
+
+    th {
+      white-space: normal;
+      vertical-align: bottom;
+    }
+
+    th,
+    td {
+      padding-inline: var(--space-2);
+    }
+  }
+}

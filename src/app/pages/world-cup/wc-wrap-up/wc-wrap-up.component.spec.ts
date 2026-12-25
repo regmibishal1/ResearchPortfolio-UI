@@ -52,6 +52,25 @@ describe('WcWrapUpComponent', () => {
     expect(verdict).toContain('58.0%')
   })
 
+  it('takes the odds before the final from the history when it has them', () => {
+    fixture.componentRef.setInput('retro', {
+      ...retro,
+      verdict: { ...retro.verdict, champion_final_eve_pct: 60.95 },
+    })
+    fixture.componentRef.setInput('finalEvePct', 60.9492)
+    fixture.detectChanges()
+    expect(el().querySelector('.tile-grid')?.textContent).toContain('60.9%')
+  })
+
+  it('keeps the match, the team and the last column of each table on phones', () => {
+    const hidden = text('th.wide-only')
+    expect(hidden).toEqual(['From', 'To'])
+    for (const row of Array.from(el().querySelectorAll('tbody tr'))) {
+      expect(row.querySelectorAll('td.wide-only').length).toBe(hidden.length)
+      expect(row.lastElementChild?.classList).not.toContain('wide-only')
+    }
+  })
+
   it('grades accuracy from the count of correct calls', () => {
     const grades = el().querySelectorAll('.tile-grid')[1]?.textContent ?? ''
     expect(grades).toContain('66.3%')

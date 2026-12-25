@@ -43,6 +43,10 @@
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
 
+  @include bp.down(bp.$sm) {
+    padding: var(--space-3);
+  }
+
   dt {
     order: 2;
     color: var(--text-secondary);
@@ -71,16 +75,13 @@
   }
 }
 
-// One tile per row on phones, two on tablets, four on wide screens.
+// Two tiles per row, four on wide screens.
 @mixin tile-grid {
   .tile-grid {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
     margin: 0;
-
-    @include bp.up(bp.$sm) {
-      grid-template-columns: repeat(2, 1fr);
-    }
 
     @include bp.up(bp.$lg) {
       grid-template-columns: repeat(4, 1fr);

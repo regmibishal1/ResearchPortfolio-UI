@@ -468,6 +468,13 @@ export class WorldCupComponent implements OnInit {
       : null
   }
 
+  /** The champion's title odds in the last snapshot before the final. */
+  get finalEvePct(): number | null {
+    const champion = this.retro?.podium?.champion
+    if (!champion) return null
+    return this.historyIndex.get(this.availableDates[1])?.get(champion)?.winner ?? null
+  }
+
   /** The team with the highest title odds in the snapshot the bracket is from. */
   get topOdds(): { team: string; pct: number } | null {
     // While a newly picked snapshot loads, the bracket is still the last one's.

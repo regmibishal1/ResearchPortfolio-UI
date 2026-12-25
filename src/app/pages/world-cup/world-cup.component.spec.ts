@@ -252,7 +252,13 @@ describe('WorldCupComponent page', () => {
       getScenarios: (opts: { as_of_date?: string } = {}) =>
         of(opts.as_of_date ? { scenarios } : null),
       getRetrospective: (opts: { as_of_date?: string } = {}) =>
-        of({ retrospective: { as_of_date: NEWEST, complete: !opts.as_of_date } }),
+        of({
+          retrospective: {
+            as_of_date: NEWEST,
+            complete: !opts.as_of_date,
+            podium: { champion: 'Spain', runner_up: 'France', third_place: null },
+          },
+        }),
       getHistory: ({ stage }: { stage: string }) => of(history(stage)),
     }
     TestBed.configureTestingModule({
@@ -298,6 +304,11 @@ describe('WorldCupComponent page', () => {
     fixture.detectChanges()
     await fixture.whenStable()
     expect(pills(fixture)).toEqual(['July 19, 2026', '2,000,000', '104'])
+  })
+
+  it("reads the champion's odds before the final from the history", async () => {
+    const fixture = await open({})
+    expect(fixture.componentInstance.finalEvePct).toBe(14)
   })
 
   it('hands the bracket the team with the highest title odds in the picked snapshot', async () => {
