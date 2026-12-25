@@ -97,7 +97,10 @@ export interface Project {
   status?: 'live' | 'complete' | 'in-progress' | 'research' | 'proposal'
   /** Overrides the default badge text for the status, e.g. "Final results". */
   statusLabel?: string
-  /** One line on what the work achieved, shown on Home cards. Real results only. */
+  /**
+   * One line on what the work achieved, shown on Home cards and under the
+   * opening line of the case study. Real results only.
+   */
   outcome?: string
   /** Two to four headline numbers for the case study, from the project's own results. */
   results?: { value: string; label: string }[]
@@ -117,7 +120,7 @@ export interface Project {
    */
   spotlight?: boolean
   /**
-   * Opt-in identifier for a live-data widget rendered above the About
+   * Opt-in identifier for a live-data widget rendered above the Overview
    * section on the detail page. The detail-page component switches on
    * this value to render the matching embed component.
    */

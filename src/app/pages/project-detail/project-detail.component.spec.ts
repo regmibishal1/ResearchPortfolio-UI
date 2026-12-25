@@ -58,14 +58,16 @@ describe('ProjectDetailComponent', () => {
     ])
   })
 
-  it('opens with the outcome, or the short description when there is none', () => {
+  it('opens with what the project is, then what came of it when that is recorded', () => {
     const durpin = PROJECTS.find((p) => p.id === 'durpin')!
-    expect(render('durpin').querySelector('.lede')!.textContent).toBe(durpin.outcome!)
+    const page = render('durpin')
+    expect(page.querySelector('.lede')!.textContent).toBe(durpin.shortDescription)
+    expect(page.querySelector('.lede + .outcome')!.textContent).toBe(durpin.outcome!)
     const takeout = PROJECTS.find((p) => p.id === 'takeout-organizer')!
     expect(takeout.outcome).toBeUndefined()
-    expect(render('takeout-organizer').querySelector('.lede')!.textContent).toBe(
-      takeout.shortDescription
-    )
+    const plain = render('takeout-organizer')
+    expect(plain.querySelector('.lede')!.textContent).toBe(takeout.shortDescription)
+    expect(plain.querySelector('.outcome')).toBeNull()
   })
 
   it('puts the lede and the actions before the results and the image', () => {

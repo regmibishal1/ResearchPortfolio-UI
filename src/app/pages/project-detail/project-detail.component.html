@@ -30,8 +30,11 @@
         }
       </ul>
 
-      <!-- ===== In one or two sentences ===== -->
-      <p class="lede">{{ lede }}</p>
+      <!-- ===== What it is, then what came of it ===== -->
+      <p class="lede">{{ project.shortDescription }}</p>
+      @if (project.outcome) {
+        <p class="outcome">{{ project.outcome }}</p>
+      }
 
       <!-- ===== Actions: live site, report, code ===== -->
       @if (

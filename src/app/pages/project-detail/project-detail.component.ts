@@ -44,9 +44,7 @@ export class ProjectDetailComponent {
   readonly fileSize = fileSize
 
   project: Project | null = null
-  /** What the work achieved, or what it is, before anything else. */
-  lede = ''
-  /** The full description by paragraph; empty when it only repeats the lede. */
+  /** The full description by paragraph; empty when it only repeats the opening line. */
   overview: string[] = []
   /** Widest the image is shown; null leaves a product screenshot the page width. */
   figureWidth: number | null = null
@@ -79,9 +77,8 @@ export class ProjectDetailComponent {
     // An unknown slug shows the 404 page in place rather than redirecting,
     // so a broken link is visible instead of silently landing on the list.
     if (!this.project) return
-    const { id: projectId, outcome, shortDescription, description } = this.project
-    this.lede = outcome ?? shortDescription
-    this.overview = description === this.lede ? [] : description.split('\n\n')
+    const { id: projectId, shortDescription, description } = this.project
+    this.overview = description === shortDescription ? [] : description.split('\n\n')
     this.figureWidth = figureWidth(this.project)
     this.posts = POSTS.filter((post) => post.relatedProject === projectId)
     const path = `/project/${this.project.id}`
