@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject } from '@angular/core'
+import { Component, ChangeDetectionStrategy, ElementRef, inject } from '@angular/core'
 import { RouterModule } from '@angular/router'
 import { SeoService } from '../../services/seo.service'
 import {
@@ -33,6 +33,8 @@ function projectUses(project: Project, skill: string): boolean {
   styleUrl: './resume.component.scss',
 })
 export class ResumeComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
+
   readonly contact = CONTACT
   readonly experience = EXPERIENCE
   readonly education = EDUCATION
@@ -90,6 +92,26 @@ export class ResumeComponent {
   clear(): void {
     this.selected = null
     document.getElementById(`skill-tab-${this.skillTabs.indexOf(this.activeTab)}`)?.focus()
+  }
+
+  /** Whether anything on the page itself is highlighted for the picked skill. */
+  get hasMatch(): boolean {
+    return (
+      this.experience.some((job) => job.points.some((p) => this.pointMatches(p))) ||
+      this.projects.some((p) => this.projectMatches(p))
+    )
+  }
+
+  /**
+   * Brings the first highlighted line into view and moves focus to it. Picking
+   * a skill does not scroll by itself, so people can keep trying others.
+   */
+  showFirstMatch(): void {
+    const match = this.host.nativeElement.querySelector<HTMLElement>('.match')
+    if (!match) return
+    match.setAttribute('tabindex', '-1')
+    match.focus({ preventScroll: true })
+    match.scrollIntoView({ block: 'center' })
   }
 
   toggle(skill: string): void {

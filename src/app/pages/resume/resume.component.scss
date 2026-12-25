@@ -154,15 +154,16 @@
 
 .filter-result {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   column-gap: var(--space-3);
   min-height: 36px;
   margin-top: var(--space-2);
 }
 
-.filter-clear {
+.filter-action {
   min-height: 36px;
-  padding: 0 var(--space-1);
+  padding: 0;
   border: 0;
   background: none;
   color: var(--accent-gold);
@@ -172,6 +173,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
 }
 
 .filter-status {

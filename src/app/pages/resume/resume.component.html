@@ -82,7 +82,12 @@
     <div class="filter-result">
       <p class="filter-status" aria-live="polite">{{ status }}</p>
       @if (selected) {
-        <button type="button" class="filter-clear" (click)="clear()">Clear</button>
+        @if (hasMatch) {
+          <button type="button" class="filter-action" (click)="showFirstMatch()">
+            Show first match
+          </button>
+        }
+        <button type="button" class="filter-action filter-clear" (click)="clear()">Clear</button>
       }
     </div>
     @if (alsoUsedIn.length > 3) {
