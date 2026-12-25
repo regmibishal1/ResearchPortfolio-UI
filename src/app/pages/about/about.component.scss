@@ -184,14 +184,6 @@
   @include bp.down(bp.$sm) {
     padding: var(--space-4);
   }
-
-  dd {
-    color: var(--text-primary);
-  }
-
-  .skill-rest {
-    color: var(--text-secondary);
-  }
 }
 
 .skills-link {

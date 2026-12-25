@@ -71,15 +71,15 @@ describe('AboutComponent', () => {
     expect(link.getAttribute('href')).toBe('/resume')
   })
 
-  it('lists every skill in one row per category, with the first four standing out', () => {
+  it('lists every skill in one row per category, with none singled out', () => {
     const rows = [...el.querySelectorAll('#skills .spec-row')]
     expect(rows.map((row) => row.querySelector('dt')!.textContent!.trim())).toEqual(
       SKILL_CATEGORIES.map((category) => category.name)
     )
     rows.forEach((row, i) => {
-      const { skills } = SKILL_CATEGORIES[i]
-      expect(row.querySelector('dd')!.textContent!.trim()).toBe(skills.join(', '))
-      expect(row.querySelector('.skill-rest')!.textContent).toBe(`, ${skills.slice(4).join(', ')}`)
+      const dd = row.querySelector('dd')!
+      expect(dd.textContent!.trim()).toBe(SKILL_CATEGORIES[i].skills.join(', '))
+      expect(dd.childElementCount).toBe(0)
     })
   })
 

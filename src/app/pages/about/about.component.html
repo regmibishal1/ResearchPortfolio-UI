@@ -96,9 +96,7 @@
       @for (category of skillCategories; track category.name) {
         <div class="spec-row">
           <dt>{{ category.name }}</dt>
-          <dd>
-            {{ category.lead }}<span class="skill-rest">, {{ category.rest }}</span>
-          </dd>
+          <dd>{{ category.skills }}</dd>
         </div>
       }
     </dl>
