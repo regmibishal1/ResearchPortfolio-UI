@@ -123,6 +123,19 @@ describe('ProjectDetailComponent', () => {
     ])
   })
 
+  it('keeps notebook figures to the reading column and under a screen tall', () => {
+    const figure = (id: string) =>
+      render(id).querySelector<HTMLElement>('app-zoomable-image')!.style.maxWidth
+    // 1130 x 1101, held by its height.
+    expect(figure('first-semester-notebooks')).toBe('493px')
+    // 1626 x 637, held by the column.
+    expect(figure('climate-snowfall')).toBe('720px')
+    // 523 x 264, never wider than the file.
+    expect(figure('spacex-launch-analysis')).toBe('523px')
+    // Product screenshots keep the page width.
+    expect(figure('showupmd')).toBe('')
+  })
+
   it('links to where the app can be installed, next to the live site', () => {
     const links = Array.from(render('durpin').querySelectorAll<HTMLAnchorElement>('.actions a'))
     expect(links.map((a) => a.getAttribute('href'))).toEqual([

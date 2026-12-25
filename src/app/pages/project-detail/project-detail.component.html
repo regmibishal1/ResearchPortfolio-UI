@@ -180,6 +180,7 @@
       <section class="detail-section wide">
         <div class="screenshot">
           <app-zoomable-image
+            [style.max-width.px]="figureWidth"
             [src]="project.image"
             [alt]="project.imageAlt ?? project.title + ' screenshot'"
           />

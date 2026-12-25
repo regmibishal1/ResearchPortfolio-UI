@@ -5,12 +5,17 @@ import { ActivatedRoute, RouterModule } from '@angular/router'
 import { PageNotFoundComponent } from '../page-not-found/page-not-found.component'
 import { SeoService, PERSON_ID, SITE_URL, paperSchema } from '../../services/seo.service'
 import { PROJECTS, Project, TYPE_LABEL, fileSize, statusText } from '../../data/projects'
+import { IMAGE_SIZES } from '../../data/image-sizes'
 import { BlogPost, POSTS } from '../../data/blog'
 import { WorldCupSummaryComponent } from '../../shared/world-cup-summary/world-cup-summary.component'
 import { MriExplorerComponent } from '../../shared/mri-explorer/mri-explorer.component'
 import { EmpathyExplorerComponent } from '../../shared/empathy-explorer/empathy-explorer.component'
 import { ZoomableImageComponent } from '../../shared/zoomable-image/zoomable-image.component'
 import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component'
+
+/** The largest a notebook or report figure is shown on the page, in pixels. */
+const FIGURE_MAX_WIDTH = 720
+const FIGURE_MAX_HEIGHT = 480
 
 @Component({
   selector: 'app-project-detail',
@@ -41,6 +46,8 @@ export class ProjectDetailComponent {
   lede = ''
   /** The full description by paragraph; empty when it only repeats the lede. */
   overview: string[] = []
+  /** Widest the image is shown; null leaves a product screenshot the page width. */
+  figureWidth: number | null = null
   /** Blog posts about the project, newest first. */
   posts: BlogPost[] = []
   /** Neighbors in the Projects list order, for the links at the foot of the page. */
@@ -73,6 +80,7 @@ export class ProjectDetailComponent {
     const { id: projectId, outcome, shortDescription, description } = this.project
     this.lede = outcome ?? shortDescription
     this.overview = description === this.lede ? [] : description.split('\n\n')
+    this.figureWidth = figureWidth(this.project)
     this.posts = POSTS.filter((post) => post.relatedProject === projectId)
     const path = `/project/${this.project.id}`
     this.seo.setPage({
@@ -93,6 +101,18 @@ export class ProjectDetailComponent {
       ],
     })
   }
+}
+
+/**
+ * Keeps a figure from a notebook or a report inside the reading column and
+ * under a screen tall. The width is limited rather than the image, so
+ * the enlarge button still knows the image is shown smaller than it is.
+ */
+function figureWidth(project: Project): number | null {
+  const size = project.image ? IMAGE_SIZES[project.image] : undefined
+  if (!size || project.type === 'product') return null
+  const [width, height] = size
+  return Math.min(width, FIGURE_MAX_WIDTH, Math.round((FIGURE_MAX_HEIGHT * width) / height))
 }
 
 // Projects with source code are described as SoftwareSourceCode so search
