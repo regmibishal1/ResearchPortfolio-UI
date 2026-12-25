@@ -8,7 +8,8 @@ import {
   inject,
   viewChild,
 } from '@angular/core'
-import { ActivatedRoute, Router } from '@angular/router'
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
+import { ActivatedRoute, NavigationEnd, NavigationSkipped, Router } from '@angular/router'
 import { AuthService, RegisterModel, LoginModel, safeNext } from './auth.service'
 import { FormsModule, NgForm } from '@angular/forms'
 import { ToastService } from '../../shared/toast/toast.service'
@@ -88,7 +89,11 @@ export class AuthComponent {
   /** False, with the reason shown, while the Turnstile check is still unanswered. */
   private passedCheck(): boolean {
     if (!this.turnstileSiteKey || this.turnstileToken) return true
-    this.showError('Complete the security check first.')
+    this.showError(
+      this.turnstile()?.failed()
+        ? 'The security check could not load. Use its "Try again" button first.'
+        : 'Complete the security check first.'
+    )
     return false
   }
 
@@ -99,6 +104,7 @@ export class AuthComponent {
     if (url.startsWith('/reset')) {
       this.readResetToken()
       this.setMode('reset')
+      this.followPastedLinks()
     } else {
       const wantsRegister = url.startsWith('/register')
       this.setMode(this.registrationOpen && wantsRegister ? 'register' : 'login')
@@ -110,6 +116,23 @@ export class AuthComponent {
   private readResetToken() {
     captureResetToken()
     this.resetToken = takeResetToken()
+  }
+
+  // A reset link pasted into the address bar while this page is open changes
+  // only the fragment, so nothing loads and this component stays. The router
+  // rewrites the address while it follows the link, so the token is taken out
+  // once it is done, or has skipped a link it already followed.
+  private followPastedLinks() {
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      const done = event instanceof NavigationEnd || event instanceof NavigationSkipped
+      if (!done || !this.router.url.startsWith('/reset') || !location.hash) return
+      this.readResetToken()
+      this.resetDone = false
+      this.newPassword = ''
+      this.confirmPassword = ''
+      this.openPanel('reset')
+      this.cdr.markForCheck()
+    })
   }
 
   /**

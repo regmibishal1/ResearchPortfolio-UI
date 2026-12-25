@@ -4,6 +4,8 @@ import { Router, RouterModule } from '@angular/router'
 
 import { NavbarComponent } from './navbar.component'
 import { AuthService } from '../../pages/auth/auth.service'
+import { ToastService } from '../toast/toast.service'
+import { unlockedRefresh } from '../../testing/refresh-lock'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
 
 describe('NavbarComponent', () => {
@@ -18,6 +20,7 @@ describe('NavbarComponent', () => {
       providers: [
         provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting(),
+        unlockedRefresh,
       ],
     }).compileComponents()
 
@@ -121,22 +124,21 @@ describe('NavbarComponent', () => {
     expect(document.activeElement).toBe(el.querySelector('main'))
   })
 
-  it('leaves the page on sign-out, whether or not the server answers', () => {
+  it('leaves the page on sign-out without waiting for the server', () => {
     const auth = TestBed.inject(AuthService)
     const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
     const httpMock = TestBed.inject(HttpTestingController)
 
     auth.setSession({ access_token: 'access' })
     component.onLogout()
-    httpMock.expectOne((r) => r.url.endsWith('/auth/logout')).flush({})
     expect(navigate).toHaveBeenCalledWith(['/'])
+    expect(auth.hasSession()).toBeFalse()
+    const toasts = TestBed.inject(ToastService).toasts
+    expect(toasts()[0].message).toBe('Signed out.')
 
-    navigate.calls.reset()
-    auth.setSession({ access_token: 'access' })
-    component.onLogout()
     httpMock
       .expectOne((r) => r.url.endsWith('/auth/logout'))
       .flush(null, { status: 0, statusText: 'Network error' })
-    expect(navigate).toHaveBeenCalledWith(['/'])
+    expect(toasts()[0].message).toContain('could not be reached')
   })
 })

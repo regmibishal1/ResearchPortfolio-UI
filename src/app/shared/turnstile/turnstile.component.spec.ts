@@ -4,16 +4,20 @@ import { TurnstileComponent } from './turnstile.component'
 type RenderOptions = Parameters<NonNullable<Window['turnstile']>['render']>[1]
 
 describe('TurnstileComponent', () => {
-  // The component loads the script once per page and keeps the API it
-  // found, so every test goes through one stand-in that forwards to fresh spies.
+  // Stands in for Cloudflare's script, forwarding to fresh spies.
   let api: { render: jasmine.Spy; reset: jasmine.Spy; remove: jasmine.Spy }
-  window.turnstile = {
+  const standIn: Window['turnstile'] = {
     render: (element, options) => api.render(element, options),
     reset: (id) => api.reset(id),
     remove: (id) => api.remove(id),
   }
 
+  afterEach(() => {
+    window.turnstile = undefined
+  })
+
   beforeEach(() => {
+    window.turnstile = standIn
     api = {
       render: jasmine.createSpy('render').and.returnValue('widget-1'),
       reset: jasmine.createSpy('reset'),
@@ -50,6 +54,52 @@ describe('TurnstileComponent', () => {
     options.callback('cf-token-2')
     options['error-callback']()
     expect(tokens).toEqual(['cf-token', '', 'cf-token-2', ''])
+  })
+
+  it('says when the script could not load, and loads it again on request', async () => {
+    window.turnstile = undefined
+    // Catches the script tag, so nothing is fetched and the test decides the outcome.
+    const scripts: HTMLScriptElement[] = []
+    const append = document.head.appendChild.bind(document.head)
+    spyOn(document.head, 'appendChild').and.callFake(<T extends Node>(node: T): T => {
+      if (!(node instanceof HTMLScriptElement)) return append(node)
+      scripts.push(node)
+      return node
+    })
+    const { fixture, tokens } = await create()
+    const el: HTMLElement = fixture.nativeElement
+    const status = () => el.querySelector('[role="status"]')!.textContent!.trim()
+    const settle = async () => {
+      await new Promise((resolve) => setTimeout(resolve))
+      fixture.detectChanges()
+      await fixture.whenStable()
+    }
+    expect(status()).toBe('')
+    expect(el.querySelector('button')).toBeNull()
+
+    scripts[0].onerror!('blocked')
+    await settle()
+    expect(status()).toContain('could not load')
+    expect(tokens).toEqual([''])
+
+    // Fails again: the message stays, with the button still there.
+    el.querySelector('button')!.click()
+    await settle()
+    expect(scripts.length).toBe(2)
+    expect(status()).toContain('Loading')
+    scripts[1].onerror!('blocked')
+    await settle()
+    expect(status()).toContain('could not load')
+
+    el.querySelector('button')!.click()
+    await settle()
+    window.turnstile = standIn
+    scripts[2].onload!(new Event('load'))
+    await settle()
+    expect(api.render).toHaveBeenCalledTimes(1)
+    expect(status()).toBe('')
+    expect(el.querySelector('button')).toBeNull()
+    expect(document.activeElement).toBe(el.querySelector('.turnstile'))
   })
 
   it('resets the widget for the next submit and removes it when destroyed', async () => {

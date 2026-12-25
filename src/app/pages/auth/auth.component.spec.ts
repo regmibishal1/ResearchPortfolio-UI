@@ -4,9 +4,9 @@ import { provideHttpClientTesting } from '@angular/common/http/testing'
 import { Title } from '@angular/platform-browser'
 import { AuthComponent } from './auth.component'
 import { AuthResponse, AuthService } from './auth.service'
-import { ActivatedRoute, Router, provideRouter } from '@angular/router'
+import { ActivatedRoute, Event, NavigationEnd, Router, provideRouter } from '@angular/router'
 import { NgForm } from '@angular/forms'
-import { of } from 'rxjs'
+import { Subject, of } from 'rxjs'
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http'
 import { captureResetToken, takeResetToken } from './reset-token'
 import { environment as prodEnvironment } from '../../../environments/environment.prod'
@@ -232,6 +232,34 @@ describe('AuthComponent on a reset link', () => {
   it('takes the token itself when the link is opened inside the running app', async () => {
     await open('#token=abc123', false)
     expect(component.resetToken).toBe('abc123')
+    expect(location.hash).toBe('')
+  })
+
+  it('takes a link pasted into the address bar while the page is open', async () => {
+    await open('')
+    expect(el.textContent).toContain('This reset link is incomplete')
+    component.setMode('forgot')
+
+    // What the browser does: the address changes and the router is told.
+    const paste = (hash: string) => {
+      history.replaceState(history.state, '', '/reset' + hash)
+      const events = TestBed.inject(Router).events as Subject<Event>
+      events.next(new NavigationEnd(2, '/reset' + hash, '/reset' + hash))
+      fixture.detectChanges()
+    }
+    paste('#token=abc123')
+    await fixture.whenStable()
+    expect(component.mode).toBe('reset')
+    expect(component.resetToken).toBe('abc123')
+    expect(location.hash).toBe('')
+    expect(el.querySelector('#reset-password')).not.toBeNull()
+    expect(document.activeElement).toBe(el.querySelector('.auth-title'))
+
+    // A second link replaces the first, also after a finished reset.
+    component.resetDone = true
+    paste('#token=def456')
+    expect(component.resetToken).toBe('def456')
+    expect(component.resetDone).toBeFalse()
     expect(location.hash).toBe('')
   })
 

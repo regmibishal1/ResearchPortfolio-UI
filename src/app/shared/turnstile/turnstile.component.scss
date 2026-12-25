@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-height: 65px;
+}
+
+.turnstile:focus {
+  outline: none;
+}
+
+.failed {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--fs-small);
+}
+
+.retry {
+  padding: var(--space-1) 0;
+  border: none;
+  background: none;
+  color: var(--accent-gold);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

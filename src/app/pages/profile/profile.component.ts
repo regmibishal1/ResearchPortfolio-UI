@@ -122,9 +122,7 @@ export class ProfileComponent implements OnInit {
   }
 
   onLogout(): void {
-    this.authService.logout().subscribe({
-      complete: () => this.router.navigate(['/login']),
-      error: () => this.router.navigate(['/login']),
-    })
+    this.authService.logout()
+    this.router.navigate(['/login'])
   }
 }

@@ -1,0 +1,13 @@
+<div #box class="turnstile" tabindex="-1" role="group" aria-label="Security check"></div>
+<p class="failed" role="status">
+  @if (failed()) {
+    {{
+      retrying()
+        ? 'Loading the security check...'
+        : 'The security check could not load. Check your connection or ad blocker.'
+    }}
+  }
+</p>
+@if (failed()) {
+  <button type="button" class="retry" (click)="retry()">Try again</button>
+}
