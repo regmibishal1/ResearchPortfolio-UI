@@ -10,7 +10,9 @@
 //   history.json            odds history for every stage, keyed by stage
 //   snapshots/<date>.json   bracket, report card, scenarios and wrap-up as of
 //                           each daily snapshot, loaded when that date is picked
-// A response the API does not have (404) is stored as null.
+// A report card, scenarios or wrap-up the API does not have (404) is stored as
+// null; anything else missing stops the export. Files are only written once
+// everything has arrived, so a failed run leaves the last export as it was.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -25,26 +27,23 @@ if (!base || !key) {
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'src/assets/data/world-cup')
 const TOURNAMENT = '2026'
+const OPTIONAL = new Set(['report-card', 'scenarios', 'retrospective'])
 const STAGES = ['winner', 'final', 'sf', 'qf', 'r16', 'r32']
 
 async function get(path, params = {}) {
   const url = new URL(`${base.replace(/\/$/, '')}/worldcup/${path}`)
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v)
   const res = await fetch(url, { headers: { 'X-API-Key': key } })
-  if (res.status === 404) return null
+  if (res.status === 404 && OPTIONAL.has(path)) return null
   if (!res.ok) throw new Error(`${res.status} for ${url.pathname}${url.search}`)
   return res.json()
 }
 
-function write(rel, data) {
-  const file = join(out, rel)
-  mkdirSync(dirname(file), { recursive: true })
-  writeFileSync(file, JSON.stringify(data) + '\n')
-}
+const files = new Map()
 
 const t = { tournament: TOURNAMENT }
 const latest = await get('latest', { limit: '48' })
-write('latest.json', {
+files.set('latest.json', {
   latest,
   bracket: await get('bracket', t),
   played: await get('played-matches', t),
@@ -64,19 +63,25 @@ for (const stage of STAGES) {
     throw new Error(`history for ${stage} has ${found} teams, expected ${teams.length}`)
   }
 }
-write('history.json', history)
+files.set('history.json', history)
 
 const dates = [
   ...new Set(history.winner.series.flatMap((s) => s.points.map((p) => p.as_of_date))),
 ].sort()
 for (const date of dates) {
   const d = { ...t, as_of_date: date }
-  write(`snapshots/${date}.json`, {
+  files.set(`snapshots/${date}.json`, {
     bracket: await get('bracket', d),
     reportCard: await get('report-card', d),
     scenarios: await get('scenarios', d),
     retrospective: await get('retrospective', d),
   })
+}
+
+for (const [rel, data] of files) {
+  const file = join(out, rel)
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, JSON.stringify(data) + '\n')
 }
 
 console.log(`export-worldcup: latest, ${STAGES.length} stage histories, ${dates.length} snapshots`)
