@@ -48,7 +48,7 @@
               <span class="bar-wrap" aria-hidden="true">
                 <span class="bar" [style.width.%]="(100 * row.pct) / d.rows[0].pct"></span>
               </span>
-              {{ row.pct | number: '1.1-1' }}%
+              <span class="pct">{{ row.pct | number: '1.1-1' }}%</span>
             </td>
             <td [class.champion]="row.finish === 'Champion'">{{ row.finish }}</td>
           </tr>

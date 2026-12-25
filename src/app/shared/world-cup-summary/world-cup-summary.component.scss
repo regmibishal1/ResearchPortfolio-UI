@@ -51,7 +51,13 @@
 }
 
 .top-table {
+  .pct {
+    display: inline-block;
+    min-width: 5ch;
+  }
+
   .team {
+    border-bottom-color: var(--border-subtle);
     color: var(--text-primary);
     font-size: var(--fs-ui);
     white-space: normal;
