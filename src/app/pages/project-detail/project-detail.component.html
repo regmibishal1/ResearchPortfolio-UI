@@ -102,6 +102,21 @@
         </div>
       }
 
+      <!-- ===== Posts about the project ===== -->
+      @if (posts.length) {
+        <section class="detail-section" aria-labelledby="posts-title">
+          <h2 id="posts-title" class="section-heading">Written about this project</h2>
+          <ul class="post-links">
+            @for (post of posts; track post.slug) {
+              <li>
+                <a [routerLink]="['/blog', post.slug]">{{ post.title }}</a>
+                <time [attr.datetime]="post.date">{{ post.date | date: 'MMM d, y' }}</time>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
       <!-- ===== Results ===== -->
       @if (project.results?.length) {
         <section class="detail-section" aria-labelledby="results-title">

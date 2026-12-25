@@ -141,6 +141,22 @@ describe('ProjectDetailComponent', () => {
     expect(actions.slice(1).every((a) => a.startsWith('Code'))).toBeTrue()
   })
 
+  it('links the posts written about the project, newest first', () => {
+    const el = render('climate-snowfall')
+    expect(headings(el)).toContain('Written about this project')
+    const links = [...el.querySelectorAll<HTMLAnchorElement>('.post-links a')]
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/blog/will-it-snow-tomorrow',
+      '/blog/going-back-to-my-first-data-science-project',
+    ])
+    const dates = [...el.querySelectorAll('.post-links time')].map((d) => d.textContent)
+    expect(dates).toEqual(['Jul 25, 2026', 'Jul 11, 2026'])
+  })
+
+  it('leaves the posts section out when nothing was written about the project', () => {
+    expect(headings(render('showupmd'))).not.toContain('Written about this project')
+  })
+
   it('links the neighboring projects and follows the id when it changes', () => {
     const second = PROJECTS[1]
     let el = render(second.id)

@@ -1,9 +1,11 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, inject } from '@angular/core'
+import { DatePipe } from '@angular/common'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop'
 import { ActivatedRoute, RouterModule } from '@angular/router'
 import { PageNotFoundComponent } from '../page-not-found/page-not-found.component'
 import { SeoService, PERSON_ID, SITE_URL, paperSchema } from '../../services/seo.service'
 import { PROJECTS, Project, TYPE_LABEL, fileSize, statusText } from '../../data/projects'
+import { BlogPost, POSTS } from '../../data/blog'
 import { WorldCupSummaryComponent } from '../../shared/world-cup-summary/world-cup-summary.component'
 import { MriExplorerComponent } from '../../shared/mri-explorer/mri-explorer.component'
 import { EmpathyExplorerComponent } from '../../shared/empathy-explorer/empathy-explorer.component'
@@ -15,6 +17,7 @@ import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.com
   imports: [
     PageNotFoundComponent,
     RouterModule,
+    DatePipe,
     WorldCupSummaryComponent,
     MriExplorerComponent,
     EmpathyExplorerComponent,
@@ -38,6 +41,8 @@ export class ProjectDetailComponent {
   lede = ''
   /** The full description by paragraph; empty when it only repeats the lede. */
   overview: string[] = []
+  /** Blog posts about the project, newest first. */
+  posts: BlogPost[] = []
   /** Neighbors in the Projects list order, for the links at the foot of the page. */
   previous: Project | null = null
   next: Project | null = null
@@ -65,9 +70,10 @@ export class ProjectDetailComponent {
     // An unknown slug shows the 404 page in place rather than redirecting,
     // so a broken link is visible instead of silently landing on the list.
     if (!this.project) return
-    const { outcome, shortDescription, description } = this.project
+    const { id: projectId, outcome, shortDescription, description } = this.project
     this.lede = outcome ?? shortDescription
     this.overview = description === this.lede ? [] : description.split('\n\n')
+    this.posts = POSTS.filter((post) => post.relatedProject === projectId)
     const path = `/project/${this.project.id}`
     this.seo.setPage({
       title: `${this.project.title} | Bishal Regmi`,

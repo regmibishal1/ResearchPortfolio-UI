@@ -188,6 +188,34 @@
   margin-top: var(--space-5);
 }
 
+// ===== Posts about the project =====
+.post-links {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--border-control);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--accent-gold);
+    }
+  }
+
+  time {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+    font-size: var(--fs-micro);
+  }
+}
+
 // ===== Explorer, screenshot, diagram =====
 .explorer-placeholder {
   display: flex;
