@@ -27,6 +27,8 @@ yarn build      # production build -> dist/research-portfolio-ui/browser/
 
 The build also regenerates `src/sitemap.xml`, `src/feed.xml` and `src/app/data/image-sizes.ts` from the data files; commit them when they change.
 
+The pre-commit hook lints and formats the staged files. Installing does not set it up, so run `yarn husky` once after cloning.
+
 ## Checks
 
 CI runs these on every pull request; all of them work locally too.
@@ -46,7 +48,7 @@ Dev values are hardcoded in `src/environments/environment.ts`. Production values
 
 ## Monthly rebuild
 
-`.github/workflows/monthly-rebuild.yml` asks Cloudflare Pages to rebuild on the 1st of each month, so build-time values (years of experience, the footer year, "Last updated") never go stale. It needs a deploy hook (Pages > researchportfolio-ui > Settings > Builds > Deploy hooks, branch `main`) saved as the `CF_PAGES_DEPLOY_HOOK` repository secret; without the secret it does nothing. It can also be run by hand from the Actions tab.
+`.github/workflows/monthly-rebuild.yml` asks Cloudflare Pages to rebuild on the 1st of each month, so build-time values (years of experience, the footer year, "Last updated") never go stale. It needs a deploy hook (Pages > researchportfolio-ui > Settings > Builds > Deploy hooks, branch `main`) saved as the `CF_PAGES_DEPLOY_HOOK` repository secret; without the secret the run fails. It can also be run by hand from the Actions tab.
 
 ## Cloudflare Pages build settings
 
@@ -55,7 +57,7 @@ Dev values are hardcoded in `src/environments/environment.ts`. Production values
 | Build command    | `yarn build:cf`                      |
 | Output directory | `dist/research-portfolio-ui/browser` |
 
-**Build command** `yarn build:cf` stops early when `API_URL` is unset (and, for the production build from `main`, `MODEL_API_URL` or `FASTAPI_API_KEY`), substitutes the `%%PLACEHOLDER%%` tokens in `environment.prod.ts` with the variables below, then runs `yarn build`.
+**Build command** `yarn build:cf` stops early when `API_URL` is unset (and, for the production build from `main`, `MODEL_API_URL` or `FASTAPI_API_KEY`). The production build also stops when `connect-src` in `src/_headers` does not list the origin of `API_URL` or `MODEL_API_URL`, since the browser would block those calls. It then fills the `%%PLACEHOLDER%%` tokens in `environment.prod.ts` with the variables below and runs `yarn build`.
 
 **Environment variables (set in Cloudflare Pages dashboard):**
 
