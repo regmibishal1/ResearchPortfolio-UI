@@ -235,6 +235,30 @@ describe('AuthComponent on a reset link', () => {
     expect(el.textContent).toContain('This reset link is incomplete')
   })
 
+  it('offers a new link and the way back to sign-in when the link is incomplete', async () => {
+    await open('')
+    const button = (label: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+        (b) => b.textContent!.trim() === label
+      )
+    // Links are only sent where mail is set up, so nothing is offered elsewhere.
+    expect(button('Ask for a new link')).toBeUndefined()
+
+    component.resetByEmail = true
+    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
+    fixture.detectChanges()
+    button('Ask for a new link')!.click()
+    fixture.detectChanges()
+    expect(component.mode).toBe('forgot')
+    expect(el.querySelector('#forgot-email')).not.toBeNull()
+
+    component.setMode('reset')
+    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck()
+    fixture.detectChanges()
+    button('Back to sign in')!.click()
+    expect(component.mode).toBe('login')
+  })
+
   it('says the link is incomplete when its token is mangled', async () => {
     await open('#token=abc%zz')
     expect(component.resetToken).toBe('')

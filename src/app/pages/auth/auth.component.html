@@ -322,6 +322,16 @@
             <p class="auth-subtitle">
               This reset link is incomplete. Copy the whole link, or ask for a new one.
             </p>
+            @if (resetByEmail) {
+              <button type="button" class="btn-primary auth-submit" (click)="setMode('forgot')">
+                Ask for a new link
+              </button>
+            }
+            <p class="auth-toggle-text">
+              <button type="button" class="link-button" (click)="setMode('login')">
+                Back to sign in
+              </button>
+            </p>
           } @else {
             <p class="auth-subtitle">
               The link works once and expires 30 minutes after it was made.
