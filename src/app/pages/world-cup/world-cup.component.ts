@@ -272,10 +272,12 @@ export class WorldCupComponent implements OnInit {
     this.writeUrl()
   }
 
+  /** The button that calls this goes away with it, so focus moves to the picker. */
   resetToLatest(): void {
     if (this.availableDates.length > 0) {
       this.selectedDate = this.availableDates[0]
       this.onDateChange()
+      document.getElementById('snapshot-date')?.focus()
     }
   }
 

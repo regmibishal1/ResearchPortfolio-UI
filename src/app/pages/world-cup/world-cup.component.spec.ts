@@ -286,4 +286,36 @@ describe('WorldCupComponent page', () => {
       '+6.0',
     ])
   })
+
+  it('shows the date and match count of the picked snapshot in the header', async () => {
+    const pills = (fixture: ComponentFixture<WorldCupComponent>) =>
+      Array.from(el(fixture).querySelectorAll('.hero-meta dd')).map((d) => d.textContent?.trim())
+
+    const fixture = await open({ date: EARLIER })
+    expect(pills(fixture)).toEqual(['July 5, 2026', '91'])
+
+    ;(el(fixture).querySelector('.snapshot-bar button') as HTMLButtonElement).click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(pills(fixture)).toEqual(['July 19, 2026', '2,000,000', '104'])
+  })
+
+  it('says the odds chart is the same for every snapshot when an earlier one is picked', async () => {
+    const note = 'covers every snapshot to the final'
+    expect(el(await open({ date: EARLIER, tab: 'odds' })).textContent).toContain(note)
+    TestBed.resetTestingModule()
+    expect(el(await open({ tab: 'odds' })).textContent).not.toContain(note)
+  })
+
+  it('moves focus to the snapshot picker when the button back to the final goes away', async () => {
+    const fixture = await open({ date: EARLIER })
+    const button = el(fixture).querySelector('.snapshot-bar button') as HTMLButtonElement
+    button.focus()
+    button.click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+
+    expect(el(fixture).querySelector('.snapshot-bar button')).toBeNull()
+    expect(document.activeElement?.id).toBe('snapshot-date')
+  })
 })

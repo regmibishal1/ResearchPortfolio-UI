@@ -27,15 +27,18 @@
       <dl class="hero-meta">
         <div class="meta-pill">
           <dt>As of</dt>
-          <dd>{{ l.run.as_of_date | date: 'longDate' }}</dd>
+          <dd>{{ selectedDate || l.run.as_of_date | date: 'longDate' }}</dd>
         </div>
-        <div class="meta-pill">
-          <dt>Simulations</dt>
-          <dd>{{ l.run.n_simulations | number }}</dd>
-        </div>
+        <!-- The history has no simulation count for the earlier snapshots. -->
+        @if (isLatestDate) {
+          <div class="meta-pill">
+            <dt>Simulations</dt>
+            <dd>{{ l.run.n_simulations | number }}</dd>
+          </div>
+        }
         <div class="meta-pill">
           <dt>Matches locked</dt>
-          <dd>{{ l.run.n_played_matches_locked }}</dd>
+          <dd>{{ isLatestDate ? l.run.n_played_matches_locked : lockedCountForDate }}</dd>
         </div>
       </dl>
     }
@@ -57,7 +60,7 @@
     <!-- Snapshot picker -->
     @if (availableDates.length > 1) {
       <div class="snapshot-bar">
-        <label class="snapshot-label" for="snapshot-date">View odds as of</label>
+        <label class="snapshot-label" for="snapshot-date">Snapshot</label>
         <select
           id="snapshot-date"
           class="select"
@@ -143,6 +146,11 @@
         </ng-template>
         <ng-template matTabContent>
           <section class="panel">
+            @if (!isLatestDate) {
+              <p class="panel-intro">
+                This chart covers every snapshot to the final, whichever one is picked above.
+              </p>
+            }
             <app-wc-odds
               [histories]="stageHistories"
               [(stage)]="selectedHistoryStage"
