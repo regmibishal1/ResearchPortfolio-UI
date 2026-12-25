@@ -1,9 +1,14 @@
 <!-- One match: both teams, the score once played, and the model's read -->
-<ng-template #match let-s>
+<ng-template #match let-s let-wide="wide">
   <div class="match" [class.match-played]="s.detail?.played">
     @for (team of s.teams; track $index; let t = $index) {
       <div class="team" [class.team-winner]="team === s.winner">
-        <span class="team-name" [title]="team">{{ team }}</span>
+        @if (wide && shortNames[team]; as short) {
+          <span class="team-name" [title]="team" aria-hidden="true">{{ short }}</span>
+          <span class="visually-hidden">{{ team }}</span>
+        } @else {
+          <span class="team-name" [title]="team">{{ team }}</span>
+        }
         @if (team === s.winner) {
           <span class="visually-hidden"> ({{ winnerNote(s) }})</span>
         }
@@ -18,6 +23,8 @@
           <span>Predicted {{ d.predicted_score[0] }}-{{ d.predicted_score[1] }}</span>
           @if (d.predicted_winner && d.predicted_score[0] === d.predicted_score[1]) {
             <span>{{ d.predicted_winner }} on penalties</span>
+          } @else if (s.winner && d.predicted_score[0] === d.predicted_score[1]) {
+            <span>{{ s.winner }} to {{ s.round === 'Final' ? 'win' : 'go through' }}</span>
           }
         }
         @if (d.played && d.went_to_penalties && d.winner) {
@@ -39,11 +46,18 @@
           @if (d.played) {
             <span class="factors-note">The model's read before the match</span>
           }
-          @for (f of d.top_factors; track f.feature) {
+          <span class="factors-note"
+            >The inputs that moved this prediction most, largest first</span
+          >
+          @for (f of factorRows(d); track f.label) {
             <div class="factor">
               <span class="factor-label">{{ f.label }}</span>
-              <span class="factor-value">{{ formatFactorValue(f.feature, f.value) }}</span>
-              <span class="factor-favors">{{ f.favors ? 'favors ' + f.favors : 'even' }}</span>
+              @if (f.value) {
+                <span class="factor-value">{{ f.value }}</span>
+              }
+              @if (f.favors) {
+                <span class="factor-favors">{{ f.favors }}</span>
+              }
             </div>
           }
         </div>
@@ -62,7 +76,7 @@
     </svg>
     <div>
       <span class="champion-label">{{
-        final?.detail?.played ? 'Champion' : 'Predicted champion'
+        final?.detail?.played ? 'Champion' : 'Champion on this path'
       }}</span>
       <span class="champion-name">{{ bracket().champion }}</span>
       @if (final?.detail?.played && favorite(); as pick) {
@@ -72,17 +86,25 @@
       }
     </div>
   </div>
+  @if (!final?.detail?.played && topOdds(); as top) {
+    @if (top.team !== bracket().champion) {
+      <p class="path-note">
+        Highest title odds in this snapshot: {{ top.team }} ({{ top.pct.toFixed(1) }}%). The bracket
+        follows one likely path, so the two can differ.
+      </p>
+    }
+  }
 </ng-template>
 
 <!-- The final, the champion and the third-place match -->
-<ng-template #finalBlock>
+<ng-template #finalBlock let-wide="wide">
   @if (final) {
-    <ng-container *ngTemplateOutlet="match; context: { $implicit: final }" />
+    <ng-container *ngTemplateOutlet="match; context: { $implicit: final, wide }" />
   }
   <ng-container *ngTemplateOutlet="champion" />
   @if (bronze) {
     <div class="round-label bronze-label">Third place</div>
-    <ng-container *ngTemplateOutlet="match; context: { $implicit: bronze }" />
+    <ng-container *ngTemplateOutlet="match; context: { $implicit: bronze, wide }" />
   }
 </ng-template>
 
@@ -95,7 +117,7 @@
       <div class="round-label">{{ col.label }}</div>
       <div class="col-slots">
         @for (s of col.slots; track s.key) {
-          <ng-container *ngTemplateOutlet="match; context: { $implicit: s }" />
+          <ng-container *ngTemplateOutlet="match; context: { $implicit: s, wide: true }" />
         }
       </div>
     </div>
@@ -103,7 +125,7 @@
   <div class="bracket-col bracket-center">
     <div class="round-label">Final</div>
     <div class="col-slots center-slots">
-      <ng-container *ngTemplateOutlet="finalBlock" />
+      <ng-container *ngTemplateOutlet="finalBlock; context: { wide: true }" />
     </div>
   </div>
   @for (col of right; track $index) {
@@ -111,7 +133,7 @@
       <div class="round-label">{{ col.label }}</div>
       <div class="col-slots">
         @for (s of col.slots; track s.key) {
-          <ng-container *ngTemplateOutlet="match; context: { $implicit: s }" />
+          <ng-container *ngTemplateOutlet="match; context: { $implicit: s, wide: true }" />
         }
       </div>
     </div>

@@ -71,7 +71,6 @@ describe('WcOddsComponent', () => {
     const strokes = items.map((li) => li.querySelector('line')!)
     expect(strokes[0].getAttribute('stroke')).not.toBe(strokes[1].getAttribute('stroke'))
     expect(strokes[1].getAttribute('stroke-dasharray')).toBe('8 4')
-
   })
 
   it('describes the chart in words and as a table', () => {

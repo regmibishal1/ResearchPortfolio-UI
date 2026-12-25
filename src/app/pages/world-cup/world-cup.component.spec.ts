@@ -300,6 +300,17 @@ describe('WorldCupComponent page', () => {
     expect(pills(fixture)).toEqual(['July 19, 2026', '2,000,000', '104'])
   })
 
+  it('hands the bracket the team with the highest title odds in the picked snapshot', async () => {
+    // The bracket stub has Spain winning; France leads the odds on this date.
+    const fixture = await open({ date: EARLIER, tab: 'bracket' })
+    expect(fixture.componentInstance.topOdds).toEqual({ team: 'France', pct: 27 })
+    expect(el(fixture).querySelector('.path-note')?.textContent).toContain('France (27.0%)')
+
+    // Until the new snapshot's bracket arrives, the one on screen is the old one.
+    fixture.componentInstance.bracket = bracket(NEWEST, 'Spain')
+    expect(fixture.componentInstance.topOdds).toBeNull()
+  })
+
   it('says the odds chart is the same for every snapshot when an earlier one is picked', async () => {
     const note = 'covers every snapshot to the final'
     expect(el(await open({ date: EARLIER, tab: 'odds' })).textContent).toContain(note)

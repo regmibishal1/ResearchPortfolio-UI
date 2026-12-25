@@ -468,6 +468,14 @@ export class WorldCupComponent implements OnInit {
       : null
   }
 
+  /** The team with the highest title odds in the snapshot the bracket is from. */
+  get topOdds(): { team: string; pct: number } | null {
+    // While a newly picked snapshot loads, the bracket is still the last one's.
+    if (!this.leaderboard.length || this.bracket?.as_of_date !== this.selectedDate) return null
+    const top = this.leaderboard.reduce((a, b) => (b.winner_pct > a.winner_pct ? b : a))
+    return { team: top.team, pct: top.winner_pct }
+  }
+
   onRoundChange(round: BracketRound): void {
     this.bracketRound = round
     this.writeUrl()
