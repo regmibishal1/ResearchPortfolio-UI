@@ -57,10 +57,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const managesSession = SESSION_PATHS.some((path) => req.url.includes(path))
   // Only a refused refresh ends the session. When the AuthAPI cannot be
   // reached the request fails, but the cookie may still be good next time.
+  // Nothing is left to end after a sign-out, or once the first of several
+  // waiting requests has ended it.
   const renewOrEnd = () =>
     authService.refresh().pipe(
       catchError((refreshError: unknown) => {
-        if (sessionRejected(refreshError)) authService.endSession(router.url)
+        if (sessionRejected(refreshError) && authService.hasSession()) {
+          authService.endSession(router.url)
+        }
         return throwError(() => refreshError)
       })
     )

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing'
 import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideRouter } from '@angular/router'
+import { Router, provideRouter } from '@angular/router'
 
 import { authInterceptor, under } from './auth.interceptor'
 import { AuthService } from './pages/auth/auth.service'
+import { ToastService } from './shared/toast/toast.service'
 import { environment } from '../environments/environment'
 import { fakeJwt } from './testing/fake-jwt'
 import { unlockedRefresh } from './testing/refresh-lock'
@@ -102,6 +103,31 @@ describe('authInterceptor', () => {
 
     expect(ended).toHaveBeenCalled()
     expect(failed).toBeTrue()
+  })
+
+  it('ends the session once when several requests were waiting', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    http.get(userUrl).subscribe({ error: () => {} })
+    http.get(userUrl).subscribe({ error: () => {} })
+    const refused = { status: 401, statusText: 'Unauthorized' }
+    httpMock.match(userUrl).forEach((r) => r.flush(null, refused))
+    httpMock.expectOne(refreshUrl).flush(null, refused)
+    expect(navigate).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves the visitor alone when a refresh is refused after they signed out', () => {
+    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true)
+    const failed = jasmine.createSpy('failed')
+    http.get(userUrl).subscribe({ error: failed })
+    const refused = { status: 401, statusText: 'Unauthorized' }
+    httpMock.expectOne(userUrl).flush(null, refused)
+    auth.logout()
+    const { toasts } = TestBed.inject(ToastService)
+    httpMock.expectOne(refreshUrl).flush(null, refused)
+    httpMock.expectOne(`${environment.apiBaseUrl}/auth/logout`).flush({})
+    expect(failed).toHaveBeenCalled()
+    expect(navigate).not.toHaveBeenCalled()
+    expect(toasts()).toEqual([])
   })
 
   it('keeps the session when the sign-in service cannot be reached', () => {
