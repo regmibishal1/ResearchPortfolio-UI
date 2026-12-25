@@ -7,12 +7,17 @@
 // Usage: node scripts/serve-static.mjs [dir] [port]
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
-import { readFileSync } from 'node:fs'
-import { extname, join, resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { extname, join, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 const dir = resolve(process.argv[2] ?? 'dist/research-portfolio-ui/browser')
 const port = Number(process.argv[3] ?? 4300)
+
+if (!existsSync(join(dir, '404.html'))) {
+  console.error(`serve-static: no built site in ${dir}; run yarn build first.`)
+  process.exit(1)
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -61,7 +66,7 @@ async function locate(pathname) {
       : [target, `${target}.html`, `${target.replace(/\/$/, '')}.html`]
   for (const candidate of candidates) {
     const file = join(dir, candidate)
-    if (file.startsWith(dir) && (await isFile(file))) return { file, status: 200 }
+    if (file.startsWith(dir + sep) && (await isFile(file))) return { file, status: 200 }
   }
   return { file: join(dir, '404.html'), status: 404 }
 }

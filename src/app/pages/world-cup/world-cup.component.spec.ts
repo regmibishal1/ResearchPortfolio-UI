@@ -286,6 +286,15 @@ describe('WorldCupComponent page', () => {
 
   const el = (fixture: ComponentFixture<WorldCupComponent>) => fixture.nativeElement as HTMLElement
 
+  it('opens the snapshot named in the URL, and the latest one for any other date', async () => {
+    expect((await open({ date: EARLIER })).componentInstance.selectedDate).toBe(EARLIER)
+    TestBed.resetTestingModule()
+    const unknown = await open({ date: '2026-02-30', tab: 'odds' })
+    expect(unknown.componentInstance.selectedDate).toBe(NEWEST)
+    expect(unknown.componentInstance.tabSlug).toBe('odds')
+    expect(el(unknown).textContent).not.toContain('Invalid Date')
+  })
+
   it('states the outcome without waiting for the data, as in the prerendered page', async () => {
     const page = el(await open({}, { getLatest: () => NEVER }))
     expect(page.textContent).toContain('Loading predictions')
