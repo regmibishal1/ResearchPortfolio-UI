@@ -4,7 +4,7 @@ name: Monthly rebuild
 # experience, the footer year, "Last updated"). Rebuilding once a month keeps
 # them current even when nothing is merged. Uses a Cloudflare Pages deploy
 # hook stored as the CF_PAGES_DEPLOY_HOOK repository secret; without it the
-# job does nothing.
+# job fails. A retry can ask for a second rebuild, which does no harm.
 on:
   schedule:
     - cron: '0 6 1 * *'
@@ -21,8 +21,8 @@ jobs:
           DEPLOY_HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
         run: |
           if [ -z "$DEPLOY_HOOK" ]; then
-            echo "CF_PAGES_DEPLOY_HOOK is not set; nothing to do."
-            exit 0
+            echo "::error::CF_PAGES_DEPLOY_HOOK is not set, so nothing was rebuilt."
+            exit 1
           fi
-          curl -fsS -X POST "$DEPLOY_HOOK" > /dev/null
+          curl -fsS --max-time 30 --retry 3 -X POST "$DEPLOY_HOOK" > /dev/null
           echo "Rebuild requested."
