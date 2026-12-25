@@ -205,7 +205,7 @@
         <app-wc-standings
           [rows]="leaderboard"
           [deltas]="deltaMap"
-          [complete]="!!retro?.complete"
+          [complete]="isLatestDate && !!retro?.complete"
           [latest]="isLatestDate"
           [asOf]="selectedDate"
           [lockedCount]="lockedCountForDate"

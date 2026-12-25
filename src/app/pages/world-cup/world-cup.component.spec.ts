@@ -316,6 +316,34 @@ describe('WorldCupComponent page', () => {
     expect(pills(fixture)).toEqual(['July 19, 2026', '2,000,000', '104'])
   })
 
+  it('never lists how far teams got while an earlier snapshot is still loading', async () => {
+    // The wrap-up for the earlier date has not answered, so the final one is still held.
+    const fixture = await open(
+      {},
+      {
+        getRetrospective: (opts: { as_of_date?: string } = {}) =>
+          opts.as_of_date
+            ? NEVER
+            : of({
+                retrospective: {
+                  as_of_date: NEWEST,
+                  complete: true,
+                  podium: { champion: 'Spain', runner_up: 'France', third_place: null },
+                },
+              }),
+      }
+    )
+    expect(el(fixture).querySelector('#standings-title')!.textContent).toContain('Final standings')
+
+    const picker = el(fixture).querySelector('#snapshot-date') as HTMLSelectElement
+    picker.value = EARLIER
+    picker.dispatchEvent(new Event('change'))
+    fixture.detectChanges()
+
+    expect(el(fixture).querySelector('#standings-title')!.textContent!.trim()).toBe('Standings')
+    expect(el(fixture).querySelector('.standings-table')!.textContent).not.toContain('Group stage')
+  })
+
   it("reads the champion's odds before the final from the history", async () => {
     const fixture = await open({})
     expect(fixture.componentInstance.finalEvePct).toBe(14)

@@ -85,7 +85,12 @@
 @if (r.biggest_upsets?.length) {
   <h2 class="wc-h2">Biggest upsets</h2>
   <p class="panel-intro">Results the model gave the least chance of happening.</p>
-  <div class="table-scroll" role="region" aria-label="Biggest upsets" tabindex="0">
+  <div
+    class="table-scroll"
+    role="region"
+    aria-label="Biggest upsets, scrolls sideways"
+    tabindex="0"
+  >
     <table class="data-table fit-table">
       <thead>
         <tr>
@@ -113,7 +118,12 @@
 @if (r.biggest_swings?.length) {
   <h2 class="wc-h2">Biggest daily swings</h2>
   <p class="panel-intro">Largest one-day moves in championship odds.</p>
-  <div class="table-scroll" role="region" aria-label="Biggest daily swings" tabindex="0">
+  <div
+    class="table-scroll"
+    role="region"
+    aria-label="Biggest daily swings, scrolls sideways"
+    tabindex="0"
+  >
     <table class="data-table fit-table">
       <thead>
         <tr>

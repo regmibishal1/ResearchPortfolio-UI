@@ -51,6 +51,14 @@
 }
 
 .top-table {
+  // Narrow phones: tighter cells, so the three columns stay inside the card.
+  th,
+  td {
+    @include bp.down(bp.$sm) {
+      padding-inline: var(--space-2);
+    }
+  }
+
   .pct {
     display: inline-block;
     min-width: 5ch;

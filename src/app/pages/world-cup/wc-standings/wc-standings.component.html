@@ -15,7 +15,7 @@
 <div
   class="table-scroll standings-scroll"
   role="region"
-  [attr.aria-label]="complete() ? 'Final standings' : 'Standings, scrolls sideways'"
+  [attr.aria-label]="(complete() ? 'Final standings' : 'Standings') + ', scrolls sideways'"
   tabindex="0"
 >
   <table class="data-table standings-table" [class.standings-final]="complete()">
