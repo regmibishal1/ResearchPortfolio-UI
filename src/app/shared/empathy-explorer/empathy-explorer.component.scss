@@ -42,9 +42,23 @@
   font-weight: 600;
 }
 
-// Narrow screens scroll the table sideways rather than squeezing it.
+// Narrow screens scroll the table sideways rather than squeezing it, with a
+// soft edge while there is more to see.
 .table-scroll {
   overflow-x: auto;
+  background-image:
+    linear-gradient(to right, var(--bg-card) 30%, transparent),
+    linear-gradient(to left, var(--bg-card) 30%, transparent),
+    linear-gradient(to right, var(--edge-shadow), transparent),
+    linear-gradient(to left, var(--edge-shadow), transparent);
+  background-position: left, right, left, right;
+  background-size:
+    24px 100%,
+    24px 100%,
+    12px 100%,
+    12px 100%;
+  background-repeat: no-repeat;
+  background-attachment: local, local, scroll, scroll;
 
   &:focus-visible {
     outline-offset: 2px;
