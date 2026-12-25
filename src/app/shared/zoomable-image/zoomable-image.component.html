@@ -33,6 +33,7 @@
     [attr.aria-label]="caption() || alt() || 'Enlarged image'"
     cdkTrapFocus
     [cdkTrapFocusAutoCapture]="true"
+    (mousedown)="onPress($event)"
     (click)="onBackdrop($event)"
     (keydown)="onKeydown($event)"
   >

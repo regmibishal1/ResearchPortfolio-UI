@@ -135,6 +135,49 @@ describe('ZoomableImageComponent', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
+  it('stays open when panning ends outside the image, and the next click still zooms', () => {
+    const el: HTMLElement = fixture.nativeElement
+    el.querySelector<HTMLButtonElement>('button.zoomable-trigger')!.click()
+    component.checkZoom(scaledDown)
+    component.toggleZoom()
+    fixture.detectChanges()
+    const mouse = (target: EventTarget, type: string, clientX: number) =>
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX, clientY: 10 }))
+    const stage = el.querySelector('.lightbox-stage')!
+    const lightbox = el.querySelector('.lightbox')!
+    mouse(stage, 'mousedown', 300)
+    mouse(document, 'mousemove', 100)
+    mouse(document, 'mouseup', 100)
+    mouse(lightbox, 'click', 100)
+    expect(component.isOpen).toBeTrue()
+
+    component.toggleZoom()
+    mouse(stage, 'mousedown', 300)
+    mouse(stage, 'click', 300)
+    expect(component.zoomed).toBeTrue()
+
+    mouse(lightbox, 'mousedown', 5)
+    mouse(lightbox, 'click', 5)
+    expect(component.isOpen).toBeFalse()
+  })
+
+  it('closes, and measures again, when the page changes its image', () => {
+    const el: HTMLElement = fixture.nativeElement
+    el.style.width = '700px'
+    component.measure()
+    fixture.detectChanges()
+    el.querySelector<HTMLButtonElement>('button.zoomable-trigger')!.click()
+    fixture.detectChanges()
+    expect(el.querySelector('.lightbox')).not.toBeNull()
+
+    fixture.componentRef.setInput('src', 'assets/projects/spacex-landing-importance.webp')
+    fixture.detectChanges()
+    expect(el.querySelector('.lightbox')).toBeNull()
+    expect(document.body.style.overflow).toBe('')
+    // 523 px wide, so there is nothing to enlarge at this width.
+    expect(component.enlargeable()).toBeFalse()
+  })
+
   it('closes on Escape only when open', () => {
     component.onEscape()
     expect(component.isOpen).toBe(false)

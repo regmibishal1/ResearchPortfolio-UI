@@ -1,4 +1,4 @@
 <button type="button" class="btn-secondary btn-md" (click)="copy()">
   {{ copied ? 'Copied' : 'Copy email' }}
 </button>
-<span class="visually-hidden" aria-live="polite">{{ message }}</span>
+<span [class.visually-hidden]="!failed" class="message" aria-live="polite">{{ message }}</span>

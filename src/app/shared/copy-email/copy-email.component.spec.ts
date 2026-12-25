@@ -29,14 +29,25 @@ describe('CopyEmailComponent', () => {
     expect(el.querySelector('[aria-live]')!.textContent!.trim()).toBe('')
   }))
 
-  it('reads the address out when the clipboard is blocked', fakeAsync(() => {
-    spyOn(navigator.clipboard, 'writeText').and.returnValue(Promise.reject(new Error('denied')))
+  it('shows the address, and keeps it, when the clipboard is blocked', fakeAsync(() => {
+    const write = spyOn(navigator.clipboard, 'writeText').and.rejectWith(new Error('denied'))
     el.querySelector('button')!.click()
     flushMicrotasks()
     fixture.detectChanges()
 
     expect(el.querySelector('button')!.textContent!.trim()).toBe('Copy email')
-    expect(el.querySelector('[aria-live]')!.textContent).toContain('contact@bishalregmi.com')
+    tick(4000)
+    fixture.detectChanges()
+    const message = el.querySelector('[aria-live]')!
+    expect(message.textContent).toContain('contact@bishalregmi.com')
+    expect(message.classList).not.toContain('visually-hidden')
+
+    write.and.resolveTo()
+    el.querySelector('button')!.click()
+    flushMicrotasks()
+    fixture.detectChanges()
+    expect(message.classList).toContain('visually-hidden')
+    expect(el.querySelector('button')!.textContent!.trim()).toBe('Copied')
     tick(4000)
   }))
 })

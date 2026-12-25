@@ -23,20 +23,25 @@ export class CopyEmailComponent implements OnDestroy {
 
   private cdr = inject(ChangeDetectorRef)
   copied = false
+  /** The address is then shown beside the button, to copy by hand. */
+  failed = false
   message = ''
   private timer?: ReturnType<typeof setTimeout>
 
   async copy(): Promise<void> {
+    clearTimeout(this.timer)
+    this.failed = false
     try {
       await navigator.clipboard.writeText(this.email())
       this.copied = true
       this.message = 'Email address copied'
     } catch {
       this.copied = false
+      this.failed = true
       this.message = `Copy failed; the address is ${this.email()}`
     }
     this.cdr.markForCheck()
-    clearTimeout(this.timer)
+    if (this.failed) return
     this.timer = setTimeout(() => {
       this.copied = false
       this.message = ''

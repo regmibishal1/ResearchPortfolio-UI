@@ -33,6 +33,12 @@ export interface Pagefind {
 const PAGEFIND_URL = '/pagefind/pagefind.js'
 const MAX_RESULTS = 8
 
+function countLabel(query: string, found: number): string {
+  if (found === 0) return `No results for "${query}"`
+  if (found > MAX_RESULTS) return `Top ${MAX_RESULTS} of ${found} results`
+  return `${found} result${found === 1 ? '' : 's'}`
+}
+
 /**
  * Site search: a toolbar button (or the "/" key) opens a dialog that queries
  * the Pagefind index built from the prerendered pages. The index and its
@@ -76,6 +82,8 @@ export class SiteSearchComponent implements OnInit, OnDestroy {
       target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')
     if (typing) return
     event.preventDefault()
+    // Not over an enlarged image: two modal layers would both answer Escape.
+    if (document.querySelector('[aria-modal="true"]')) return
     this.open()
   }
 
@@ -95,8 +103,13 @@ export class SiteSearchComponent implements OnInit, OnDestroy {
   // it. Keyboard users get the same from Escape, which the dialog handles.
   ngOnInit(): void {
     const dialog = this.dialog().nativeElement
+    // Selecting text can end outside the panel. The browser reports that as a
+    // click on the dialog too, so what counts is where the press began.
+    let pressedInside = false
+    dialog.addEventListener('mousedown', (event) => (pressedInside = event.target !== dialog))
     dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) this.close()
+      if (event.target === dialog && !pressedInside) this.close()
+      pressedInside = false
     })
   }
 
@@ -167,9 +180,9 @@ export class SiteSearchComponent implements OnInit, OnDestroy {
         excerpt: d.excerpt,
       }))
       this.answered = query
-      const n = found.results.length
-      this.status = n === 0 ? `No results for "${query}"` : `${n} result${n === 1 ? '' : 's'}`
+      this.status = countLabel(query, found.results.length)
     } catch {
+      if (id !== this.latest) return
       // There is no index outside production builds, or the script was blocked.
       this.pagefind = undefined
       this.results = []
