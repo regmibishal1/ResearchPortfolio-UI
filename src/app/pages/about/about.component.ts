@@ -3,10 +3,10 @@ import { RouterModule } from '@angular/router'
 import { SeoService, PERSON_ID, SITE_URL, paperSchema } from '../../services/seo.service'
 import { SKILL_CATEGORIES } from '../../data/skills'
 import { experienceLabel } from '../../data/experience'
-import { CERTIFICATIONS, CONTACT, EDUCATION, EXPERIENCE } from '../../data/resume'
+import { CERTIFICATIONS, EDUCATION, EXPERIENCE } from '../../data/resume'
 import { PAPERS, fileSize } from '../../data/projects'
 import { IconComponent } from '../../shared/icon/icon.component'
-import { CopyEmailComponent } from '../../shared/copy-email/copy-email.component'
+import { ContactCardComponent } from '../../shared/contact-card/contact-card.component'
 
 interface Stat {
   label: string
@@ -15,7 +15,7 @@ interface Stat {
 
 @Component({
   selector: 'app-about',
-  imports: [RouterModule, IconComponent, CopyEmailComponent],
+  imports: [RouterModule, IconComponent, ContactCardComponent],
   templateUrl: './about.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './about.component.scss',
@@ -66,25 +66,4 @@ My work spans large-scale .NET microservice platforms, ML-powered financial fore
   experience = EXPERIENCE.map((job) => ({ ...job, description: job.points.map((p) => p.text) }))
   papers = PAPERS
   readonly fileSize = fileSize
-
-  contactLinks = [
-    {
-      label: 'GitHub',
-      icon: 'github' as const,
-      url: CONTACT.github,
-      external: true,
-    },
-    {
-      label: 'LinkedIn',
-      icon: 'linkedin' as const,
-      url: CONTACT.linkedin,
-      external: true,
-    },
-    {
-      label: 'Email',
-      icon: 'email' as const,
-      url: `mailto:${CONTACT.email}`,
-      external: false,
-    },
-  ]
 }

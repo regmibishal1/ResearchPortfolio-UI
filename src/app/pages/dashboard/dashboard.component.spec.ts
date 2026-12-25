@@ -76,6 +76,12 @@ describe('DashboardComponent', () => {
     expect(note.querySelector('time')!.getAttribute('datetime')).toBe('2026-10-01')
   })
 
+  it('ends with how to get in touch', () => {
+    const headings = [...el.querySelectorAll('h2')].map((h) => h.textContent!.trim())
+    expect(headings.at(-1)).toBe("Let's connect")
+    expect(el.querySelectorAll('#contact').length).toBe(1)
+  })
+
   it('offers the projects and the resume from the hero', () => {
     const links = [...el.querySelectorAll('.hero-actions a')].map((a) => a.getAttribute('href'))
     expect(links).toEqual(['/project', '/resume'])

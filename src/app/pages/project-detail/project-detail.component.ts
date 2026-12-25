@@ -11,6 +11,7 @@ import { WorldCupSummaryComponent } from '../../shared/world-cup-summary/world-c
 import { MriExplorerComponent } from '../../shared/mri-explorer/mri-explorer.component'
 import { EmpathyExplorerComponent } from '../../shared/empathy-explorer/empathy-explorer.component'
 import { ZoomableImageComponent } from '../../shared/zoomable-image/zoomable-image.component'
+import { ContactCardComponent } from '../../shared/contact-card/contact-card.component'
 import { StatusBadgeComponent } from '../../shared/status-badge/status-badge.component'
 
 /** The largest a notebook or report figure is shown on the page, in pixels. */
@@ -28,6 +29,7 @@ const FIGURE_MAX_HEIGHT = 480
     EmpathyExplorerComponent,
     ZoomableImageComponent,
     StatusBadgeComponent,
+    ContactCardComponent,
   ],
   templateUrl: './project-detail.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

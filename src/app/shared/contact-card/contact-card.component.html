@@ -1,0 +1,34 @@
+<section class="contact-card surface" id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title" class="contact-title">Let's connect</h2>
+  <p class="contact-intro">Open to new opportunities and interesting problems.</p>
+  <p class="contact-address">{{ contact.email }}</p>
+  <ul class="contact-links">
+    <li>
+      <a class="btn-primary btn-md" [href]="'mailto:' + contact.email">
+        <app-icon name="email" />
+        Email
+      </a>
+    </li>
+    <li><app-copy-email /></li>
+    <li>
+      <a class="btn-secondary btn-md" [href]="pdf" download>
+        <app-icon name="download" />
+        R&eacute;sum&eacute; PDF
+      </a>
+    </li>
+    @for (profile of profiles; track profile.label) {
+      <li>
+        <a
+          class="btn-secondary btn-md"
+          [href]="profile.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <app-icon [name]="profile.icon" />
+          {{ profile.label
+          }}<span class="visually-hidden" data-pagefind-ignore> (opens in a new tab)</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>

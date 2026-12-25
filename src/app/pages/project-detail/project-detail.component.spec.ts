@@ -184,6 +184,17 @@ describe('ProjectDetailComponent', () => {
     expect(headings(render('showupmd'))).not.toContain('Written about this project')
   })
 
+  it('ends the case study with how to get in touch, before the pager', () => {
+    const el = render('showupmd')
+    expect(headings(el).at(-1)).toBe("Let's connect")
+    const card = el.querySelector('app-contact-card')!
+    expect(card.hasAttribute('data-pagefind-ignore')).toBeTrue()
+    expect(
+      card.compareDocumentPosition(el.querySelector('.pager')!) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(render('no-such-project').querySelector('app-contact-card')).toBeNull()
+  })
+
   it('links the neighboring projects and follows the id when it changes', () => {
     const second = PROJECTS[1]
     let el = render(second.id)
