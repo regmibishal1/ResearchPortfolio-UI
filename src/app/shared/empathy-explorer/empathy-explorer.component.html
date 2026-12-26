@@ -1,50 +1,58 @@
 <div class="empathy-explorer surface">
   <!-- Regression results -->
-  <h3 class="explorer-heading">Regression results: text-only vs multimodal</h3>
+  <h3 class="explorer-heading">Regression results: text-only vs added features</h3>
   <p class="explorer-caption">
-    Adding demographic and conversational features nudged the Pearson correlation (the shared task's
-    metric) above the text-only baseline on every target, but the error metrics rose with it, a
-    trade-off the report attributes to the naive feature-combination strategy.
+    Pearson correlation is the shared task's metric; the error metrics are shown next to it because
+    the two did not always move together.
   </p>
 
-  @for (table of regressionTables; track $index) {
-    <div class="table-wrap">
-      <h4 class="table-title">{{ table.target }}</h4>
-      <div
-        class="table-scroll"
-        role="region"
-        [attr.aria-label]="table.target + ' results, scrolls sideways'"
-        tabindex="0"
-      >
-        <table class="data-table results-table">
-          <thead>
-            <tr>
-              <th scope="col">Method</th>
-              <th scope="col" class="num">Pearson r</th>
-              <th scope="col" class="num">MSE</th>
-              <th scope="col" class="num">RMSE</th>
-              <th scope="col" class="num">MAE</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (row of table.rows; track $index) {
-              <tr [class.baseline-row]="row.baseline">
-                <td>
-                  {{ row.method }}
-                  @if (row.baseline) {
-                    <span class="baseline-tag">baseline</span>
-                  }
-                </td>
-                <td class="num pearson-cell">{{ row.pearson }}</td>
-                <td class="num">{{ row.mse }}</td>
-                <td class="num">{{ row.rmse }}</td>
-                <td class="num">{{ row.mae }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </div>
+  @for (round of rounds; track round.title) {
+    <section class="round">
+      <h4 class="round-title">{{ round.title }}</h4>
+      <p class="explorer-caption">{{ round.caption }}</p>
+      @for (table of round.tables; track $index) {
+        <div class="table-wrap">
+          <h5 class="table-title">{{ table.target }}</h5>
+          <div
+            class="table-scroll"
+            role="region"
+            [attr.aria-label]="round.title + ', ' + table.target + ', scrolls sideways'"
+            tabindex="0"
+          >
+            <table class="data-table results-table">
+              <thead>
+                <tr>
+                  <th scope="col">Method</th>
+                  <th scope="col" class="num">Pearson r</th>
+                  <th scope="col" class="num">MSE</th>
+                  <th scope="col" class="num">RMSE</th>
+                  <th scope="col" class="num">MAE</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of table.rows; track $index) {
+                  <tr [class.baseline-row]="row.baseline">
+                    <td>
+                      {{ row.method }}
+                      @if (row.baseline) {
+                        <span class="baseline-tag">baseline</span>
+                      }
+                      @if (row.pearson === best(table)) {
+                        <span class="baseline-tag best-tag">best r</span>
+                      }
+                    </td>
+                    <td class="num pearson-cell">{{ row.pearson | number: '1.4-4' }}</td>
+                    <td class="num">{{ row.mse | number: '1.4-4' }}</td>
+                    <td class="num">{{ row.rmse | number: '1.4-4' }}</td>
+                    <td class="num">{{ row.mae | number: '1.4-4' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </section>
   }
 
   <!-- Training curves -->

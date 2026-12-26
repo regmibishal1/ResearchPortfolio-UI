@@ -341,7 +341,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2023-present',
     icon: 'language',
-    image: 'assets/projects/research-portfolio-home.webp',
+    image: 'assets/projects/research-portfolio-front.webp',
     imageAlt: 'The home page of this site',
     architecture: 'assets/diagrams/site-architecture.svg',
     repoLinks: [
@@ -545,9 +545,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     id: 'empathy-emotion',
     title: 'Empathy and Emotion Prediction',
     shortDescription:
-      'Developed a multimodal transformer model to classify empathy and emotional valence in conversational data for the WASSA 2023 NLP Shared Task.',
+      'Tested whether speaker and article data help a transformer predict empathy and emotion in conversations, for the WASSA 2023 NLP Shared Task.',
     description:
-      "Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (the conversation, speaker, article and essay ids) through several fusion strategies: concatenation, MLP-on-categorical, attention, gating, and a weighted sum.\n\nThe naive multimodal fusion consistently edged out the text-only baseline on Pearson correlation, the shared task's metric, while the error metrics revealed the trade-offs of simple feature combination, an honest negative result the report analyzes in depth. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.",
+      'Built multimodal transformer models for the WASSA 2023 Shared Task, predicting empathy, emotional intensity, and emotional polarity in conversational reactions to news articles. The architecture combines transformer text embeddings with non-textual features (the conversation, speaker, article and essay ids) through several fusion strategies: concatenation, MLP-on-categorical, attention, gating, and a weighted sum.\n\nA first round added every id column to the text, in short and unstable runs. The final round trained longer and added only the article id, with a mixed result: it helped slightly for empathy and emotional polarity, and text alone was best for emotional intensity. The report concludes that adding features blindly does not improve the model. Completed as the final project for a graduate NLP course (UMD DATA 641); the full report is available below.',
     tags: ['Python', 'NLP', 'Transformers', 'HuggingFace'],
     skills: ['Deep Learning', 'Regression'],
     category: 'Machine Learning',
@@ -555,7 +555,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     period: 'Spring 2023',
     coursework: 'Graduate coursework, UMD (DATA 641)',
     icon: 'forum',
-    image: 'assets/projects/empathy-emotion.webp',
+    image: 'assets/projects/empathy-emotion-rounds.webp',
+    imageAlt:
+      'Results tables of the final round for empathy and emotional polarity, with the best correlation marked',
     paper: {
       url: 'assets/papers/empathy-emotion-wassa.pdf',
       title: 'WASSA 2023 Shared Task, Track 1: Empathy and Emotion Prediction in Conversations',
@@ -568,32 +570,36 @@ const PROJECT_DEFINITIONS: Project[] = [
       'Built for the WASSA 2023 Shared Task on empathy detection and emotion classification in news-driven conversation',
       'Multimodal architecture fuses transformer text embeddings with conversation, speaker and article ids via five combining strategies',
       'Predicts continuous empathy, emotional intensity, and emotional polarity scores plus discrete emotion labels',
-      'Multimodal fusion beat the text-only baseline on Pearson correlation across all three regression targets, with a rigorous error-metric trade-off analysis',
+      'Compared fusion with a text-only baseline on Pearson correlation and three error metrics, across two rounds of experiments',
     ],
     lessons: [
       'The multimodal gain was marginal and inconsistent: no single fusion method won across all three targets, and text-only was actually best for emotional intensity, so "multimodal helps" is not a clean conclusion',
-      'Pearson correlation and the error metrics (MSE/RMSE/MAE) moved in opposite directions, so a higher correlation score did not mean a better model. It taught me to pick the evaluation metric deliberately, not opportunistically',
+      'Pearson correlation and the error metrics (MSE/RMSE/MAE) did not always move together, so a higher correlation score did not always mean a better model. It taught me to pick the evaluation metric deliberately, not opportunistically',
       'Feature leakage risk in the metadata: columns like speaker_id and essay_id were one-to-one correlated, and the eval set contained unseen article_ids, so the binary-encoding mismatch between train and eval was never fully resolved',
-      'Early runs were unstable on local hardware (one eval produced NaN loss). Moving to Colab fixed reproducibility, underlining how much environment stability affects results',
+      'Early runs were unstable on local hardware (one eval produced NaN loss). Moving to Colab made the runs far more stable, underlining how much environment stability affects results',
       'The attention and gating fusion strategies underperformed and were dropped after only 3 to 5 epochs. A fair comparison would give every method the same training budget before ruling it out',
     ],
-    outcome: 'Multimodal fusion beat the text-only baseline on all three regression targets.',
+    outcome:
+      'No single method won: added features helped slightly on two targets, and text alone was best on the third.',
     results: [
-      { value: '0.687', label: 'Empathy, Pearson r (text-only 0.686)' },
-      { value: '0.757', label: 'Emotional intensity, Pearson r (text-only 0.756)' },
-      { value: '0.768', label: 'Emotional polarity, Pearson r (text-only 0.764)' },
+      { value: '0.693', label: 'Empathy, Pearson r with the article id added (text-only 0.692)' },
+      {
+        value: '0.786',
+        label: 'Emotional polarity, Pearson r with the article id added (text-only 0.776)',
+      },
+      { value: '0.762', label: 'Emotional intensity, Pearson r, text-only (best fusion 0.759)' },
     ],
     resultsNote:
-      'The gains over the text-only baseline are small, under 0.004 on each target, and the error metrics rose with them.',
+      "From the report's final round: up to 30 epochs, with the article id as the only added feature. The gains are small, 0.001 for empathy and 0.010 for polarity.",
     modelCard: {
       data: 'WASSA 2023 Track 1 conversations about news articles: 8,776 training and 2,400 development speech turns, each scored for empathy, emotional intensity and polarity.',
       model:
-        'RoBERTa-base text embeddings concatenated with conversation and speaker features (Multimodal Toolkit), one regression model per target.',
+        'RoBERTa-base text embeddings concatenated with the article id (Multimodal Toolkit), one regression model per target.',
       metric: 'Pearson correlation, the shared task metric, with MSE, RMSE and MAE alongside.',
       result:
-        'Pearson r of 0.687 for empathy, 0.757 for intensity and 0.768 for polarity, each just above the text-only model.',
+        'Pearson r of 0.693 for empathy and 0.786 for polarity with the article id added, against 0.692 and 0.776 for text alone. Text alone was best for intensity, at 0.762.',
       limits:
-        'Gains under 0.004 while the error metrics rose, no fusion method won on every target, and some metadata columns risk leakage.',
+        'No fusion method won on every target, the gains are small, and some metadata columns risk leakage. The emotion classifier peaked at a macro F1 of 0.17.',
       lastRun: 'Spring 2023 (report dated May 15, 2023).',
     },
     featured: true,
