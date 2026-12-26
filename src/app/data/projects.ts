@@ -251,7 +251,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     seoDescription:
       'Civic app for Maryland voters through the 2026 primary and general: district lookup, 964 November candidates, a ballot builder and an AI bill assistant.',
     description:
-      'Full-stack civic web app that carried Maryland voters through the 2026 election cycle, from the June 23 primary to the November 3 general. Enter an address to see your congressional and state legislative districts, your representatives and how they voted, every candidate on your ballot, and the bills that matter, all in one place.\n\nThe Ballot Builder turns that into a printable personal ballot, 51 ballot question pages were checked word for word against the 24 certified county ballots, and since the polls closed the site shows results from its own State Board scraper, labeled unofficial until certification. "Civvy", the AI assistant, answers plain-English questions about Maryland bills with a RAG pipeline (BGE-M3 embeddings and pgvector) and an open-weight model running on a single self-hosted GPU.\n\nData comes from 11 publishers, five of them government sources (the State Board of Elections, the General Assembly, the Census Bureau, Maryland iMAP and the FEC), refreshed by 27 scheduled jobs. There are no accounts and no cookies; the app counts usage with its own anonymous counters. Built from April to November 2026 across 559 merged pull requests.',
+      'Full-stack civic web app that carried Maryland voters through the 2026 election cycle, from the June 23 primary to the November 3 general. Enter an address to see your congressional and state legislative districts, your representatives and how they voted, every candidate on your ballot, and the bills that matter, all in one place.\n\nThe Ballot Builder turns that into a printable personal ballot, 51 ballot question pages were checked word for word against the 24 certified county ballots, and on election night the site showed results from its own State Board scraper, labeled unofficial until the count was certified. "Civvy", the AI assistant, answers plain-English questions about Maryland bills with a RAG pipeline (BGE-M3 embeddings and pgvector) and an open-weight model running on a single self-hosted GPU.\n\nData comes from 11 publishers, five of them government sources (the State Board of Elections, the General Assembly, the Census Bureau, Maryland iMAP and the FEC), refreshed by 27 scheduled jobs. There are no accounts and no cookies; the app counts usage with its own anonymous counters. Built from April to November 2026 across 559 merged pull requests.',
     tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'pgvector', 'AI/RAG', 'Cloudflare'],
     skills: [
       'Python',
@@ -275,12 +275,12 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2026',
     icon: 'how_to_vote',
-    image: 'assets/projects/showupmd.webp',
+    image: 'assets/projects/showupmd-home.webp',
     logo: 'assets/showupmd-logo.svg',
     demo: 'https://showupmd.org',
     status: 'live',
     highlights: [
-      'Coverage: 964 candidates on the November ballot (2,329 candidate records for 2026, primary included), all 188 General Assembly members, 26,548 bills across 11 sessions, and 756,222 individual legislator votes on 7,674 roll calls',
+      'Coverage: 964 candidates on the November ballot (2,331 candidate records for 2026, primary included), all 188 General Assembly members, 26,548 bills across 11 sessions, and 756,222 individual legislator votes on 7,674 roll calls',
       '"Civvy" answers plain-English questions about Maryland bills from 17,499 embedded chunks (BGE-M3 and pgvector), with an open-weight model on one self-hosted GPU; regression suites of 90 tool-routing and 72 answer cases guard every change',
       'Address lookup with state autocomplete and a fallback chain (two Census services, TIGERweb, then state district layers) behind a circuit breaker, added after a Census outage the week before the election',
       'Election Day, from 7 PM the night before to 7 PM on the day: 274 ballots started, 209 printed and 143 completed, 307 questions to Civvy and 12,147 candidate profile opens, while at least 90,946 requests reached the API',
@@ -292,16 +292,16 @@ const PROJECT_DEFINITIONS: Project[] = [
     ],
     lessons: [
       'Know every quota in the request path. At 12:48 PM on Election Day the site hit the free plan cap of 100,000 Cloudflare Functions requests a day, and for 40 minutes API calls and detail pages returned a 404 until the paid plan went on. The API logged no errors because nothing reached it; an edge health check caught it two minutes in',
-      'Public sources move and fail at the worst times. On election night the State Board moved its results to a new host, and the scraper saw nothing until a fix shipped that evening; a Census outage a week earlier was routed around in under an hour by the new fallback chain',
+      'Public sources move and fail at the worst times. On election night the State Board moved its results to a new host, and the scraper saw nothing until a fix shipped that evening; when a Census outage broke address lookup a week earlier, a fallback built that evening had it working again in under an hour',
       'Small data mismatches have big effects: the app stored "St. Mary\'s County" where state data says "Saint Mary\'s County", so that county\'s results ballot showed 7 of its 21 contests until an audit after the election caught it',
       'Coverage and discovery matter as much as code. A candidate-match quiz was retired because too few candidates had answered the survey it relied on, and in October only 810 pages were indexed because list pages had no plain links to detail pages; a crawlable browse index fixed that',
     ],
     outcome:
-      'Live through the 2026 primary and general election: 632 ballots started in its Ballot Builder and 1,363 questions asked to its AI assistant.',
+      'Live through the 2026 primary and general election. From July to November 19, 632 ballots were started in its Ballot Builder and its AI assistant was asked 1,363 questions.',
     results: [
       { value: '632', label: 'Ballots started in the Ballot Builder, 403 of them printed' },
       { value: '1,363', label: 'Questions asked to Civvy, the AI assistant' },
-      { value: '67,310', label: 'Candidate profile opens, across 2,333 candidates' },
+      { value: '67,310', label: 'Candidate profile opens' },
       { value: '16,698', label: 'Bill page opens, across 2,679 bills' },
     ],
     resultsNote:
