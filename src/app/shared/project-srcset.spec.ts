@@ -4,11 +4,11 @@ import { projectSrcset } from './project-srcset'
 
 describe('projectSrcset', () => {
   it('offers the smaller copies before the original, each with its real width', () => {
-    const srcset = projectSrcset('assets/projects/showupmd.webp')!
+    const srcset = projectSrcset('assets/projects/showupmd-home.webp')!
     expect(srcset).toBe(
-      'assets/projects/thumbs/showupmd-400.webp 400w, ' +
-        'assets/projects/thumbs/showupmd-800.webp 800w, ' +
-        `assets/projects/showupmd.webp ${IMAGE_SIZES['assets/projects/showupmd.webp'][0]}w`
+      'assets/projects/thumbs/showupmd-home-400.webp 400w, ' +
+        'assets/projects/thumbs/showupmd-home-800.webp 800w, ' +
+        `assets/projects/showupmd-home.webp ${IMAGE_SIZES['assets/projects/showupmd-home.webp'][0]}w`
     )
   })
 
