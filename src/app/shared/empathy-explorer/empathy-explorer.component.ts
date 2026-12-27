@@ -44,6 +44,12 @@ interface RegressionTable {
   rows: RegressionRow[]
 }
 
+interface RegressionRound {
+  title: string
+  caption: string
+  tables: RegressionTable[]
+}
+
 /**
  * Per-epoch eval metrics for the emotion classification model
  * (multimodal concat), taken from the training run's trainer state.
@@ -82,58 +88,179 @@ export class EmpathyExplorerComponent implements AfterViewInit, OnDestroy {
 
   private chart?: Chart
 
-  /** Regression results from the final report (Tables 1 and 2) */
-  regressionTables: RegressionTable[] = [
+  /**
+   * Regression results from the report. The second round (Table 3) is the one
+   * its conclusions rest on; the first (Tables 1 and 2) ran five epochs at most.
+   */
+  readonly rounds: RegressionRound[] = [
     {
-      target: 'Empathy',
-      rows: [
+      title: 'Final round: longer training, article id only',
+      caption:
+        'Each model trained for up to 30 epochs, with the article id as the only added feature, encoded as a category or as a number. Adding it helped a little for empathy and emotional polarity; for emotional intensity the text alone did best.',
+      tables: [
         {
-          method: 'Text-only baseline',
-          mse: 0.4886,
-          rmse: 0.699,
-          mae: 0.5471,
-          pearson: 0.6858,
-          baseline: true,
+          target: 'Empathy',
+          rows: [
+            {
+              method: 'Text-only baseline',
+              mse: 0.4843,
+              rmse: 0.6959,
+              mae: 0.5446,
+              pearson: 0.6917,
+              baseline: true,
+            },
+            {
+              method: 'Article id as a category',
+              mse: 0.4995,
+              rmse: 0.7068,
+              mae: 0.5485,
+              pearson: 0.6837,
+            },
+            {
+              method: 'Article id as a number',
+              mse: 0.4861,
+              rmse: 0.6972,
+              mae: 0.5432,
+              pearson: 0.6926,
+            },
+          ],
         },
-        { method: 'Multimodal (concat)', mse: 0.5063, rmse: 0.7115, mae: 0.5557, pearson: 0.687 },
         {
-          method: 'Multimodal (MLP on categorical)',
-          mse: 0.4952,
-          rmse: 0.7037,
-          mae: 0.548,
-          pearson: 0.6846,
+          target: 'Emotional Polarity',
+          rows: [
+            {
+              method: 'Text-only baseline',
+              mse: 0.1578,
+              rmse: 0.3972,
+              mae: 0.2904,
+              pearson: 0.7757,
+              baseline: true,
+            },
+            {
+              method: 'Article id as a category',
+              mse: 0.1543,
+              rmse: 0.3928,
+              mae: 0.2866,
+              pearson: 0.7859,
+            },
+            {
+              method: 'Article id as a number',
+              mse: 0.1633,
+              rmse: 0.4041,
+              mae: 0.2936,
+              pearson: 0.7762,
+            },
+          ],
+        },
+        {
+          target: 'Emotional Intensity',
+          rows: [
+            {
+              method: 'Text-only baseline',
+              mse: 0.3179,
+              rmse: 0.5639,
+              mae: 0.4366,
+              pearson: 0.762,
+              baseline: true,
+            },
+            {
+              method: 'Article id as a category',
+              mse: 0.3269,
+              rmse: 0.5717,
+              mae: 0.4417,
+              pearson: 0.7557,
+            },
+            {
+              method: 'Article id as a number',
+              mse: 0.3234,
+              rmse: 0.5686,
+              mae: 0.4429,
+              pearson: 0.7594,
+            },
+          ],
         },
       ],
     },
     {
-      target: 'Emotional Intensity',
-      rows: [
+      title: 'First round: every extra feature, five epochs at most',
+      caption:
+        'Every id column added at once, on unstable local hardware. Concatenation raised correlation by under 0.004 on each target, and the errors mostly rose with it. The other fusion methods, tried on empathy only, did worse than text alone. The report calls these results unstable.',
+      tables: [
         {
-          method: 'Text-only baseline',
-          mse: 0.3198,
-          rmse: 0.5654,
-          mae: 0.4416,
-          pearson: 0.7556,
-          baseline: true,
+          target: 'Empathy',
+          rows: [
+            {
+              method: 'Text-only baseline',
+              mse: 0.4886,
+              rmse: 0.699,
+              mae: 0.5471,
+              pearson: 0.6858,
+              baseline: true,
+            },
+            {
+              method: 'Multimodal (concat)',
+              mse: 0.5063,
+              rmse: 0.7115,
+              mae: 0.5557,
+              pearson: 0.687,
+            },
+            {
+              method: 'Multimodal (MLP on categorical)',
+              mse: 0.4952,
+              rmse: 0.7037,
+              mae: 0.548,
+              pearson: 0.6846,
+            },
+          ],
         },
-        { method: 'Multimodal (concat)', mse: 0.3265, rmse: 0.5714, mae: 0.4468, pearson: 0.7572 },
-      ],
-    },
-    {
-      target: 'Emotional Polarity',
-      rows: [
         {
-          method: 'Text-only baseline',
-          mse: 0.1658,
-          rmse: 0.4072,
-          mae: 0.3012,
-          pearson: 0.764,
-          baseline: true,
+          target: 'Emotional Intensity',
+          rows: [
+            {
+              method: 'Text-only baseline',
+              mse: 0.3198,
+              rmse: 0.5654,
+              mae: 0.4416,
+              pearson: 0.7556,
+              baseline: true,
+            },
+            {
+              method: 'Multimodal (concat)',
+              mse: 0.3265,
+              rmse: 0.5714,
+              mae: 0.4468,
+              pearson: 0.7572,
+            },
+          ],
         },
-        { method: 'Multimodal (concat)', mse: 0.1682, rmse: 0.4102, mae: 0.3012, pearson: 0.7677 },
+        {
+          target: 'Emotional Polarity',
+          rows: [
+            {
+              method: 'Text-only baseline',
+              mse: 0.1658,
+              rmse: 0.4072,
+              mae: 0.3012,
+              pearson: 0.764,
+              baseline: true,
+            },
+            {
+              method: 'Multimodal (concat)',
+              mse: 0.1682,
+              rmse: 0.4102,
+              mae: 0.3012,
+              pearson: 0.7677,
+            },
+          ],
+        },
       ],
     },
   ]
+
+  /** The highest correlation in a table, which is how the shared task ranks entries. */
+  best(table: RegressionTable): number {
+    return Math.max(...table.rows.map((row) => row.pearson))
+  }
 
   ngAfterViewInit() {
     // Chart.js needs a real canvas, so the chart is drawn in the browser only.
