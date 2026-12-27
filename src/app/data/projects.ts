@@ -489,9 +489,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     id: 'mri-classification',
     title: 'Classification of MRI Images',
     shortDescription:
-      "Investigated ResNet CNN architectures for early Alzheimer's Disease classification using MRI data, with saliency maps for model interpretation.",
+      "Compared five ResNet depths on an Alzheimer's brain MRI dataset, with saliency maps to check where each model looks.",
     description:
-      "Investigated the efficacy of various ResNet architectures for early Alzheimer's Disease classification utilizing constrained MRI datasets. Demonstrated the stability and clinical potential of pre-trained convolutional neural networks, specifically ResNet-50, and used saliency maps to interpret predictive performance and highlight the brain regions each model attends to. Completed as the final project for a graduate deep learning course (UMD DATA 612), with the full write-up available below.",
+      "Compared five ResNet depths, pre-trained on ImageNet, on a small public Alzheimer's dataset of brain MRI scans, labeled in four classes from no dementia to moderate dementia. ResNet-50 had the best accuracy and trained most steadily. Saliency maps show where each model looks, including outside the brain for ResNet-34 and ResNet-152. Completed as the final project for a graduate deep learning course (UMD DATA 612), with the full write-up available below.",
     tags: ['Python', 'PyTorch', 'CNN', 'ResNet'],
     skills: ['Deep Learning', 'Classification'],
     category: 'Machine Learning',
@@ -499,7 +499,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     period: 'Summer 2023',
     coursework: 'Graduate coursework, UMD (DATA 612)',
     icon: 'psychology',
-    image: 'assets/projects/mri-classification.webp',
+    image: 'assets/projects/mri-model-results.webp',
+    imageAlt:
+      'Results explorer with ResNet-50 selected: its scores and a saliency map for each of the four classes',
     paper: {
       url: 'assets/papers/alzheimer-mri-resnet.pdf',
       title:
@@ -513,7 +515,7 @@ const PROJECT_DEFINITIONS: Project[] = [
       'Benchmarked all five ResNet variants (18/34/50/101/152) on the public Hugging Face Alzheimer MRI dataset across four classes',
       'ResNet-50 delivered the best result at 99.06% test accuracy, plus the most stable training of the five variants',
       'Class-averaged saliency maps show where each model looks for each class, and flagged ResNet-34 and ResNet-152 for looking outside the brain',
-      'Deeper was not better: ResNet-101 and ResNet-152 underperformed, showing the limits of added capacity on constrained medical data',
+      'Deeper was not better: ResNet-101 and ResNet-152 did not improve overall accuracy, showing the limits of added capacity on constrained medical data',
     ],
     lessons: [
       'Severe class imbalance: the Moderate Demented class had only 15 test samples versus 634 Non-Demented, so weighted metrics compensate on paper, but the minority-class signal is too thin to trust the headline accuracy for that class',
