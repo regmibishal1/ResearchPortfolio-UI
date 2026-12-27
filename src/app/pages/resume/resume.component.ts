@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, ElementRef, inject } from '@angular/core'
-import { RouterModule } from '@angular/router'
+import { ActivatedRoute, RouterModule } from '@angular/router'
 import { SeoService } from '../../services/seo.service'
 import {
   CERTIFICATIONS,
@@ -55,6 +55,16 @@ export class ResumeComponent {
   activeTab = this.skillTabs[0]
   selected: string | null = null
 
+  /**
+   * Starts folded on phones, except from a link that points at the picker.
+   * Wider screens always show it (see the styles).
+   */
+  pickerOpen = inject(ActivatedRoute).snapshot.fragment === 'filter-title'
+
+  togglePicker(): void {
+    this.pickerOpen = !this.pickerOpen
+  }
+
   constructor() {
     inject(SeoService).setPage({
       title: 'R\u00e9sum\u00e9 | Bishal Regmi',
@@ -90,6 +100,7 @@ export class ResumeComponent {
 
   /** Clearing removes the button that was pressed, so focus moves to the open tab. */
   clear(): void {
+    this.pickerOpen = true
     this.selected = null
     document.getElementById(`skill-tab-${this.skillTabs.indexOf(this.activeTab)}`)?.focus()
   }
@@ -114,7 +125,9 @@ export class ResumeComponent {
     match.scrollIntoView({ block: 'center' })
   }
 
+  /** Unpicking a skill leaves the picker open, so another can be tried. */
   toggle(skill: string): void {
+    this.pickerOpen = true
     this.selected = this.selected === skill ? null : skill
   }
 
