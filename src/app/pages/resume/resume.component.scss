@@ -86,7 +86,7 @@
   background: var(--bg-card);
 
   @include bp.down(bp.$sm) {
-    padding: var(--space-4);
+    padding: var(--space-1) var(--space-4);
   }
 }
 
@@ -94,6 +94,64 @@
   margin: 0;
   font-size: var(--fs-body);
   font-weight: 600;
+}
+
+// On phones the picker is folded behind its heading, so Experience is on the
+// first screen. Only the styles decide this: the page is the same HTML at
+// every width, and a wide screen never shows it folded while loading.
+.filter-toggle {
+  display: none;
+}
+
+@include bp.down(bp.$sm) {
+  .filter-heading {
+    display: none;
+  }
+
+  .filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    app-icon {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      margin-left: auto;
+      color: var(--text-secondary);
+      transition: transform var(--transition-fast);
+    }
+
+    &[aria-expanded='true'] app-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  .filter-body {
+    padding-bottom: var(--space-3);
+
+    &.folded {
+      display: none;
+    }
+  }
+}
+
+// The picked skill, named while the picker is folded over it.
+.filter-picked {
+  color: var(--accent-gold);
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+  font-weight: 500;
 }
 
 .skill-tabs {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { provideRouter } from '@angular/router'
+import { ActivatedRoute, provideRouter } from '@angular/router'
 
 import { ResumeComponent } from './resume.component'
 import { EXPERIENCE, RESUME_PDF } from '../../data/resume'
@@ -153,6 +153,116 @@ describe('ResumeComponent', () => {
 
     component.selected = 'a skill nobody used'
     expect(component.hasMatch).toBeFalse()
+  })
+
+  describe('the picker on phones', () => {
+    const button = () => el.querySelector<HTMLButtonElement>('.filter-toggle')!
+    const body = () => el.querySelector('#skill-picker')!
+
+    /**
+     * The computed display of each selector with the page at the given width.
+     * Media queries follow the viewport, which only an iframe can change here.
+     */
+    async function displayAt(width: number, selectors: string[]): Promise<string[]> {
+      const frame = document.createElement('iframe')
+      frame.style.cssText = `width: ${width}px; border: 0`
+      document.body.append(frame)
+      try {
+        const doc = frame.contentDocument!
+        const loading: Promise<unknown>[] = []
+        document.head
+          .querySelectorAll<HTMLElement>('style, link[rel="stylesheet"]')
+          .forEach((sheet) => {
+            const copy = doc.importNode(sheet, true)
+            if (sheet instanceof HTMLLinkElement) {
+              loading.push(
+                new Promise((resolve, reject) => {
+                  copy.addEventListener('load', resolve)
+                  copy.addEventListener('error', () => reject(new Error(`No ${sheet.href}`)))
+                })
+              )
+              copy.setAttribute('href', sheet.href)
+            }
+            doc.head.append(copy)
+          })
+        await Promise.all(loading)
+        doc.body.append(doc.importNode(el, true))
+        const view = frame.contentWindow!
+        expect(view.innerWidth).toBe(width)
+        return selectors.map((s) => view.getComputedStyle(doc.querySelector(s)!).display)
+      } finally {
+        frame.remove()
+      }
+    }
+
+    it('hides the folded picker below 600px and shows it once opened', async () => {
+      const parts = ['#skill-picker', '.filter-toggle', '.filter-heading']
+      expect(await displayAt(599, parts)).toEqual(['none', 'flex', 'none'])
+
+      button().click()
+      fixture.detectChanges()
+      expect(await displayAt(599, parts)).toEqual(['block', 'flex', 'none'])
+    })
+
+    it('always shows the picker from 600px up, under a plain heading', async () => {
+      expect(body().classList).toContain('folded')
+      const [picker, toggle, heading] = await displayAt(600, [
+        '#skill-picker',
+        '.filter-toggle',
+        '.filter-heading',
+      ])
+      expect(picker).toBe('block')
+      expect(toggle).toBe('none')
+      expect(heading).not.toBe('none')
+    })
+
+    it('starts folded behind a button that opens and closes it', () => {
+      expect(button().textContent!.trim()).toBe('Highlight a skill')
+      expect(button().getAttribute('aria-controls')).toBe(body().id)
+      expect(button().getAttribute('aria-expanded')).toBe('false')
+      expect(body().classList).toContain('folded')
+
+      button().click()
+      fixture.detectChanges()
+      expect(button().getAttribute('aria-expanded')).toBe('true')
+      expect(body().classList).not.toContain('folded')
+
+      button().click()
+      fixture.detectChanges()
+      expect(button().getAttribute('aria-expanded')).toBe('false')
+      expect(body().classList).toContain('folded')
+    })
+
+    it('starts open from a link that points at the picker', () => {
+      TestBed.inject(ActivatedRoute).snapshot.fragment = 'filter-title'
+      fixture = TestBed.createComponent(ResumeComponent)
+      fixture.detectChanges()
+      el = fixture.nativeElement
+      expect(button().getAttribute('aria-expanded')).toBe('true')
+      expect(body().classList).not.toContain('folded')
+    })
+
+    it('holds the tabs, chips and status, so folding hides all of them', () => {
+      expect(body().querySelector('[role="tablist"]')).not.toBeNull()
+      expect(body().querySelector('#skill-panel')).not.toBeNull()
+      expect(body().querySelector('.filter-status[aria-live]')).not.toBeNull()
+    })
+
+    it('stays open when the skill is cleared, and names a picked skill while folded', () => {
+      findChip('Python').click()
+      fixture.detectChanges()
+      el.querySelector<HTMLButtonElement>('.filter-clear')!.click()
+      fixture.detectChanges()
+      expect(button().getAttribute('aria-expanded')).toBe('true')
+
+      findChip('Python').click()
+      fixture.detectChanges()
+      expect(el.querySelector('.filter-picked')).toBeNull()
+      button().click()
+      fixture.detectChanges()
+      expect(el.querySelector('.filter-picked')!.textContent).toBe('Python')
+      expect(el.querySelectorAll('.match').length).toBeGreaterThan(0)
+    })
   })
 
   it('moves between tabs with the arrow keys', () => {
