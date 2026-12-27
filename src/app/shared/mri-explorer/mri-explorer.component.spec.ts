@@ -94,4 +94,27 @@ describe('MriExplorerComponent', () => {
     expect(cmp.saliencyAlt(cmp.saliencyClasses[3])).toContain('grainier')
     expect(cmp.trainingAlt).toContain('99%')
   })
+
+  it('says in the note and the alt text which models look outside the brain', () => {
+    const cmp = fixture.componentInstance
+    const outside = (text: string) => /outside (the brain|it)/.test(text)
+    for (const m of cmp.models) {
+      const expected = m.id === 'rn34' || m.id === 'rn152'
+      cmp.selectModel(m)
+      expect(outside(m.note)).withContext(m.label).toBe(expected)
+      expect(outside(cmp.saliencyAlt(cmp.saliencyClasses[0])))
+        .withContext(m.label)
+        .toBe(expected)
+    }
+  })
+
+  it('names ResNet-101 as the best on balanced accuracy and ResNet-50 on accuracy', () => {
+    const models = fixture.componentInstance.models
+    const best = (key: 'accuracy' | 'balancedAccuracy') =>
+      models.reduce((a, b) => (b[key] > a[key] ? b : a))
+    expect(best('balancedAccuracy').id).toBe('rn101')
+    expect(best('balancedAccuracy').note).toContain('Best balanced accuracy')
+    expect(best('accuracy').id).toBe('rn50')
+    expect(best('accuracy').note).toContain('Best overall accuracy')
+  })
 })
