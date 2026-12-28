@@ -54,7 +54,12 @@
                 <h2 [id]="headingId(block.text ?? '')">{{ block.text }}</h2>
               }
               @case ('p') {
-                <p>{{ block.text }}</p>
+                <p>
+                  {{ block.text }}
+                  @if (block.postLink) {
+                    <a [routerLink]="['/blog', block.postLink]">{{ postTitle(block.postLink) }}</a>
+                  }
+                </p>
               }
               @case ('figure') {
                 <figure class="body-figure">

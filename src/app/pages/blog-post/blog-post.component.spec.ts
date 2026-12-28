@@ -46,6 +46,14 @@ describe('BlogPostComponent', () => {
     expect(byline).toContain(`${readingMinutes(post)} min read`)
   })
 
+  it('links a paragraph to the post it mentions, by title', () => {
+    const el = render('going-back-to-my-first-data-science-project')
+    const link = el.querySelector<HTMLAnchorElement>('.post-body p a')!
+    expect(link.getAttribute('href')).toBe('/blog/will-it-snow-tomorrow')
+    expect(link.textContent).toBe('Will it snow tomorrow? Rebuilding my first model honestly')
+    expect(link.parentElement!.textContent).toContain('depth: Will it snow')
+  })
+
   it('lists the sections in a table of contents that links to their headings', () => {
     const el = render(POSTS[0].slug)
     const links = [...el.querySelectorAll<HTMLAnchorElement>('.toc-rail a')]

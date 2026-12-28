@@ -41,6 +41,10 @@ describe('blog data', () => {
         } else {
           expect(block.text).toBeTruthy()
         }
+        if (block.postLink) {
+          expect(getPost(block.postLink)).withContext(block.postLink).toBeDefined()
+          expect(block.postLink).not.toBe(post.slug)
+        }
       }
     }
   })
