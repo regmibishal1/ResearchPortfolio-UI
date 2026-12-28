@@ -36,7 +36,7 @@
 
   <rect x="520" y="205" width="180" height="70" rx="10" fill="#1a1a2e" stroke="#3a3a55" stroke-width="1.5"/>
   <text x="610" y="232" fill="#f0f0f5" font-size="14" font-weight="600" text-anchor="middle">FastAPI</text>
-  <text x="610" y="252" fill="#8b8ba5" font-size="11" text-anchor="middle">ML models, live stats</text>
+  <text x="610" y="252" fill="#8b8ba5" font-size="11" text-anchor="middle">results, stats, admin</text>
 
   <rect x="745" y="150" width="160" height="80" rx="10" fill="#1a1a2e" stroke="#f0c040" stroke-width="1.5"/>
   <text x="825" y="180" fill="#f0f0f5" font-size="14" font-weight="600" text-anchor="middle">PostgreSQL</text>
