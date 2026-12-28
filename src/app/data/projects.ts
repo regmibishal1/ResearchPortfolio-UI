@@ -467,7 +467,9 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2026',
     icon: 'photo_library',
-    status: 'in-progress',
+    github: 'https://github.com/regmibishal1/takeout-organizer',
+    status: 'live',
+    statusLabel: 'Released',
     highlights: [
       'Writes real EXIF tags (DateTimeOriginal, GPS) via ExifTool rather than only setting filesystem timestamps, the shortcut most Takeout tools take',
       'Handles the awkward Takeout filename patterns: edited variants, duplicate counters, truncated sidecar names, live-photo pairs, and Unicode or case mismatches',
@@ -481,7 +483,6 @@ const PROJECT_DEFINITIONS: Project[] = [
       'The Takeout sidecar format is undocumented and inconsistent, so filename matching grew case by case from real exports rather than from any spec',
       'The first version wrote timestamps in UTC, which put photos hours off in local photo apps; it now respects the local system timezone',
       'A difference hash misses semantic duplicates (same scene, different crop or heavy edit), so those remain a manual decision by design',
-      'The repo is staying private until it has processed my own complete library end to end; a tool that rewrites photo metadata should be proven on its author first',
     ],
   },
   {
