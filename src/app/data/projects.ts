@@ -316,11 +316,11 @@ const PROJECT_DEFINITIONS: Project[] = [
     id: 'research-portfolio',
     title: 'Research Portfolio Platform',
     shortDescription:
-      'The platform serving this site: an Angular frontend on Cloudflare Pages, plus a Spring Boot auth API and a FastAPI model server running in Docker on home hardware.',
+      'The platform serving this site: an Angular frontend on Cloudflare Pages, plus a Spring Boot sign-in API and a FastAPI data API running in Docker on home hardware.',
     seoDescription:
       'The platform behind this site: Angular on Cloudflare Pages, plus Spring Boot and FastAPI services in Docker on home hardware, with no cloud bill.',
     description:
-      'The platform serving the site you are on. An Angular frontend on Cloudflare Pages talks to a Java Spring Boot authentication API and a Python FastAPI model server, both running in Docker on home hardware behind a Cloudflare Tunnel, so nothing needs a cloud bill. Includes structured request-scoped logging with real-IP detection and a dark-themed UI built with Angular Material.',
+      'The platform serving the site you are on. The pages are an Angular app, built ahead of time into static files and served by Cloudflare Pages, so reading the site does not depend on a server at home being up.\n\nBehind the pages, a Java Spring Boot API handles sign-in, and a Python FastAPI service holds stored model results and the admin tools. Both run in Docker on home hardware behind a Cloudflare Tunnel, next to a PostgreSQL database that only they can reach, so nothing needs a cloud bill.',
     tags: ['Angular', 'Java Spring Boot', 'Python FastAPI', 'PostgreSQL'],
     skills: [
       'JavaScript',
@@ -343,17 +343,27 @@ const PROJECT_DEFINITIONS: Project[] = [
     icon: 'language',
     image: 'assets/projects/research-portfolio-front.webp',
     imageAlt: 'The home page of this site',
-    architecture: 'assets/diagrams/site-architecture.svg',
+    architecture: 'assets/diagrams/site-architecture-2.svg',
     repoLinks: [
       { label: 'FastAPI Server', url: 'https://github.com/regmibishal1/ResearchPortfolio-FastAPI' },
       { label: 'Angular UI', url: 'https://github.com/regmibishal1/ResearchPortfolio-UI' },
     ],
-    status: 'in-progress',
+    status: 'live',
     highlights: [
-      'Angular 22 frontend with Material Design and a dark theme, prerendered to static pages for fast loads and search',
-      'Spring Boot authentication API with JWT token-based security, CORS protection, and role-based access control',
-      'Python FastAPI resource server with structured request-scoped logging, real-IP detection, and X-Request-ID tracing',
-      'PostgreSQL database for user data and session management',
+      'Angular 22 pages prerendered to static files, so projects, posts and the finished World Cup results load without either API',
+      'The build fails if the automated accessibility check finds a problem on any page, at desktop or phone width, or if the HTML of a page goes over 25 KB compressed',
+      'Spring Boot sign-in with short-lived access tokens and a refresh token that changes on every use, kept in an HttpOnly cookie that page scripts cannot read',
+      'Separate read and write database logins: public FastAPI routes get a read-only one, and a test fails if a route that can write accepts anyone but an admin',
+      'No ports open to the internet at home: requests come in through a Cloudflare Tunnel, and PostgreSQL is only on the internal Docker network',
+      'A deploy script that backs up the database first, keeps the replaced version for a rollback, and fails unless each API it restarts logs that it has started',
+      'Structured request logs, with a request ID sent back on every FastAPI response so a single call can be traced',
+    ],
+    lessons: [
+      'Finished data does not need a server. During the tournament the World Cup page read its results from the API at home; once it was over, the snapshots moved into the site as static files, and the page no longer needs the API',
+      'Strict sign-in rules need a little slack. Each refresh token worked only once, so a page reload that lost the reply signed the user out; the token just replaced is now accepted once more for a short time',
+      'Caches outlive a deploy. Pictures are cached for a week under their file name, so a replaced picture can keep showing the old version; replacements now get a new name',
+      'Building pages ahead of time freezes the dates in them too. Years of experience and the footer year are written in at build time, so the site rebuilds itself on the first of every month',
+      'Both APIs run on one machine at home with no failover. That is a fair trade for a personal site: if it goes down, sign-in stops working and the pages do not',
     ],
     outcome:
       'Serves this whole site with no cloud bill: Cloudflare Pages up front, two APIs in Docker at home.',
