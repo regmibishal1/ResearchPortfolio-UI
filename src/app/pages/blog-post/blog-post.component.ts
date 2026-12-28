@@ -51,6 +51,10 @@ export class BlogPostComponent {
       })
   }
 
+  postTitle(slug: string): string {
+    return getPost(slug)?.title ?? ''
+  }
+
   private show(slug: string) {
     this.post = getPost(slug)
     // An unknown slug shows the 404 page in place rather than redirecting,

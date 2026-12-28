@@ -176,6 +176,10 @@
     margin: 0 0 1.25em;
   }
 
+  p a {
+    text-decoration: underline;
+  }
+
   h2 {
     margin: var(--space-7) 0 var(--space-4);
     font-size: var(--fs-h2);

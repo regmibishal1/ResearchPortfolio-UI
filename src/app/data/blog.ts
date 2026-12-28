@@ -10,6 +10,8 @@ export interface BlogBlock {
   src?: string
   alt?: string
   caption?: string
+  /** Slug of another post, linked by its title at the end of the paragraph. */
+  postLink?: string
 }
 
 export interface BlogPost {
@@ -32,6 +34,7 @@ const POST_DEFINITIONS: BlogPost[] = [
     slug: 'will-it-snow-tomorrow',
     title: 'Will it snow tomorrow? Rebuilding my first model honestly',
     date: '2026-07-25',
+    updated: '2026-12-28',
     summary:
       'The properly built version of my first model: a next-day snow predictor that has to beat real baselines on a fair test. Whether it snows turns out to be genuinely predictable. How much falls, barely at all, and the difference is the whole lesson.',
     seoDescription:
@@ -46,7 +49,7 @@ const POST_DEFINITIONS: BlogPost[] = [
       { kind: 'h2', text: 'The rules of the game' },
       {
         kind: 'p',
-        text: "The question is the same one my grad school team asked in 2021: will it snow at BWI tomorrow? What changed is everything around the question. First, the model only gets to use what was knowable by the end of today: today's temperatures, precipitation, the snow already on the ground, the last few days of weather, and the calendar. Nothing from tomorrow leaks in. Second, the test is walk-forward. Train on every year before 1962, predict 1962. Add 1962 to the training pile, predict 1963. Repeat through 2026. The model never sees the future, the same way a real forecaster never does.",
+        text: "The question is the same one my grad school team asked in 2021: will it snow at BWI tomorrow? What changed is everything around the question. First, the model only gets to use what was knowable by the end of today: today's temperatures, precipitation, the snow already on the ground, the last few days of weather, and the calendar. Nothing from tomorrow leaks in. Second, the test is walk-forward. Train on every year before 1960, predict 1960. Add 1960 to the training pile, predict 1961. Repeat through 2026. The model never sees the future, the same way a real forecaster never does.",
       },
       {
         kind: 'p',
@@ -54,12 +57,12 @@ const POST_DEFINITIONS: BlogPost[] = [
       },
       {
         kind: 'p',
-        text: 'Snow falls on about 3 in every 100 days at BWI, so a model that always says "no snow" is right 97 percent of the time. Any accuracy number has to be read against that floor, which is why accuracy is the wrong scorecard entirely. The fair scorecard for rare events asks: when the model raises its hand, how often is it right, and how much of the actual snow does it catch?',
+        text: 'Over those test years, snow falls on about 3 in every 100 days at BWI, so a model that always says "no snow" is right 97 percent of the time. Any accuracy number has to be read against that floor, which is why accuracy is the wrong scorecard entirely. The fair scorecard for rare events asks: when the model raises its hand, how often is it right, and how much of the actual snow does it catch?',
       },
       { kind: 'h2', text: 'The result' },
       {
         kind: 'p',
-        text: 'Across 24,290 walk-forward test days from 1962 to 2026, the model genuinely beats both opponents. On the rare-event scorecard (average precision, where the "always no" strategy scores about 0.03), climatology scores 0.10, persistence 0.09, and the model 0.19. Roughly double the best baseline. It is also well calibrated: when it says 30 percent chance of snow, it snows about 30 percent of the time.',
+        text: 'Across 24,290 walk-forward test days from 1960 to 2026, the model genuinely beats both opponents. On the rare-event scorecard (average precision, where the "always no" strategy scores about 0.03), climatology scores 0.10, persistence 0.09, and the model 0.19. Roughly double the best baseline. It is also well calibrated: when it says 30 percent chance of snow, it snows about 30 percent of the time.',
       },
       {
         kind: 'figure',
@@ -70,7 +73,7 @@ const POST_DEFINITIONS: BlogPost[] = [
       },
       {
         kind: 'p',
-        text: "Five years ago we reported a number that looked perfect and meant nothing. This number is far from perfect, and it means something: knowing today's weather genuinely doubles your ability to anticipate tomorrow's snow, compared to just knowing the season.",
+        text: "Five years ago we reported a number that looked almost perfect and meant nothing. This number is far from perfect, and it means something: knowing today's weather genuinely doubles your ability to anticipate tomorrow's snow, compared to just knowing the season.",
       },
       {
         kind: 'p',
@@ -90,11 +93,11 @@ const POST_DEFINITIONS: BlogPost[] = [
         src: 'assets/blog/snow-amount.webp',
         alt: 'Predicted versus actual next-day snow amounts for the model and for climatology; both stay in a narrow band while actual amounts run past 40 cm',
         caption:
-          'Predicted vs actual amounts: every predictor stays pinned under about 7 cm no matter what actually fell',
+          'Predicted vs actual amounts: both sets of guesses stay under 8 cm no matter what actually fell',
       },
       {
         kind: 'p',
-        text: "So the model wins again? Only if you squint. Look at the chart: every predictor's guesses sit pinned in a narrow band under 7 cm, no matter what actually fell. The model earns its small edge by being slightly better on the many ordinary days. On the days that matter, the blizzards, it is as blind as the baselines, and by the error measure that punishes big misses hardest, it is actually worse than the seasonal average. Station history simply does not contain tomorrow's storm total. That information lives in atmospheric physics, which is why real forecasters run weather models, not decision trees over station records.",
+        text: "So the model wins again? Only if you squint. Look at the chart: both sets of guesses sit pinned in a narrow band under 8 cm, no matter what actually fell. The model earns its small edge by being slightly better on the many ordinary days. On the days that matter, the blizzards, it is as blind as the baselines, and by the error measure that punishes big misses hardest, it is actually worse than the seasonal average. Station history simply does not contain tomorrow's storm total. That information lives in atmospheric physics, which is why real forecasters run weather models, not decision trees over station records.",
       },
       { kind: 'h2', text: 'What an honest scorecard looks like' },
       {
@@ -103,7 +106,7 @@ const POST_DEFINITIONS: BlogPost[] = [
       },
       {
         kind: 'p',
-        text: 'The first version of this project reported 100 percent accuracy and taught me nothing. This version reports 0.19 average precision and a 4.1 cm error, and taught me exactly where the predictability lives and where it runs out. That trade, impressive numbers for meaningful ones, is the whole lesson of redoing this project, and I would make it every time. Everything here, the features, the walk-forward harness, and both charts, is rerunnable end to end from the raw NOAA record, and the next write-up in this series will pick another old project off the shelf.',
+        text: 'The first version of this project reported 98 percent accuracy and taught me nothing. This version reports 0.19 average precision and a 4.1 cm error, and taught me exactly where the predictability lives and where it runs out. That trade, impressive numbers for meaningful ones, is the whole lesson of redoing this project, and I would make it every time. Everything here, the features, the walk-forward harness, and both charts, is rerunnable end to end from the raw NOAA record, and the next write-up in this series will pick another old project off the shelf.',
       },
     ],
   },
@@ -111,6 +114,7 @@ const POST_DEFINITIONS: BlogPost[] = [
     slug: 'going-back-to-my-first-data-science-project',
     title: 'Going back to my first data science project',
     date: '2026-07-11',
+    updated: '2026-12-28',
     summary:
       'Reopening my first real data science project, finding where it went wrong, and redoing it properly: a real trend test on the full record, a couple of broken weather stations, and a warming signal that turns up on every continent.',
     seoDescription:
@@ -129,11 +133,11 @@ const POST_DEFINITIONS: BlogPost[] = [
       { kind: 'h2', text: 'Mistake one: we never checked our number against a baseline' },
       {
         kind: 'p',
-        text: 'The centerpiece of the old project was a decision tree that predicted whether it would snow, and it reported very high accuracy. We were pretty pleased with that. The plan itself was reasonable: train on the whole history we had, then see how it did on new days, the kind of weather that was not in the set. Where it fell down was proving that the number meant anything.',
+        text: 'The centerpiece of the old project was a decision tree that predicted whether it would snow, and it reported 98 percent accuracy. We were pretty pleased with that. The plan itself was reasonable: train on the whole history we had, then see how it did on new days, the kind of weather that was not in the set. Where it fell down was proving that the number meant anything.',
       },
       {
         kind: 'p',
-        text: 'It snows on only about two and a half percent of days at BWI. A lazy model that says "no snow" every single day, forever, is right about ninety seven percent of the time. Any accuracy we reported had to clear that bar to mean something, and ours barely did. We never stood our model next to that do-nothing baseline, so a figure that sounded impressive was, for this particular problem, sitting just above the floor. The out-of-sample testing was shakier than it should have been on top of that, so even setting the baseline aside, we could not really say the thing worked.',
+        text: 'In the data we used, 1990 to 2021, it snowed on only about two and a half percent of days at BWI. A lazy model that says "no snow" every single day, forever, is right about 97.5 percent of the time. Any accuracy we reported had to clear that bar to mean something. Ours barely did when it called snow from the weather on the same day, and when we pointed it at the next day, it scored 97.4 and did not clear it at all. We never stood our model next to that do-nothing baseline, so a figure that sounded impressive was, for this particular problem, sitting right around the floor. The out-of-sample testing was shakier than it should have been on top of that, so even setting the baseline aside, we could not really say the thing worked.',
       },
       {
         kind: 'p',
@@ -150,7 +154,8 @@ const POST_DEFINITIONS: BlogPost[] = [
       },
       {
         kind: 'p',
-        text: 'The honest, properly tested version of this model is its own next write-up, and I will build it knowing the difference between predicting the day and predicting the depth.',
+        text: 'The honest, properly tested version of this model became its own write-up, built knowing the difference between predicting the day and predicting the depth:',
+        postLink: 'will-it-snow-tomorrow',
       },
       { kind: 'h2', text: 'Mistake three: we answered a question we never actually asked' },
       {

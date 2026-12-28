@@ -23,7 +23,7 @@ const urls = [
   ...PROJECTS.map((p) => ({ path: `/project/${p.id}` })),
   { path: '/world-cup' },
   { path: '/blog', lastmod: latestPost },
-  ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.date })),
+  ...POSTS.map((p) => ({ path: `/blog/${p.slug}`, lastmod: p.updated ?? p.date })),
 ]
 
 // Prerendered so they answer at their own address, but left out of the sitemap:
