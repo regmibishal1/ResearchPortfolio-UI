@@ -467,7 +467,6 @@ const PROJECT_DEFINITIONS: Project[] = [
     type: 'product',
     period: '2026',
     icon: 'photo_library',
-    image: 'assets/projects/takeout-organizer.webp',
     status: 'in-progress',
     highlights: [
       'Writes real EXIF tags (DateTimeOriginal, GPS) via ExifTool rather than only setting filesystem timestamps, the shortcut most Takeout tools take',
@@ -519,6 +518,7 @@ const PROJECT_DEFINITIONS: Project[] = [
     ],
     lessons: [
       'Severe class imbalance: the Moderate Demented class had only 15 test samples versus 634 Non-Demented, so weighted metrics compensate on paper, but the minority-class signal is too thin to trust the headline accuracy for that class',
+      'The dataset comes already split and has no patient IDs, so scans of the same person may be in both the training and test sets, which would make the accuracy look better than it would be on new patients',
       "Discrete labels for a continuous disease: Alzheimer's progresses gradually, so forcing four buckets loses information, and a better design uses longitudinal scans from the same patients over time",
       'Without clinical domain expertise, the saliency maps could only show whether a model looks inside the brain, and ResNet-34 and ResNet-152 often did not. Whether the others attend to diagnostically meaningful regions (e.g. atrophy) is unvalidated',
       'Classification reports were not generated for every model during training due to compute cost, so model selection leaned too heavily on test loss alone',
@@ -539,7 +539,7 @@ const PROJECT_DEFINITIONS: Project[] = [
       metric: 'Test accuracy, with balanced accuracy to account for the class imbalance.',
       result: '99.06% test accuracy and 97.22% balanced accuracy.',
       limits:
-        'Only 15 Moderate scans in the test set, unknown label provenance, and checkpoints picked on test loss; a feasibility study, not a clinical result.',
+        'Only 15 Moderate scans in the test set, no patient IDs to rule out one person being in both sets, unknown label provenance, and checkpoints picked on test loss; a feasibility study, not a clinical result.',
       lastRun: 'Summer 2023 (report dated August 14, 2023).',
     },
   },
